@@ -1,0 +1,39 @@
+import { z } from "zod";
+
+const schema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  PORT: z.coerce.number().int().positive().default(4000),
+  FRONTEND_URL: z.url().default("http://localhost:3000"),
+  CORS_ORIGINS: z.string().default(""),
+  DATABASE_URL: z.string().min(1, "DATABASE_URL is required"),
+  REDIS_URL: z.string().min(1).default("redis://localhost:6379"),
+  JWT_ACCESS_SECRET: z.string().min(32, "JWT_ACCESS_SECRET must be at least 32 chars"),
+  JWT_REFRESH_SECRET: z.string().min(32, "JWT_REFRESH_SECRET must be at least 32 chars"),
+  ACCESS_TOKEN_TTL: z.string().default("15m"),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(14),
+  /** Self-service sign-up (creates a new company). Set to "false" for private deployments. */
+  ALLOW_REGISTRATION: z.enum(["true", "false"]).default("true").transform((v) => v === "true"),
+  AI_PROVIDER_BASE_URL: z.string().default(""),
+  AI_PROVIDER_API_KEY: z.string().default(""),
+  AI_DEFAULT_MODEL: z.string().default(""),
+  AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
+  // Only the local-disk driver is implemented. Use a persistent volume (and back it up) in production.
+  STORAGE_DRIVER: z.literal("local", { error: 'STORAGE_DRIVER must be "local" (an S3 driver is not implemented yet)' }).default("local"),
+  STORAGE_LOCAL_DIR: z.string().default("./uploads"),
+}).superRefine((v, ctx) => {
+  if (v.NODE_ENV !== "production") return;
+  for (const k of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"] as const) {
+    if (v[k].startsWith("change-me")) ctx.addIssue({ code: "custom", path: [k], message: `${k} still has the example value; generate a random secret` });
+  }
+  if (v.JWT_ACCESS_SECRET === v.JWT_REFRESH_SECRET) ctx.addIssue({ code: "custom", path: ["JWT_REFRESH_SECRET"], message: "Access and refresh secrets must differ" });
+});
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
+  console.error("Invalid environment configuration:\n" + z.prettifyError(parsed.error));
+  process.exit(1);
+}
+
+export const env = parsed.data;
+export const isProd = env.NODE_ENV === "production";
+export const corsOrigins = [env.FRONTEND_URL, ...env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)];

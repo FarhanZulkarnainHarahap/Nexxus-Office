@@ -1,0 +1,88 @@
+{
+  "_doc": "Source \u2192 role mapping for the employee character pipeline (tools/characters/process.mjs). Sources are the owner's Meshy AI generations (rigged in Meshy with the Mixamo skeleton template), kept in tools/characters/source/meshy/ (git-ignored). The CEO model represents the authenticated owner (master prompt \u00a76) and is not assigned to an AI employee; the DB role key \"ceo\" is the AI Executive Assistant.",
+  "generator": "Meshy AI (generated and rigged by the owner, 2026-11-27)",
+  "skeleton": "mixamo-24",
+  "characters": [
+    {
+      "id": "ceo",
+      "role": null,
+      "gender": "male",
+      "height": 1.8,
+      "source": "Meshy_AI_Rigged_Anime_Male_CEO_20261127_animated_mixamo_All_animation.glb",
+      "summary": "CEO / company owner avatar (not an AI employee): black three-piece suit, purple tie and pocket square, glasses, slicked black hair",
+      "owner": true
+    },
+    {
+      "id": "project-manager",
+      "role": "project-manager",
+      "gender": "female",
+      "height": 1.66,
+      "source": "Meshy_AI_ProjectManagerRig_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Chestnut bob, beige blazer, ivory blouse, dark trousers, ID badge"
+    },
+    {
+      "id": "programmer",
+      "role": "programmer",
+      "gender": "male",
+      "height": 1.76,
+      "source": "Meshy_AI_Anime_Male_Programmer_Rigged_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Blue-black messy hair, glasses, hoodie jacket, headphones, cargo chinos, sneakers"
+    },
+    {
+      "id": "ui-ux-designer",
+      "role": "designer",
+      "gender": "female",
+      "height": 1.64,
+      "source": "Meshy_AI_Anime_Designer_Rigged_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Long wavy auburn hair, lavender cardigan, white blouse, wide-leg trousers"
+    },
+    {
+      "id": "data-entry",
+      "role": "data-entry",
+      "gender": "male",
+      "height": 1.72,
+      "source": "Meshy_AI_Indonesian_Specialist_Rigged_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Long-sleeved brown batik shirt, black trousers, ID lanyard, side-part hair"
+    },
+    {
+      "id": "researcher",
+      "role": "researcher",
+      "gender": "female",
+      "height": 1.67,
+      "source": "Meshy_AI_anime_female_researcher_rig_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Ash-gray ponytail, white blouse, navy vest, navy trousers, loafers"
+    },
+    {
+      "id": "qa-engineer",
+      "role": "qa",
+      "gender": "male",
+      "height": 1.77,
+      "source": "Meshy_AI_anime_male_qa_engineer_rigged_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Ash-brown undercut, navy polo with ID badge, khaki chinos, white sneakers, smartwatch"
+    },
+    {
+      "id": "interior-designer",
+      "role": "interior-designer",
+      "gender": "female",
+      "height": 1.63,
+      "source": "Meshy_AI_Female_Designer_Rig_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Black high bun, green modern batik blouse, black trousers, ID badge"
+    },
+    {
+      "id": "administrative-assistant",
+      "role": "admin",
+      "gender": "male",
+      "height": 1.74,
+      "source": "Meshy_AI_Rigged_Male_Assistant_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Short brown hair, light-blue shirt, striped tie, navy trousers, wristwatch"
+    },
+    {
+      "id": "executive-assistant",
+      "role": "ceo",
+      "gender": "male",
+      "height": 1.8,
+      "source": "Meshy_AI_Rigged_Executive_Assistant_20261127_animated_mixamo_All_animation.glb",
+      "summary": "Executive Assistant (AI employee): silver side-parted hair, charcoal suit, burgundy tie, ID badge"
+    }
+  ]
+}

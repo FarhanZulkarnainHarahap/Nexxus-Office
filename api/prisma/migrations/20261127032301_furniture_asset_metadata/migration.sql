@@ -1,0 +1,13 @@
+-- AlterTable
+ALTER TABLE "FurnitureAsset" ADD COLUMN     "aliasOf" TEXT,
+ADD COLUMN     "attribution" TEXT,
+ADD COLUMN     "author" TEXT,
+ADD COLUMN     "collision" JSONB NOT NULL DEFAULT '{}',
+ADD COLUMN     "defaultRotation" DOUBLE PRECISION NOT NULL DEFAULT 0,
+ADD COLUMN     "defaultScale" DOUBLE PRECISION NOT NULL DEFAULT 1,
+ADD COLUMN     "materialOptions" JSONB NOT NULL DEFAULT '[]',
+ADD COLUMN     "placement" TEXT NOT NULL DEFAULT 'floor',
+ADD COLUMN     "seats" JSONB NOT NULL DEFAULT '[]',
+ADD COLUMN     "sourceUrl" TEXT,
+ADD COLUMN     "triangles" INTEGER,
+ADD COLUMN     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

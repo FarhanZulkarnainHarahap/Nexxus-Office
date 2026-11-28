@@ -1,0 +1,790 @@
+// Nexxus — Virtual AI Office
+// PostgreSQL schema. All world measurements are in meters.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Identity ─────────────────────────────
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         UserRole @default(MEMBER)
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions      Session[]
+  conversations Conversation[]
+  notifications Notification[]
+  auditLogs     AuditLog[]
+  createdTasks  Task[]         @relation("TaskCreatedBy")
+  approvals     TaskApproval[]
+
+  @@index([companyId])
+}
+
+/// One row per refresh-token family. The token itself is never stored, only its SHA-256 hash.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  familyId   String
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Company {
+  id              String       @id @default(cuid())
+  name            String
+  level           Int          @default(1)
+  xp              Int          @default(0)
+  /// Office opened by default in the dashboard
+  defaultOfficeId String?
+  /// Company-wide settings (timezone, working hours, simulation toggles, AI budgets…)
+  settings        Json         @default("{}")
+  files           FileObject[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  users         User[]
+  chatGroups    ChatGroup[]
+  attendance    AttendanceRecord[]
+  commands      CommandExecution[]
+  employees     Employee[]
+  roles         EmployeeRole[]
+  projects      Project[]
+  offices       Office[]
+  activity      ActivityLog[]
+  conversations Conversation[]
+  aiProviders   AIProvider[]
+}
+
+// ───────────────────────────── Employees ─────────────────────────────
+
+model EmployeeRole {
+  id           String     @id @default(cuid())
+  companyId    String
+  company      Company    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  key          String
+  title        String
+  description  String?
+  instructions String     @default("")
+  employees    Employee[]
+
+  @@unique([companyId, key])
+}
+
+enum EmployeeStatus {
+  OFFLINE
+  IDLE
+  WORKING
+  WAITING_INPUT
+  WAITING_APPROVAL
+  IN_MEETING
+  ON_BREAK
+}
+
+model Employee {
+  id            String       @id @default(cuid())
+  companyId     String
+  company       Company      @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  roleId        String
+  role          EmployeeRole @relation(fields: [roleId], references: [id])
+  name          String
+  avatarUrl     String?
+  modelUrl      String?
+  accentColor   String       @default("#8B5CF6")
+  personality   String       @default("")
+  instructions  String       @default("")
+  providerId    String?
+  provider      AIProvider?  @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  model         String?
+  permissions   Json         @default("{}")
+  workstationId String?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  groupMemberships ChatGroupMember[]
+  groupMessages    GroupMessage[]
+  commandRuns      EmployeeCommandExecution[]
+  attendance       AttendanceRecord[]
+  skills           EmployeeSkill[]
+  memories         EmployeeMemory[]
+  schedules        EmployeeSchedule[]
+  state            EmployeeState?
+  tasks            Task[]
+  projectRoles     ProjectMember[]
+  executions       TaskExecution[]
+  sentMessages     AgentCommunication[]       @relation("AgentFrom")
+  recvMessages     AgentCommunication[]       @relation("AgentTo")
+  activity         ActivityLog[]
+
+  @@index([companyId])
+}
+
+model EmployeeSkill {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  name       String
+  level      Int      @default(1)
+
+  @@unique([employeeId, name])
+}
+
+model EmployeeMemory {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  kind       String   @default("note")
+  content    String
+  importance Int      @default(1)
+  projectId  String?
+  createdAt  DateTime @default(now())
+
+  @@index([employeeId, createdAt])
+}
+
+model EmployeeSchedule {
+  id         String   @id @default(cuid())
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  dayOfWeek  Int
+  startTime  String
+  endTime    String
+  activity   String   @default("work")
+
+  @@index([employeeId])
+}
+
+/// Live state. `simulated` marks recreational/daily-life states that are not real AI work.
+model EmployeeState {
+  employeeId    String         @id
+  employee      Employee       @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  status        EmployeeStatus @default(IDLE)
+  activity      String         @default("idle")
+  activityLabel String?
+  simulated     Boolean        @default(false)
+  currentTaskId String?
+  floorId       String?
+  roomId        String?
+  position      Json?
+  updatedAt     DateTime       @updatedAt
+}
+
+// ───────────────────────────── Projects & Tasks ─────────────────────────────
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  companyId   String
+  company     Company       @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name        String
+  description String        @default("")
+  status      ProjectStatus @default(PLANNING)
+  dueDate     DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  members ProjectMember[]
+  tasks   Task[]
+
+  @@index([companyId])
+}
+
+model ProjectMember {
+  projectId  String
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  role       String   @default("member")
+
+  @@id([projectId, employeeId])
+}
+
+enum TaskStatus {
+  PENDING
+  QUEUED
+  PLANNING
+  RUNNING
+  WAITING_INPUT
+  WAITING_APPROVAL
+  PAUSED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+model Task {
+  id               String       @id @default(cuid())
+  companyId        String
+  projectId        String?
+  project          Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  assigneeId       String?
+  assignee         Employee?    @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById      String?
+  createdBy        User?        @relation("TaskCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  parentId         String?
+  parent           Task?        @relation("Subtasks", fields: [parentId], references: [id], onDelete: SetNull)
+  subtasks         Task[]       @relation("Subtasks")
+  title            String
+  description      String       @default("")
+  kind             String       @default("general")
+  status           TaskStatus   @default(PENDING)
+  priority         TaskPriority @default(MEDIUM)
+  requiresApproval Boolean      @default(false)
+  idempotencyKey   String?      @unique
+  input            Json?
+  result           Json?
+  error            String?
+  startedAt        DateTime?
+  completedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  dependsOn    TaskDependency[]  @relation("TaskDependent")
+  dependents   TaskDependency[]  @relation("TaskPrerequisite")
+  executions   TaskExecution[]
+  logs         TaskLog[]
+  deliverables TaskDeliverable[]
+  approvals    TaskApproval[]
+  files        FileObject[]
+  /// Delegation depth (0 = created by a user); bounded to prevent delegation loops
+  depth        Int               @default(0)
+  /// Optional earliest start time (scheduled jobs)
+  scheduledFor DateTime?
+
+  @@index([companyId, status])
+  @@index([assigneeId, status])
+  @@index([projectId])
+}
+
+model TaskDependency {
+  taskId      String
+  task        Task   @relation("TaskDependent", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnId String
+  dependsOn   Task   @relation("TaskPrerequisite", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, dependsOnId])
+}
+
+model TaskExecution {
+  id           String     @id @default(cuid())
+  taskId       String
+  task         Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  employeeId   String?
+  employee     Employee?  @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  attempt      Int        @default(1)
+  jobId        String?
+  status       TaskStatus
+  checkpoint   Json?
+  provider     String?
+  model        String?
+  inputTokens  Int?
+  outputTokens Int?
+  error        String?
+  startedAt    DateTime   @default(now())
+  finishedAt   DateTime?
+
+  @@index([taskId])
+}
+
+model TaskLog {
+  id        String   @id @default(cuid())
+  taskId    String
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  level     String   @default("info")
+  message   String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([taskId, createdAt])
+}
+
+model TaskDeliverable {
+  id         String   @id @default(cuid())
+  taskId     String
+  task       Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  fileId     String?
+  name       String
+  mimeType   String
+  storageKey String?
+  content    String?
+  sizeBytes  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([taskId])
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model TaskApproval {
+  id          String         @id @default(cuid())
+  taskId      String
+  task        Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  reason      String
+  status      ApprovalStatus @default(PENDING)
+  decidedById String?
+  decidedBy   User?          @relation(fields: [decidedById], references: [id], onDelete: SetNull)
+  decidedAt   DateTime?
+  createdAt   DateTime       @default(now())
+
+  @@index([taskId])
+}
+
+// ───────────────────────────── Chat & Agents ─────────────────────────────
+
+model Conversation {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId String?
+  title      String    @default("New conversation")
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  messages   Message[]
+
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           String
+  content        String
+  taskId         String?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+}
+
+model AgentCommunication {
+  id        String   @id @default(cuid())
+  fromId    String
+  from      Employee @relation("AgentFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        Employee @relation("AgentTo", fields: [toId], references: [id], onDelete: Cascade)
+  taskId    String?
+  kind      String   @default("message")
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
+
+// ───────────────────────────── Office ─────────────────────────────
+
+model Office {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name      String
+  location  String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  floors    Floor[]
+  versions  OfficeLayoutVersion[]
+  proposals InteriorDesignProposal[]
+
+  @@index([companyId])
+}
+
+model Floor {
+  id        String         @id @default(cuid())
+  officeId  String
+  office    Office         @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  level     Int
+  name      String
+  elevation Float          @default(0)
+  width     Float
+  depth     Float
+  rooms     Room[]
+  objects   OfficeObject[]
+
+  @@unique([officeId, level])
+}
+
+model Room {
+  id            String         @id @default(cuid())
+  floorId       String
+  floor         Floor          @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  key           String
+  name          String
+  kind          String
+  x             Float
+  z             Float
+  width         Float
+  depth         Float
+  floorMaterial String         @default("wood-oak")
+  /// Partition style for interior edges: "glass" (default) or "solid" (plaster)
+  wallMaterial  String         @default("wall-plaster")
+  /// Door openings: [{ edge: "north"|"south"|"east"|"west", at: metres from edge centre, width }]
+  doors         Json           @default("[]")
+  objects       OfficeObject[]
+
+  @@unique([floorId, key])
+}
+
+model FurnitureAsset {
+  id                String   @id
+  name              String
+  category          String
+  modelUrl          String?
+  thumbnailUrl      String?
+  width             Float
+  depth             Float
+  height            Float
+  source            String   @default("procedural")
+  license           String   @default("internal")
+  interactionPoints Json     @default("[]")
+  placementRules    Json     @default("{}")
+  materials         Json     @default("{}")
+  /// floor | surface | wall | ceiling
+  placement         String   @default("floor")
+  defaultRotation   Float    @default(0)
+  defaultScale      Float    @default(1)
+  collision         Json     @default("{}")
+  seats             Json     @default("[]")
+  materialOptions   Json     @default("[]")
+  triangles         Int?
+  sourceUrl         String?
+  author            String?
+  attribution       String?
+  /// Lower-detail GLBs (LOD1, …) used when the camera is zoomed out.
+  lodUrls           Json     @default("[]")
+  /// Legacy catalog id kept for saved layouts; rendered with this asset's model.
+  aliasOf           String?
+  updatedAt         DateTime @default(now()) @updatedAt
+  createdAt         DateTime @default(now())
+
+  objects OfficeObject[]
+
+  @@index([category])
+}
+
+model OfficeObject {
+  id        String         @id @default(cuid())
+  floorId   String
+  floor     Floor          @relation(fields: [floorId], references: [id], onDelete: Cascade)
+  roomId    String?
+  room      Room?          @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  assetId   String
+  asset     FurnitureAsset @relation(fields: [assetId], references: [id])
+  x         Float
+  y         Float          @default(0)
+  z         Float
+  rotationY Float          @default(0)
+  scale     Float          @default(1)
+  materials Json           @default("{}")
+  meta      Json           @default("{}")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([floorId])
+}
+
+model OfficeLayoutVersion {
+  id          String   @id @default(cuid())
+  officeId    String
+  office      Office   @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  version     Int
+  snapshot    Json
+  note        String   @default("")
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  @@unique([officeId, version])
+}
+
+model InteriorDesignProposal {
+  id             String         @id @default(cuid())
+  officeId       String
+  office         Office         @relation(fields: [officeId], references: [id], onDelete: Cascade)
+  prompt         String
+  floorId        String?
+  roomId         String?
+  /// { options: [{ title, summary, objects: [...], validation }], planner }
+  proposal       Json
+  selectedIndex  Int?
+  appliedVersion Int?
+  baseVersion    Int?
+  createdById    String?
+  status         ApprovalStatus @default(PENDING)
+  createdAt      DateTime       @default(now())
+  decidedAt      DateTime?
+}
+
+// ───────────────────────────── System ─────────────────────────────
+
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  body      String    @default("")
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, createdAt])
+}
+
+/// Real events only. `simulated` is true for daily-life simulation events.
+model ActivityLog {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  taskId     String?
+  kind       String
+  message    String
+  simulated  Boolean   @default(false)
+  data       Json?
+  createdAt  DateTime  @default(now())
+
+  @@index([companyId, createdAt])
+}
+
+model AIProvider {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  key       String
+  name      String
+  kind      String   @default("openai-compatible")
+  baseUrl   String?
+  /// Name of the env var holding the key. Secrets are never stored in the DB.
+  apiKeyEnv String?
+  enabled   Boolean  @default(true)
+  priority  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  models    AIModel[]
+  usage     AIUsage[]
+  employees Employee[]
+
+  @@unique([companyId, key])
+}
+
+model AIModel {
+  id          String     @id @default(cuid())
+  providerId  String
+  provider    AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  name        String
+  contextSize Int?
+
+  @@unique([providerId, name])
+}
+
+model AIUsage {
+  id           String     @id @default(cuid())
+  providerId   String
+  provider     AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  model        String
+  taskId       String?
+  employeeId   String?
+  inputTokens  Int        @default(0)
+  outputTokens Int        @default(0)
+  latencyMs    Int        @default(0)
+  ok           Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+
+  @@index([providerId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  target    String?
+  ip        String?
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+/// Uploaded inputs and generated deliverables. Bytes live in storage (local dir or S3), never in the DB.
+model FileObject {
+  id           String   @id @default(cuid())
+  companyId    String
+  company      Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  uploadedById String?
+  employeeId   String?
+  projectId    String?
+  taskId       String?
+  task         Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  /// upload | deliverable
+  kind         String   @default("upload")
+  name         String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  storageKey   String   @unique
+  createdAt    DateTime @default(now())
+
+  @@index([companyId, createdAt])
+  @@index([taskId])
+  @@index([projectId])
+}
+
+// ───────────────────────────── Group chat & company commands ─────────────────────────────
+
+/// Company / department / project chat groups (default groups are seeded idempotently by `key`).
+model ChatGroup {
+  id          String            @id @default(cuid())
+  companyId   String
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  /// Stable key for default groups ("company", "management"…); null for custom groups.
+  key         String?
+  name        String
+  description String            @default("")
+  kind        String            @default("custom") // company | department | project | custom
+  projectId   String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  members     ChatGroupMember[]
+  messages    GroupMessage[]
+
+  @@unique([companyId, key])
+  @@index([companyId])
+}
+
+/// Employees in a group (the CEO/owner is always implicitly a member).
+model ChatGroupMember {
+  groupId    String
+  group      ChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  addedAt    DateTime  @default(now())
+
+  @@id([groupId, employeeId])
+}
+
+model GroupMessage {
+  id         String    @id @default(cuid())
+  groupId    String
+  group      ChatGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// author: "user" (CEO), "employee" (AI response), "system" (automated acknowledgement / command status)
+  authorKind String
+  userId     String?
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  content    String
+  /// Structured mentions: { everyone?: true, employeeIds: [], roles: [] }
+  mentions   Json?
+  replyToId  String?
+  commandId  String?
+  automated  Boolean   @default(false)
+  pinned     Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([groupId, createdAt])
+}
+
+/// A CEO command (from group chat, AI Command or quick actions) translated into structured actions.
+model CommandExecution {
+  id          String                     @id @default(cuid())
+  companyId   String
+  company     Company                    @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId      String
+  source      String // group-chat | ai-command | quick-action | api
+  text        String
+  action      String // recall_office | return_workstations | meeting | break | resume | move_to | end_shift
+  destination Json?
+  status      String                     @default("PENDING") // PENDING | IN_PROGRESS | COMPLETED | PARTIAL | FAILED | CANCELLED
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+  employees   EmployeeCommandExecution[]
+
+  @@index([companyId, createdAt])
+}
+
+/// Per-employee progress of a command. ARRIVED/COMPLETED only after the character actually reached the target.
+model EmployeeCommandExecution {
+  id         String           @id @default(cuid())
+  commandId  String
+  command    CommandExecution @relation(fields: [commandId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  status     String           @default("PENDING") // PENDING | ACCEPTED | NAVIGATING | ARRIVED | COMPLETED | BLOCKED | FAILED | CANCELLED
+  target     Json? // { objectId, point, activity, floorId }
+  reason     String?
+  arrivedAt  DateTime?
+  updatedAt  DateTime         @updatedAt
+
+  @@unique([commandId, employeeId])
+  @@index([employeeId, status])
+}
+
+/// One stay at the office (phase 107): opened on check-in, closed on check-out. Written only on real
+/// presence transitions (schedule tick, or a CEO recall once the character has actually arrived).
+model AttendanceRecord {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  employeeId String
+  employee   Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  /// Company-local calendar date of the check-in (YYYY-MM-DD)
+  date       String
+  checkInAt  DateTime  @default(now())
+  checkOutAt DateTime?
+  /// schedule | ceo-recall
+  source     String    @default("schedule")
+  late       Boolean   @default(false)
+  overtime   Boolean   @default(false)
+  earlyLeave Boolean   @default(false)
+
+  @@index([companyId, date])
+  @@index([employeeId, checkOutAt])
+}

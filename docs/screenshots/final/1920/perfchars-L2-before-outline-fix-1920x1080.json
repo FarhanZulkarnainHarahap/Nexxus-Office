@@ -1,0 +1,74 @@
+{
+  "low/0": {
+    "fps": 2,
+    "frameMs": 533.1,
+    "p95Ms": 1202.5,
+    "drawCalls": 198,
+    "triangles": 352804,
+    "geometries": 310,
+    "textures": 302,
+    "characters": 0,
+    "preset": "low",
+    "lod": 1
+  },
+  "low/1": {
+    "fps": 1,
+    "frameMs": 694.2,
+    "p95Ms": 1157.3,
+    "drawCalls": 218,
+    "triangles": 422920,
+    "geometries": 310,
+    "textures": 315,
+    "characters": 1,
+    "preset": "low",
+    "lod": 1
+  },
+  "low/all": {
+    "fps": 1,
+    "frameMs": 848.3,
+    "p95Ms": 891.6,
+    "drawCalls": 278,
+    "triangles": 633268,
+    "geometries": 310,
+    "textures": 354,
+    "characters": 4,
+    "preset": "low",
+    "lod": 1
+  },
+  "high/0": {
+    "fps": 1,
+    "frameMs": 1010,
+    "p95Ms": 1500,
+    "drawCalls": 373,
+    "triangles": 696033,
+    "geometries": 310,
+    "textures": 370,
+    "characters": 0,
+    "preset": "high",
+    "lod": 1
+  },
+  "high/1": {
+    "fps": 1,
+    "frameMs": 1294.8,
+    "p95Ms": 1339.5,
+    "drawCalls": 413,
+    "triangles": 836265,
+    "geometries": 310,
+    "textures": 383,
+    "characters": 1,
+    "preset": "high",
+    "lod": 1
+  },
+  "high/all": {
+    "fps": 1,
+    "frameMs": 1531.7,
+    "p95Ms": 1564.7,
+    "drawCalls": 533,
+    "triangles": 1256961,
+    "geometries": 310,
+    "textures": 422,
+    "characters": 4,
+    "preset": "high",
+    "lod": 1
+  }
+}

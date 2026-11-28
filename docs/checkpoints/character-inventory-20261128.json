@@ -1,0 +1,222 @@
+[
+  {
+    "path": "web/public/models/characters/ceo/ceo.glb",
+    "sha256": "0b9eb85237d40fa315669c421857534c59461ee9d83412cbf015a5fe0fba7622",
+    "bytes": 4337728,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/ceo/ceo.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/researcher/researcher.glb",
+    "sha256": "bba7d01ac667f66010b379c92478eb57d845251503f823f8c7dd487e30b844cc",
+    "bytes": 3549828,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/researcher/researcher.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/data-entry/data-entry.glb",
+    "sha256": "5a1ab192507499b8ca8c4b9743dad0859dcd9a63afda861a2c1f8ba50b0deea6",
+    "bytes": 4243232,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/data-entry/data-entry.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/administrative-assistant/administrative-assistant.glb",
+    "sha256": "ae733108547511dff22d989afaa96dfc511d89b4ada0630fe9b05a116d1ec58b",
+    "bytes": 3532928,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/administrative-assistant/administrative-assistant.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/project-manager/project-manager.glb",
+    "sha256": "33401adb39b54be26a113076052bba232b0ec8fa8ac4b0a86cadd30803ea74c6",
+    "bytes": 3969848,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/project-manager/project-manager.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/qa-engineer/qa-engineer.glb",
+    "sha256": "658fd4c7e3bf41cf51d28cbb1481c42f00f1c6a4bcea4ca7d2cd5ea5f506a876",
+    "bytes": 3524308,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/qa-engineer/qa-engineer.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/executive-assistant/executive-assistant.glb",
+    "sha256": "c20500b14fd5c11c9e592b303fdce22b4fae64fe0285d283c467f66ad5e5cd5d",
+    "bytes": 4127828,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/executive-assistant/executive-assistant.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/ui-ux-designer/ui-ux-designer.glb",
+    "sha256": "6d11767d58f15f6d52a03a9090db9cadc9590d034756486849ab6cfabb98d0e9",
+    "bytes": 5380568,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/ui-ux-designer/ui-ux-designer.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/programmer/programmer.glb",
+    "sha256": "004fa0c96f0044a6a65414b995b278aca055a20f5c3d17dbc007c09ddd3025fe",
+    "bytes": 4546016,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/programmer/programmer.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "web/public/models/characters/interior-designer/interior-designer.glb",
+    "sha256": "63044b37393a203d3f9cb653f3de2290b8ba8c60f2f4ff1ccda32d248c170c50",
+    "bytes": 4197624,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 0,
+    "backup": "/tmp/nexxus-character-backup-20261128/web/public/models/characters/interior-designer/interior-designer.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Rigged_Anime_Male_CEO_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "bfbf2d57b3f16873e82eeac334a5bdd04916479b4a7c216676d1633a68574767",
+    "bytes": 14447740,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Rigged_Anime_Male_CEO_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_ProjectManagerRig_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "52e1c9e6754454706b74fa65123f782394f7d941494bc53e2058316bb35048c6",
+    "bytes": 40474676,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_ProjectManagerRig_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_anime_male_qa_engineer_rigged_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "93fbaca41b8f13cea3f5eb274763b35f5167f10c0cc492af873790e72924afa4",
+    "bytes": 13956676,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_anime_male_qa_engineer_rigged_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_anime_female_researcher_rig_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "73722db3b7b89783ad80e2a013f508f10347f8786bcf3ce4cf876c7312d29b13",
+    "bytes": 13948052,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_anime_female_researcher_rig_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Rigged_Executive_Assistant_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "7581f3f3162448395bce2ce3470269d4a9967110684b5232f5ee81b5037957ab",
+    "bytes": 14911688,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Rigged_Executive_Assistant_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Anime_Male_Programmer_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "6ac33d941c14054a827176812314179c9510a923534eb54f4b3130bbf221dbf4",
+    "bytes": 15690564,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Anime_Male_Programmer_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Indonesian_Specialist_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "9cfc5fb13e51f88d86f21f4213dedf689fddbec56bd7819e9c69d46580f79cfd",
+    "bytes": 15385332,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Indonesian_Specialist_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Female_Designer_Rig_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "5370595f5ba5010e5235848aaf1b58e519462ac225d9c19f61ba9d3f9b6bdc60",
+    "bytes": 15066716,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Female_Designer_Rig_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Anime_Designer_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "b22d171c50c25b6093337a73f6d31f898a90aa9f4e6510d26b751af46a6034c1",
+    "bytes": 16275676,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Anime_Designer_Rigged_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  },
+  {
+    "path": "tools/characters/source/meshy/Meshy_AI_Rigged_Male_Assistant_20261127_animated_mixamo_All_animation.glb",
+    "sha256": "57b8c6b4d22da9b4f3108ac55affaf3581fe92b76e4561f85cca5de108af09b4",
+    "bytes": 13753164,
+    "joints": 24,
+    "fingerJoints": [],
+    "meshes": 1,
+    "animations": 2,
+    "backup": "/tmp/nexxus-character-backup-20261128/tools/characters/source/meshy/Meshy_AI_Rigged_Male_Assistant_20261127_animated_mixamo_All_animation.glb",
+    "backupVerified": true
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "renderer": "Chromium SwiftShader (CPU; not real GPU acceptance)",
+  "errors": [],
+  "perf": {
+    "fps": 1,
+    "frameMs": 1631.9,
+    "p95Ms": 1656.4,
+    "drawCalls": 599,
+    "triangles": 970232,
+    "geometries": 403,
+    "textures": 230,
+    "characters": 2,
+    "preset": "low",
+    "lod": 1
+  }
+}

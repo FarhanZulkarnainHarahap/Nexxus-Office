@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Nexxus design tokens */
+@theme {
+  --color-bg: #100d1c;
+  --color-sidebar: #151225;
+  --color-card: #211b35;
+  --color-surface: #2b2342;
+  --color-surface-hover: #342a50;
+  --color-line: rgb(167 139 250 / 0.14);
+  --color-line-strong: rgb(167 139 250 / 0.28);
+  --color-primary: #8b5cf6;
+  --color-primary-strong: #7c3aed;
+  --color-accent: #a78bfa;
+  --color-fg: #f5f3ff;
+  --color-muted: #a7a1b8;
+  --color-subtle: #6f6887;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-panel: 14px;
+  --shadow-glow: 0 0 0 1px rgb(139 92 246 / 0.35), 0 8px 28px -8px rgb(139 92 246 / 0.45);
+  --shadow-panel: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 12px 32px -16px rgb(0 0 0 / 0.6);
+
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+  @keyframes pulse-soft {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+  }
+}
+
+html,
+body {
+  height: 100%;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  color-scheme: dark;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Thin themed scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(167 139 250 / 0.25) transparent;
+}
+
+::selection {
+  background: rgb(139 92 246 / 0.45);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

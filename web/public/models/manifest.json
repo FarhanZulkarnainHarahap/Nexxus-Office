@@ -1,0 +1,3245 @@
+{
+  "generatedAt": "2026-11-27T04:29:37.959Z",
+  "units": "meters",
+  "front": "+Z",
+  "assets": [
+    {
+      "id": "elevator",
+      "name": "Elevator Doors",
+      "category": "architecture",
+      "glbUrl": "/models/architecture/walls/elevator.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/elevator.png",
+      "dimensions": {
+        "width": 2.2,
+        "depth": 0.345,
+        "height": 2.8
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.2,
+        "depth": 0.345,
+        "height": 2.8
+      },
+      "interactionPoints": [
+        {
+          "kind": "elevator-call",
+          "x": 0,
+          "y": 0,
+          "z": 0.9,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 684,
+      "fileBytes": 83184,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "restroom-stall",
+      "name": "Restroom Stall",
+      "category": "architecture",
+      "glbUrl": "/models/architecture/walls/restroom-stall.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/restroom-stall.png",
+      "dimensions": {
+        "width": 1.04,
+        "depth": 1.53,
+        "height": 2.15
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.04,
+        "depth": 1.53,
+        "height": 2.15
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 1168,
+      "fileBytes": 333624,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "restroom-vanity",
+      "name": "Restroom Vanity",
+      "category": "architecture",
+      "glbUrl": "/models/architecture/walls/restroom-vanity.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/restroom-vanity.png",
+      "dimensions": {
+        "width": 1.8,
+        "depth": 0.5,
+        "height": 1.55
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.8,
+        "depth": 0.5,
+        "height": 1.55
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": -0.45,
+          "y": 0,
+          "z": 0.6,
+          "facing": 3.1416
+        },
+        {
+          "kind": "use",
+          "x": 0.45,
+          "y": 0,
+          "z": 0.6,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 528,
+      "fileBytes": 190988,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "staircase",
+      "name": "Staircase",
+      "category": "architecture",
+      "glbUrl": "/models/architecture/stairs/staircase.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/staircase.png",
+      "dimensions": {
+        "width": 1.3,
+        "depth": 4.503,
+        "height": 4.76
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.3,
+        "depth": 4.503,
+        "height": 4.76
+      },
+      "interactionPoints": [
+        {
+          "kind": "stairs-bottom",
+          "x": 0,
+          "y": 0,
+          "z": 2.7,
+          "facing": 3.1416
+        },
+        {
+          "kind": "stairs-top",
+          "x": 0,
+          "y": 3.6,
+          "z": -2.5,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 2632,
+      "fileBytes": 469948,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "armchair-classic",
+      "name": "Armchair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/armchair-classic.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/armchair-classic.png",
+      "dimensions": {
+        "width": 0.848,
+        "depth": 0.766,
+        "height": 1.065
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.848,
+        "depth": 0.766,
+        "height": 1.065
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.42,
+          "z": 0.05,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 5626,
+      "fileBytes": 425476,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/ArmChair_01",
+        "author": "Kirill Sannikov",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Arm Chair 01” by Kirill Sannikov — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "armchair-midcentury",
+      "name": "Mid-Century Lounge Chair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/armchair-midcentury.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/armchair-midcentury.png",
+      "dimensions": {
+        "width": 1.009,
+        "depth": 1.19,
+        "height": 1.169
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.009,
+        "depth": 1.19,
+        "height": 1.169
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.42,
+          "z": 0.05,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 6148,
+      "fileBytes": 295204,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/mid_century_lounge_chair",
+        "author": "Kuutti Siitonen",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Mid Century Lounge Chair” by Kuutti Siitonen — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "armchair-modern",
+      "name": "Modern Armchair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/armchair-modern.glb",
+      "lodUrls": [
+        "/models/furniture/chairs/armchair-modern.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/armchair-modern.png",
+      "dimensions": {
+        "width": 0.82,
+        "depth": 0.987,
+        "height": 1.023
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.82,
+        "depth": 0.987,
+        "height": 1.023
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.42,
+          "z": 0.05,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 8916,
+      "fileBytes": 327756,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/modern_arm_chair_01",
+        "author": "Vibrant Nordic",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Modern Arm Chair 01” by Vibrant Nordic — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "bar-stool",
+      "name": "Bar Stool",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/bar-stool.glb",
+      "lodUrls": [
+        "/models/furniture/chairs/bar-stool.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/bar-stool.png",
+      "dimensions": {
+        "width": 0.483,
+        "depth": 0.486,
+        "height": 0.751
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.483,
+        "depth": 0.486,
+        "height": 0.751
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.75,
+          "z": 0,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 14373,
+      "fileBytes": 475564,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/bar_chair_round_01",
+        "author": "Dairon Sanchez",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Bar Chair Round 01” by Dairon Sanchez — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "chair-conference",
+      "name": "Leather Conference Chair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/chair-conference.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/chair-conference.png",
+      "dimensions": {
+        "width": 0.629,
+        "depth": 0.657,
+        "height": 1.284
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.629,
+        "depth": 0.657,
+        "height": 1.284
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.5,
+          "z": -0.02,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [
+        {
+          "slot": "LeatherBlack",
+          "label": "Leather",
+          "choices": [
+            {
+              "id": "black",
+              "tint": "#ffffff"
+            },
+            {
+              "id": "cognac",
+              "tint": "#c27a45"
+            }
+          ]
+        }
+      ],
+      "triangles": 3380,
+      "fileBytes": 451664,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "chair-dining",
+      "name": "Dining Chair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/chair-dining.glb",
+      "lodUrls": [
+        "/models/furniture/chairs/chair-dining.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/chair-dining.png",
+      "dimensions": {
+        "width": 0.576,
+        "depth": 0.434,
+        "height": 0.973
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/furniture/chairs/chair-dining.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.576,
+        "depth": 0.434,
+        "height": 0.973
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.47,
+          "z": 0,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 22013,
+      "fileBytes": 291804,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/dining_chair_02",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Dining Chair 02” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "chair-office",
+      "name": "Ergonomic Office Chair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/chair-office.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/chair-office.png",
+      "dimensions": {
+        "width": 0.629,
+        "depth": 0.657,
+        "height": 1.284
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.629,
+        "depth": 0.657,
+        "height": 1.284
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.5,
+          "z": -0.02,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [
+        {
+          "slot": "FabricDark",
+          "label": "Upholstery",
+          "choices": [
+            {
+              "id": "charcoal",
+              "tint": "#ffffff"
+            },
+            {
+              "id": "nexxus-purple",
+              "tint": "#9d7cf0"
+            },
+            {
+              "id": "sand",
+              "tint": "#e9dcc4"
+            }
+          ]
+        }
+      ],
+      "triangles": 3380,
+      "fileBytes": 431416,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "chair-visitor",
+      "name": "Cantilever Visitor Chair",
+      "category": "chairs",
+      "glbUrl": "/models/furniture/chairs/chair-visitor.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/chair-visitor.png",
+      "dimensions": {
+        "width": 0.482,
+        "depth": 0.546,
+        "height": 0.88
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.482,
+        "depth": 0.546,
+        "height": 0.88
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.48,
+          "z": 0,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 748,
+      "fileBytes": 735852,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "computer-dual",
+      "name": "Dual-Monitor Setup",
+      "category": "computers",
+      "glbUrl": "/models/furniture/electronics/computer-dual.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/computer-dual.png",
+      "dimensions": {
+        "width": 1.264,
+        "depth": 0.45,
+        "height": 0.567
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.264,
+        "depth": 0.45,
+        "height": 0.567
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 4748,
+      "fileBytes": 451104,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "computer-setup",
+      "name": "27\" Monitor, Keyboard & Mouse",
+      "category": "computers",
+      "glbUrl": "/models/furniture/electronics/computer-setup.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/computer-setup.png",
+      "dimensions": {
+        "width": 0.8,
+        "depth": 0.49,
+        "height": 0.567
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.8,
+        "depth": 0.49,
+        "height": 0.567
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 4412,
+      "fileBytes": 443652,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "computer-triple",
+      "name": "Triple-Monitor Setup",
+      "category": "computers",
+      "glbUrl": "/models/furniture/electronics/computer-triple.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/computer-triple.png",
+      "dimensions": {
+        "width": 1.887,
+        "depth": 0.49,
+        "height": 0.567
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.887,
+        "depth": 0.49,
+        "height": 0.567
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 5084,
+      "fileBytes": 456244,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "desktop-pc",
+      "name": "Desktop Tower PC",
+      "category": "computers",
+      "glbUrl": "/models/furniture/electronics/desktop-pc.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/desktop-pc.png",
+      "dimensions": {
+        "width": 0.213,
+        "depth": 0.455,
+        "height": 0.46
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.213,
+        "depth": 0.455,
+        "height": 0.46
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 256,
+      "fileBytes": 7624,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "laptop-modern",
+      "name": "Laptop",
+      "category": "computers",
+      "glbUrl": "/models/furniture/electronics/laptop-modern.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/laptop-modern.png",
+      "dimensions": {
+        "width": 0.32,
+        "depth": 0.249,
+        "height": 0.217
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.32,
+        "depth": 0.249,
+        "height": 0.217
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 332,
+      "fileBytes": 11716,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "art-abstract-1",
+      "name": "Framed Abstract Art (Portrait)",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/art-abstract-1.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/art-abstract-1.png",
+      "dimensions": {
+        "width": 0.8,
+        "depth": 0.043,
+        "height": 1.05
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.15,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.8,
+        "depth": 0.043,
+        "height": 1.05
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 132,
+      "fileBytes": 8688,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "art-abstract-2",
+      "name": "Framed Abstract Art (Landscape)",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/art-abstract-2.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/art-abstract-2.png",
+      "dimensions": {
+        "width": 1.2,
+        "depth": 0.043,
+        "height": 0.85
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.25,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.2,
+        "depth": 0.043,
+        "height": 0.85
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 132,
+      "fileBytes": 327968,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "books-encyclopedia",
+      "name": "Book Set",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/books-encyclopedia.glb",
+      "lodUrls": [
+        "/models/decorations/accessories/books-encyclopedia.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/books-encyclopedia.png",
+      "dimensions": {
+        "width": 0.551,
+        "depth": 0.163,
+        "height": 0.237
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": "/models/decorations/accessories/books-encyclopedia.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.551,
+        "depth": 0.163,
+        "height": 0.237
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 67306,
+      "fileBytes": 479488,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/book_encyclopedia_set_01",
+        "author": "John Malcolm",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Book Encyclopedia Set 01” by John Malcolm — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "clock-wall",
+      "name": "Wall Clock",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/clock-wall.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/clock-wall.png",
+      "dimensions": {
+        "width": 0.32,
+        "depth": 0.047,
+        "height": 0.32
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 2.1,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.32,
+        "depth": 0.047,
+        "height": 0.32
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 3658,
+      "fileBytes": 103176,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/wall_clock",
+        "author": "PierreB3D",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Wall Clock” by PierreB3D — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "frame-picture-1",
+      "name": "Picture Frame",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/frame-picture-1.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/frame-picture-1.png",
+      "dimensions": {
+        "width": 0.594,
+        "depth": 0.016,
+        "height": 0.841
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.3,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.594,
+        "depth": 0.016,
+        "height": 0.841
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 2586,
+      "fileBytes": 134196,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/hanging_picture_frame_01",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Hanging Picture Frame 01” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "frame-picture-2",
+      "name": "Picture Frame (Large)",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/frame-picture-2.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/frame-picture-2.png",
+      "dimensions": {
+        "width": 0.752,
+        "depth": 0.033,
+        "height": 0.5
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.45,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.752,
+        "depth": 0.033,
+        "height": 0.5
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 3678,
+      "fileBytes": 268940,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/hanging_picture_frame_02",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Hanging Picture Frame 02” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "notepads",
+      "name": "Document Stack",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/notepads.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/notepads.png",
+      "dimensions": {
+        "width": 0.21,
+        "depth": 0.29,
+        "height": 0.01
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.21,
+        "depth": 0.29,
+        "height": 0.01
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 12,
+      "fileBytes": 21808,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/office_notepads",
+        "author": "Ulan Cabanilla",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Office Notepads” by Ulan Cabanilla — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "rug-lounge",
+      "name": "Lounge Rug",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/rug-lounge.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/rug-lounge.png",
+      "dimensions": {
+        "width": 3,
+        "depth": 2,
+        "height": 0.014
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "none"
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 56,
+      "fileBytes": 793340,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "rug-prayer",
+      "name": "Prayer Rug",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/rug-prayer.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/rug-prayer.png",
+      "dimensions": {
+        "width": 0.8,
+        "depth": 1.3,
+        "height": 0.013
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "none"
+      },
+      "interactionPoints": [
+        {
+          "kind": "pray",
+          "x": 0,
+          "y": 0,
+          "z": 0.1,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 116,
+      "fileBytes": 406620,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "sign-nexxus",
+      "name": "Nexxus Illuminated Wall Logo",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/sign-nexxus.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/sign-nexxus.png",
+      "dimensions": {
+        "width": 3.2,
+        "depth": 0.145,
+        "height": 1.5
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.05,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 3.2,
+        "depth": 0.145,
+        "height": 1.5
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 6300,
+      "fileBytes": 185588,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "vase-ceramic-1",
+      "name": "Ceramic Vase",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/vase-ceramic-1.glb",
+      "lodUrls": [
+        "/models/decorations/accessories/vase-ceramic-1.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/vase-ceramic-1.png",
+      "dimensions": {
+        "width": 0.204,
+        "depth": 0.204,
+        "height": 0.4
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.204,
+        "depth": 0.204,
+        "height": 0.4
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 10296,
+      "fileBytes": 84580,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/ceramic_vase_01",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Ceramic Vase 01” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "vase-ceramic-3",
+      "name": "Ceramic Vase (Tall)",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/vase-ceramic-3.glb",
+      "lodUrls": [
+        "/models/decorations/accessories/vase-ceramic-3.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/vase-ceramic-3.png",
+      "dimensions": {
+        "width": 0.112,
+        "depth": 0.112,
+        "height": 0.414
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.112,
+        "depth": 0.112,
+        "height": 0.414
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 11136,
+      "fileBytes": 136392,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/ceramic_vase_03",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Ceramic Vase 03” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "whiteboard",
+      "name": "Glass Whiteboard",
+      "category": "decorations",
+      "glbUrl": "/models/decorations/accessories/whiteboard.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/whiteboard.png",
+      "dimensions": {
+        "width": 1.8,
+        "depth": 0.076,
+        "height": 1.03
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 0.85,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.8,
+        "depth": 0.076,
+        "height": 1.03
+      },
+      "interactionPoints": [
+        {
+          "kind": "present",
+          "x": -1,
+          "y": 0,
+          "z": 0.7,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 572,
+      "fileBytes": 401872,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "desk-executive",
+      "name": "Walnut Executive Desk",
+      "category": "desks",
+      "glbUrl": "/models/furniture/desks/desk-executive.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/desk-executive.png",
+      "dimensions": {
+        "width": 2.2,
+        "depth": 1.001,
+        "height": 0.768
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.2,
+        "depth": 1.001,
+        "height": 0.768
+      },
+      "interactionPoints": [
+        {
+          "kind": "work",
+          "x": 0,
+          "y": 0,
+          "z": 0.9,
+          "facing": 3.1416
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": 0.8,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 804,
+      "fileBytes": 602388,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "desk-reception",
+      "name": "Marble Reception Desk",
+      "category": "desks",
+      "glbUrl": "/models/furniture/desks/desk-reception.glb",
+      "lodUrls": [
+        "/models/furniture/desks/desk-reception.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/desk-reception.png",
+      "dimensions": {
+        "width": 2.86,
+        "depth": 0.97,
+        "height": 1.08
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.86,
+        "depth": 0.97,
+        "height": 1.08
+      },
+      "interactionPoints": [
+        {
+          "kind": "work",
+          "x": 0,
+          "y": 0,
+          "z": -0.85,
+          "facing": 0
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": -0.75,
+          "facing": 0
+        },
+        {
+          "kind": "visitor",
+          "x": 0,
+          "y": 0,
+          "z": 0.85,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 9312,
+      "fileBytes": 570880,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "desk-standard",
+      "name": "Oak Workstation Desk",
+      "category": "desks",
+      "glbUrl": "/models/furniture/desks/desk-standard.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/desk-standard.png",
+      "dimensions": {
+        "width": 1.6,
+        "depth": 0.8,
+        "height": 0.75
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.6,
+        "depth": 0.8,
+        "height": 0.75
+      },
+      "interactionPoints": [
+        {
+          "kind": "work",
+          "x": 0,
+          "y": 0,
+          "z": 0.8,
+          "facing": 3.1416
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": 0.7,
+          "facing": 3.1416
+        },
+        {
+          "kind": "computer",
+          "x": 0,
+          "y": 0.75,
+          "z": -0.1,
+          "facing": 0
+        }
+      ],
+      "seats": [],
+      "materialOptions": [
+        {
+          "slot": "Oak",
+          "label": "Wood finish",
+          "choices": [
+            {
+              "id": "natural",
+              "tint": "#ffffff"
+            },
+            {
+              "id": "smoked",
+              "tint": "#8a6e5a"
+            },
+            {
+              "id": "ebony",
+              "tint": "#4a3b33"
+            }
+          ]
+        }
+      ],
+      "triangles": 1868,
+      "fileBytes": 744080,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "desk-standing",
+      "name": "Standing Desk",
+      "category": "desks",
+      "glbUrl": "/models/furniture/desks/desk-standing.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/desk-standing.png",
+      "dimensions": {
+        "width": 1.6,
+        "depth": 0.806,
+        "height": 1.05
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.6,
+        "depth": 0.806,
+        "height": 1.05
+      },
+      "interactionPoints": [
+        {
+          "kind": "work",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [
+        {
+          "slot": "Oak",
+          "label": "Wood finish",
+          "choices": [
+            {
+              "id": "natural",
+              "tint": "#ffffff"
+            },
+            {
+              "id": "smoked",
+              "tint": "#8a6e5a"
+            },
+            {
+              "id": "ebony",
+              "tint": "#4a3b33"
+            }
+          ]
+        }
+      ],
+      "triangles": 992,
+      "fileBytes": 334336,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "table-meeting",
+      "name": "Conference Table",
+      "category": "desks",
+      "glbUrl": "/models/furniture/desks/table-meeting.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/table-meeting.png",
+      "dimensions": {
+        "width": 3.6,
+        "depth": 1.3,
+        "height": 0.762
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 3.6,
+        "depth": 1.3,
+        "height": 0.762
+      },
+      "interactionPoints": [
+        {
+          "kind": "chair-slot",
+          "x": -1.1,
+          "y": 0,
+          "z": -0.9,
+          "facing": 0
+        },
+        {
+          "kind": "chair-slot",
+          "x": -1.1,
+          "y": 0,
+          "z": 0.9,
+          "facing": 3.1416
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": -0.9,
+          "facing": 0
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": 0.9,
+          "facing": 3.1416
+        },
+        {
+          "kind": "chair-slot",
+          "x": 1.1,
+          "y": 0,
+          "z": -0.9,
+          "facing": 0
+        },
+        {
+          "kind": "chair-slot",
+          "x": 1.1,
+          "y": 0,
+          "z": 0.9,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 1524,
+      "fileBytes": 202296,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "door-glass",
+      "name": "Glass Door",
+      "category": "doors",
+      "glbUrl": "/models/architecture/doors/door-glass.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/door-glass.png",
+      "dimensions": {
+        "width": 1.12,
+        "depth": 0.148,
+        "height": 2.26
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "doorway",
+        "width": 1,
+        "depth": 0.15,
+        "height": 2.2,
+        "clearWidth": 0.98
+      },
+      "interactionPoints": [
+        {
+          "kind": "door-front",
+          "x": 0,
+          "y": 0,
+          "z": 0.7,
+          "facing": 3.1416
+        },
+        {
+          "kind": "door-back",
+          "x": 0,
+          "y": 0,
+          "z": -0.7,
+          "facing": 0
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 436,
+      "fileBytes": 8996,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "display-presentation",
+      "name": "Presentation Display",
+      "category": "electronics",
+      "glbUrl": "/models/furniture/electronics/display-presentation.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/display-presentation.png",
+      "dimensions": {
+        "width": 1.7,
+        "depth": 0.095,
+        "height": 1.125
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 0.75,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.7,
+        "depth": 0.095,
+        "height": 1.125
+      },
+      "interactionPoints": [
+        {
+          "kind": "present",
+          "x": -1,
+          "y": 0,
+          "z": 0.7,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 308,
+      "fileBytes": 399744,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "headphones",
+      "name": "Headphones",
+      "category": "electronics",
+      "glbUrl": "/models/furniture/electronics/headphones.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/headphones.png",
+      "dimensions": {
+        "width": 0.215,
+        "depth": 0.133,
+        "height": 0.09
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.215,
+        "depth": 0.133,
+        "height": 0.09
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 868,
+      "fileBytes": 99664,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "server-rack",
+      "name": "Server Rack",
+      "category": "electronics",
+      "glbUrl": "/models/furniture/electronics/server-rack.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/server-rack.png",
+      "dimensions": {
+        "width": 0.6,
+        "depth": 1.01,
+        "height": 2
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.6,
+        "depth": 1.01,
+        "height": 2
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 1408,
+      "fileBytes": 21760,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "stationery",
+      "name": "Pen Holder",
+      "category": "electronics",
+      "glbUrl": "/models/furniture/electronics/stationery.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/stationery.png",
+      "dimensions": {
+        "width": 0.302,
+        "depth": 0.084,
+        "height": 0.113
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.302,
+        "depth": 0.084,
+        "height": 0.113
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 2441,
+      "fileBytes": 96556,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/stationery_supplies",
+        "author": "Mateusz Sadek",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Stationery Supplies” by Mateusz Sadek — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "billiard-table",
+      "name": "Billiard Table",
+      "category": "entertainment",
+      "glbUrl": "/models/furniture/recreation/billiard-table.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/billiard-table.png",
+      "dimensions": {
+        "width": 2.7,
+        "depth": 1.5,
+        "height": 0.859
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.7,
+        "depth": 1.5,
+        "height": 0.859
+      },
+      "interactionPoints": [
+        {
+          "kind": "play",
+          "x": 1.75,
+          "y": 0,
+          "z": 0,
+          "facing": -1.5708
+        },
+        {
+          "kind": "play",
+          "x": -1.75,
+          "y": 0,
+          "z": 0,
+          "facing": 1.5708
+        },
+        {
+          "kind": "play",
+          "x": 0,
+          "y": 0,
+          "z": 1.15,
+          "facing": 3.1416
+        },
+        {
+          "kind": "play",
+          "x": 0,
+          "y": 0,
+          "z": -1.15,
+          "facing": 0
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 7556,
+      "fileBytes": 1315816,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "cue-rack",
+      "name": "Billiard Cue Rack",
+      "category": "entertainment",
+      "glbUrl": "/models/furniture/recreation/cue-rack.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/cue-rack.png",
+      "dimensions": {
+        "width": 0.6,
+        "depth": 0.11,
+        "height": 1.465
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 0.25,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.6,
+        "depth": 0.11,
+        "height": 1.465
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 480,
+      "fileBytes": 438384,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "coffee-cart",
+      "name": "Coffee Cart",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/coffee-cart.glb",
+      "lodUrls": [
+        "/models/furniture/kitchen/coffee-cart.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/coffee-cart.png",
+      "dimensions": {
+        "width": 2.168,
+        "depth": 1.073,
+        "height": 1.718
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/furniture/kitchen/coffee-cart.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 2.168,
+        "depth": 1.073,
+        "height": 1.718
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 27659,
+      "fileBytes": 637804,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/CoffeeCart_01",
+        "author": "Joe Seabuhr",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Coffee Cart 01” by Joe Seabuhr — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "coffee-machine",
+      "name": "Espresso Machine",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/coffee-machine.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/coffee-machine.png",
+      "dimensions": {
+        "width": 0.42,
+        "depth": 0.49,
+        "height": 0.68
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.42,
+        "depth": 0.49,
+        "height": 0.68
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 1584,
+      "fileBytes": 23284,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "counter-kitchen",
+      "name": "Kitchen Counter with Sink",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/counter-kitchen.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/counter-kitchen.png",
+      "dimensions": {
+        "width": 2.62,
+        "depth": 0.67,
+        "height": 1.261
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.62,
+        "depth": 0.67,
+        "height": 1.261
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 1208,
+      "fileBytes": 156092,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "kitchen-upper",
+      "name": "Upper Kitchen Cabinets",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/kitchen-upper.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/kitchen-upper.png",
+      "dimensions": {
+        "width": 2.6,
+        "depth": 0.351,
+        "height": 0.73
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 1.5,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.6,
+        "depth": 0.351,
+        "height": 0.73
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 504,
+      "fileBytes": 8508,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "microwave",
+      "name": "Microwave",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/microwave.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/microwave.png",
+      "dimensions": {
+        "width": 0.5,
+        "depth": 0.425,
+        "height": 0.3
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.5,
+        "depth": 0.425,
+        "height": 0.3
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 224,
+      "fileBytes": 10280,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "refrigerator",
+      "name": "Refrigerator",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/refrigerator.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/refrigerator.png",
+      "dimensions": {
+        "width": 0.72,
+        "depth": 0.745,
+        "height": 1.84
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.72,
+        "depth": 0.745,
+        "height": 1.84
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 428,
+      "fileBytes": 8576,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "water-dispenser",
+      "name": "Water Dispenser",
+      "category": "kitchen",
+      "glbUrl": "/models/furniture/kitchen/water-dispenser.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/water-dispenser.png",
+      "dimensions": {
+        "width": 0.32,
+        "depth": 0.33,
+        "height": 1.39
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.32,
+        "depth": 0.33,
+        "height": 1.39
+      },
+      "interactionPoints": [
+        {
+          "kind": "use",
+          "x": 0,
+          "y": 0,
+          "z": 0.75,
+          "facing": 3.1416
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 432,
+      "fileBytes": 8796,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "lamp-ceiling",
+      "name": "Modern Ceiling Lamp",
+      "category": "lighting",
+      "glbUrl": "/models/decorations/lighting/lamp-ceiling.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/lamp-ceiling.png",
+      "dimensions": {
+        "width": 0.432,
+        "depth": 0.432,
+        "height": 0.952
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "ceiling",
+      "mountHeight": 2,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.432,
+        "depth": 0.432,
+        "height": 0.952
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 5602,
+      "fileBytes": 159108,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Modern Ceiling Lamp 01” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "lamp-desk",
+      "name": "Desk Lamp",
+      "category": "lighting",
+      "glbUrl": "/models/decorations/lighting/lamp-desk.glb",
+      "lodUrls": [
+        "/models/decorations/lighting/lamp-desk.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/lamp-desk.png",
+      "dimensions": {
+        "width": 0.202,
+        "depth": 0.614,
+        "height": 0.893
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": "/models/decorations/lighting/lamp-desk.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.202,
+        "depth": 0.614,
+        "height": 0.893
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 24102,
+      "fileBytes": 537716,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/desk_lamp_arm_01",
+        "author": "Yann Kervran, Kuutti Siitonen",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Desk Lamp Arm 01” by Yann Kervran, Kuutti Siitonen — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "lamp-floor",
+      "name": "Brass Floor Lamp",
+      "category": "lighting",
+      "glbUrl": "/models/decorations/lighting/lamp-floor.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/lamp-floor.png",
+      "dimensions": {
+        "width": 0.42,
+        "depth": 0.42,
+        "height": 1.66
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.42,
+        "depth": 0.42,
+        "height": 1.66
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 340,
+      "fileBytes": 77164,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "lamp-floor-arc",
+      "name": "Arc Floor Lamp",
+      "category": "lighting",
+      "glbUrl": "/models/decorations/lighting/lamp-floor-arc.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/lamp-floor-arc.png",
+      "dimensions": {
+        "width": 1.572,
+        "depth": 0.46,
+        "height": 2.264
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.572,
+        "depth": 0.46,
+        "height": 2.264
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 2208,
+      "fileBytes": 88728,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "led-strip",
+      "name": "LED Wall Strip",
+      "category": "lighting",
+      "glbUrl": "/models/decorations/lighting/led-strip.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/led-strip.png",
+      "dimensions": {
+        "width": 1.2,
+        "depth": 0.025,
+        "height": 0.025
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "wall",
+      "mountHeight": 2.5,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.2,
+        "depth": 0.025,
+        "height": 0.025
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 24,
+      "fileBytes": 3072,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "plant-floor-large",
+      "name": "Large Potted Plant",
+      "category": "plants",
+      "glbUrl": "/models/decorations/plants/plant-floor-large.glb",
+      "lodUrls": [
+        "/models/decorations/plants/plant-floor-large.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/plant-floor-large.png",
+      "dimensions": {
+        "width": 0.587,
+        "depth": 0.634,
+        "height": 1.35
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/decorations/plants/plant-floor-large.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.587,
+        "depth": 0.634,
+        "height": 1.35
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 176226,
+      "fileBytes": 1111496,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/potted_plant_01",
+        "author": "Rico Cilliers",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Potted Plant 01” by Rico Cilliers — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "plant-floor-medium",
+      "name": "Potted Plant",
+      "category": "plants",
+      "glbUrl": "/models/decorations/plants/plant-floor-medium.glb",
+      "lodUrls": [
+        "/models/decorations/plants/plant-floor-medium.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/plant-floor-medium.png",
+      "dimensions": {
+        "width": 0.701,
+        "depth": 0.657,
+        "height": 0.841
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/decorations/plants/plant-floor-medium.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.701,
+        "depth": 0.657,
+        "height": 0.841
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 69806,
+      "fileBytes": 769564,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/potted_plant_02",
+        "author": "Rico Cilliers",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Potted Plant 02” by Rico Cilliers — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "plant-succulent",
+      "name": "Succulent",
+      "category": "plants",
+      "glbUrl": "/models/decorations/plants/plant-succulent.glb",
+      "lodUrls": [
+        "/models/decorations/plants/plant-succulent.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/plant-succulent.png",
+      "dimensions": {
+        "width": 0.168,
+        "depth": 0.185,
+        "height": 0.267
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "surface",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.168,
+        "depth": 0.185,
+        "height": 0.267
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 8929,
+      "fileBytes": 187872,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/potted_plant_04",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Potted Plant 04” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "planter-tree",
+      "name": "Indoor Tree Planter",
+      "category": "plants",
+      "glbUrl": "/models/decorations/plants/planter-tree.glb",
+      "lodUrls": [
+        "/models/decorations/plants/planter-tree.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/planter-tree.png",
+      "dimensions": {
+        "width": 0.859,
+        "depth": 0.813,
+        "height": 2.23
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/decorations/plants/planter-tree.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 0.859,
+        "depth": 0.813,
+        "height": 2.23
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 28497,
+      "fileBytes": 627392,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "ottoman",
+      "name": "Ottoman",
+      "category": "sofas",
+      "glbUrl": "/models/furniture/sofas/ottoman.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/ottoman.png",
+      "dimensions": {
+        "width": 0.885,
+        "depth": 0.621,
+        "height": 0.624
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.885,
+        "depth": 0.621,
+        "height": 0.624
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": 0,
+          "y": 0.45,
+          "z": 0,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 4240,
+      "fileBytes": 319884,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/Ottoman_01",
+        "author": "Caspian Fortune",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Ottoman 01” by Caspian Fortune — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "sofa-classic",
+      "name": "Classic Sofa",
+      "category": "sofas",
+      "glbUrl": "/models/furniture/sofas/sofa-classic.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/sofa-classic.png",
+      "dimensions": {
+        "width": 1.571,
+        "depth": 0.658,
+        "height": 0.797
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.571,
+        "depth": 0.658,
+        "height": 0.797
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": -0.4,
+          "y": 0.45,
+          "z": 0.05,
+          "facing": 0
+        },
+        {
+          "x": 0.4,
+          "y": 0.45,
+          "z": 0.05,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 4101,
+      "fileBytes": 207636,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/Sofa_01",
+        "author": "Kirill Sannikov",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Sofa 01” by Kirill Sannikov — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "sofa-lounge",
+      "name": "Lounge Sofa",
+      "category": "sofas",
+      "glbUrl": "/models/furniture/sofas/sofa-lounge.glb",
+      "lodUrls": [
+        "/models/furniture/sofas/sofa-lounge.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/sofa-lounge.png",
+      "dimensions": {
+        "width": 2.731,
+        "depth": 0.925,
+        "height": 1.118
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.731,
+        "depth": 0.925,
+        "height": 1.118
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": -0.85,
+          "y": 0.45,
+          "z": 0.1,
+          "facing": 0
+        },
+        {
+          "x": 0,
+          "y": 0.45,
+          "z": 0.1,
+          "facing": 0
+        },
+        {
+          "x": 0.85,
+          "y": 0.45,
+          "z": 0.1,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 8003,
+      "fileBytes": 383332,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/sofa_03",
+        "author": "Fran Calvente",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Sofa 03” by Fran Calvente — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "sofa-modern",
+      "name": "Modern Sofa",
+      "category": "sofas",
+      "glbUrl": "/models/furniture/sofas/sofa-modern.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/sofa-modern.png",
+      "dimensions": {
+        "width": 1.807,
+        "depth": 0.818,
+        "height": 0.709
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.807,
+        "depth": 0.818,
+        "height": 0.709
+      },
+      "interactionPoints": [],
+      "seats": [
+        {
+          "x": -0.5,
+          "y": 0.45,
+          "z": 0.08,
+          "facing": 0
+        },
+        {
+          "x": 0.5,
+          "y": 0.45,
+          "z": 0.08,
+          "facing": 0
+        }
+      ],
+      "materialOptions": [],
+      "triangles": 2728,
+      "fileBytes": 170892,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/sofa_02",
+        "author": "Kirill Sannikov",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Sofa 02” by Kirill Sannikov — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "bookshelf",
+      "name": "Walnut Bookshelf",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/bookshelf.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/bookshelf.png",
+      "dimensions": {
+        "width": 1.6,
+        "depth": 0.38,
+        "height": 2.2
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.6,
+        "depth": 0.38,
+        "height": 2.2
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 5488,
+      "fileBytes": 184112,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "cabinet-drawers",
+      "name": "Drawer Cabinet",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/cabinet-drawers.glb",
+      "lodUrls": [
+        "/models/furniture/storage/cabinet-drawers.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/cabinet-drawers.png",
+      "dimensions": {
+        "width": 1.141,
+        "depth": 0.488,
+        "height": 1.881
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/furniture/storage/cabinet-drawers.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 1.141,
+        "depth": 0.488,
+        "height": 1.881
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 26406,
+      "fileBytes": 332612,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/drawer_cabinet",
+        "author": "Ulan Cabanilla",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Drawer Cabinet” by Ulan Cabanilla — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "cabinet-filing",
+      "name": "Filing Cabinet",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/cabinet-filing.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/cabinet-filing.png",
+      "dimensions": {
+        "width": 0.82,
+        "depth": 0.53,
+        "height": 0.731
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.82,
+        "depth": 0.53,
+        "height": 0.731
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 360,
+      "fileBytes": 326324,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "cabinet-low",
+      "name": "Walnut Credenza",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/cabinet-low.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/cabinet-low.png",
+      "dimensions": {
+        "width": 1.22,
+        "depth": 0.51,
+        "height": 0.815
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.22,
+        "depth": 0.51,
+        "height": 0.815
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 504,
+      "fileBytes": 189336,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "cabinet-modern",
+      "name": "Modern Wooden Cabinet",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/cabinet-modern.glb",
+      "lodUrls": [
+        "/models/furniture/storage/cabinet-modern.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/cabinet-modern.png",
+      "dimensions": {
+        "width": 2.44,
+        "depth": 0.52,
+        "height": 0.68
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": "/models/furniture/storage/cabinet-modern.lod1.glb",
+      "collision": {
+        "type": "box",
+        "width": 2.44,
+        "depth": 0.52,
+        "height": 0.68
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 24976,
+      "fileBytes": 462564,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/modern_wooden_cabinet",
+        "author": "Patrik Pangerl",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Modern Wooden Cabinet” by Patrik Pangerl — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "shelves-display",
+      "name": "Display Shelves",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/shelves-display.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/shelves-display.png",
+      "dimensions": {
+        "width": 1.078,
+        "depth": 0.372,
+        "height": 1.556
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.078,
+        "depth": 0.372,
+        "height": 1.556
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 3174,
+      "fileBytes": 177592,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/wooden_display_shelves_01",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Wooden Display Shelves 01” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "shelves-steel",
+      "name": "Steel Frame Shelves",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/shelves-steel.glb",
+      "lodUrls": [
+        "/models/furniture/storage/shelves-steel.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/shelves-steel.png",
+      "dimensions": {
+        "width": 2.351,
+        "depth": 0.721,
+        "height": 2.312
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 2.351,
+        "depth": 0.721,
+        "height": 2.312
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 8396,
+      "fileBytes": 411584,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/steel_frame_shelves_03",
+        "author": "Ulan Cabanilla",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Steel Frame Shelves 03” by Ulan Cabanilla — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "trash-bin",
+      "name": "Trash Bin",
+      "category": "storage",
+      "glbUrl": "/models/furniture/storage/trash-bin.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/trash-bin.png",
+      "dimensions": {
+        "width": 0.28,
+        "depth": 0.28,
+        "height": 0.351
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.28,
+        "depth": 0.28,
+        "height": 0.351
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 248,
+      "fileBytes": 4972,
+      "source": {
+        "kind": "custom",
+        "origin": "tools/assets/blender/build_custom.py",
+        "author": "Nexxus project (original)",
+        "license": "Project-owned",
+        "attribution": null
+      }
+    },
+    {
+      "id": "table-coffee-marble",
+      "name": "Marble Coffee Table",
+      "category": "tables",
+      "glbUrl": "/models/furniture/sofas/table-coffee-marble.glb",
+      "lodUrls": [
+        "/models/furniture/sofas/table-coffee-marble.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/table-coffee-marble.png",
+      "dimensions": {
+        "width": 1.199,
+        "depth": 1.2,
+        "height": 0.369
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.199,
+        "depth": 1.2,
+        "height": 0.369
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 13645,
+      "fileBytes": 450640,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/modern_coffee_table_02",
+        "author": "Amin",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Modern Coffee Table 02” by Amin — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "table-coffee-modern",
+      "name": "Modern Coffee Table",
+      "category": "tables",
+      "glbUrl": "/models/furniture/sofas/table-coffee-modern.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/table-coffee-modern.png",
+      "dimensions": {
+        "width": 1.202,
+        "depth": 0.6,
+        "height": 0.39
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.202,
+        "depth": 0.6,
+        "height": 0.39
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 4504,
+      "fileBytes": 171104,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/modern_coffee_table_01",
+        "author": "Amin",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Modern Coffee Table 01” by Amin — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "table-coffee-round",
+      "name": "Round Coffee Table",
+      "category": "tables",
+      "glbUrl": "/models/furniture/sofas/table-coffee-round.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/table-coffee-round.png",
+      "dimensions": {
+        "width": 1.301,
+        "depth": 1.301,
+        "height": 0.491
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.301,
+        "depth": 1.301,
+        "height": 0.491
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 4044,
+      "fileBytes": 192916,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/coffee_table_round_01",
+        "author": "Ulan Cabanilla",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Coffee Table Round 01” by Ulan Cabanilla — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "table-dining-round",
+      "name": "Round Dining Table",
+      "category": "tables",
+      "glbUrl": "/models/furniture/sofas/table-dining-round.glb",
+      "lodUrls": [
+        "/models/furniture/sofas/table-dining-round.lod1.glb"
+      ],
+      "thumbnailUrl": "/models/thumbnails/table-dining-round.png",
+      "dimensions": {
+        "width": 1.399,
+        "depth": 1.399,
+        "height": 1.005
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 1.399,
+        "depth": 1.399,
+        "height": 1.005
+      },
+      "interactionPoints": [
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": 0.95,
+          "facing": 3.1416
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0.95,
+          "y": 0,
+          "z": 0,
+          "facing": 4.7124
+        },
+        {
+          "kind": "chair-slot",
+          "x": 0,
+          "y": 0,
+          "z": -0.95,
+          "facing": 6.2832
+        },
+        {
+          "kind": "chair-slot",
+          "x": -0.95,
+          "y": 0,
+          "z": 0,
+          "facing": 7.854
+        }
+      ],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 8640,
+      "fileBytes": 185024,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/round_wooden_table_01",
+        "author": "Ulan Cabanilla",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Round Wooden Table 01” by Ulan Cabanilla — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    },
+    {
+      "id": "table-side",
+      "name": "Side Table",
+      "category": "tables",
+      "glbUrl": "/models/furniture/sofas/table-side.glb",
+      "lodUrls": [],
+      "thumbnailUrl": "/models/thumbnails/table-side.png",
+      "dimensions": {
+        "width": 0.55,
+        "depth": 0.45,
+        "height": 0.551
+      },
+      "defaultRotation": 0,
+      "defaultScale": 1,
+      "placement": "floor",
+      "mountHeight": 0,
+      "lod1Url": null,
+      "collision": {
+        "type": "box",
+        "width": 0.55,
+        "depth": 0.45,
+        "height": 0.551
+      },
+      "interactionPoints": [],
+      "seats": [],
+      "materialOptions": [],
+      "triangles": 2756,
+      "fileBytes": 85884,
+      "source": {
+        "kind": "polyhaven",
+        "origin": "https://polyhaven.com/a/side_table_01",
+        "author": "James Ray Cock",
+        "license": "CC0 1.0 (public domain)",
+        "attribution": "“Side Table 01” by James Ray Cock — Poly Haven (CC0)",
+        "sourceFormat": "glTF 1k"
+      }
+    }
+  ]
+}

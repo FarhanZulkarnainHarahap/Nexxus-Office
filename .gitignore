@@ -1,0 +1,27 @@
+# Large source assets (originals are kept locally; optimized copies live in web/public/models)
+tools/characters/source/
+
+# Local environment and data
+.env
+.env.*
+!.env.example
+api/.dev-data/
+api/uploads/
+deploy/.env.prod
+
+# OS / editor noise
+*:Zone.Identifier
+.DS_Store
+Thumbs.db
+
+# Dependencies and build output (all packages)
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+.vercel
+
+# Regenerable asset-pipeline intermediates (published outputs live in web/public)
+tools/assets/source/
+tools/assets/build/
+tools/screenshots/.clips.tmp.mjs

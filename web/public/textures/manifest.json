@@ -1,0 +1,119 @@
+{
+  "textures": [
+    {
+      "id": "herringbone_parquet",
+      "source": "https://polyhaven.com/a/herringbone_parquet",
+      "authors": [
+        "Jenelle van Heerden",
+        "Sergej Majboroda"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "wood_floor",
+      "source": "https://polyhaven.com/a/wood_floor",
+      "authors": [
+        "Dimitrios Savva"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "rectangular_parquet",
+      "source": "https://polyhaven.com/a/rectangular_parquet",
+      "authors": [
+        "Jenelle van Heerden",
+        "Sergej Majboroda"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "marble_tiles",
+      "source": "https://polyhaven.com/a/marble_tiles",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "terrazzo_tiles",
+      "source": "https://polyhaven.com/a/terrazzo_tiles",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "poly_wool_herringbone",
+      "source": "https://polyhaven.com/a/poly_wool_herringbone",
+      "authors": [
+        "colormass",
+        "Rico Cilliers"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "concrete_tiles_02",
+      "source": "https://polyhaven.com/a/concrete_tiles_02",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "rubber_tiles",
+      "source": "https://polyhaven.com/a/rubber_tiles",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "white_plaster_02",
+      "source": "https://polyhaven.com/a/white_plaster_02",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "painted_plaster_wall",
+      "source": "https://polyhaven.com/a/painted_plaster_wall",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "walnut_veneer",
+      "source": "https://polyhaven.com/a/walnut_veneer",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "oak_veneer_01",
+      "source": "https://polyhaven.com/a/oak_veneer_01",
+      "authors": [
+        "Jenelle van Heerden"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "marble_01",
+      "source": "https://polyhaven.com/a/marble_01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    },
+    {
+      "id": "wood_floor_deck",
+      "source": "https://polyhaven.com/a/wood_floor_deck",
+      "authors": [
+        "Dimitrios Savva"
+      ],
+      "license": "CC0 1.0 (public domain)"
+    }
+  ]
+}

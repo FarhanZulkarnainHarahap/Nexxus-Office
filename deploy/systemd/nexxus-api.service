@@ -1,0 +1,36 @@
+# TEMPLATE — install to /etc/systemd/system/, then: systemctl daemon-reload && systemctl enable --now nexxus-api
+[Unit]
+Description=Nexxus API (Express + Socket.IO)
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nexxus
+Group=nexxus
+WorkingDirectory=/opt/nexxus/current/api
+EnvironmentFile=/etc/nexxus/api.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node dist/server.js
+Restart=on-failure
+RestartSec=5
+# SIGTERM: the worker stops taking jobs and waits for running ones; tasks still running when systemd
+# kills it are re-queued by the startup recovery (api/src/workers/index.ts → recover()).
+TimeoutStopSec=30
+# Hardening: no access to home dirs or the rest of the filesystem; uploads live in /var/lib/nexxus.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/nexxus
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+MemoryMax=1536M
+
+[Install]
+WantedBy=multi-user.target

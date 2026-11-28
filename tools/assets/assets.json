@@ -1,0 +1,238 @@
+{
+  "_doc": "Source of truth for Nexxus 3D assets. source = polyhaven:<id> (CC0, processed by blender/process_polyhaven.py) or custom (blender/build_custom.py). rotZ in degrees (Blender) so the usable front faces -Y (= +Z in three.js).",
+  "assets": [
+    {
+      "id": "sofa-modern",
+      "name": "Modern Sofa",
+      "category": "sofas",
+      "source": "polyhaven:sofa_02",
+      "rotZ": 0
+    },
+    {
+      "id": "sofa-lounge",
+      "name": "Lounge Sofa",
+      "category": "sofas",
+      "source": "polyhaven:sofa_03",
+      "rotZ": 0
+    },
+    {
+      "id": "sofa-classic",
+      "name": "Classic Sofa",
+      "category": "sofas",
+      "source": "polyhaven:Sofa_01",
+      "rotZ": 0
+    },
+    {
+      "id": "armchair-modern",
+      "name": "Modern Armchair",
+      "category": "chairs",
+      "source": "polyhaven:modern_arm_chair_01",
+      "rotZ": 0
+    },
+    {
+      "id": "armchair-midcentury",
+      "name": "Mid-Century Lounge Chair",
+      "category": "chairs",
+      "source": "polyhaven:mid_century_lounge_chair",
+      "rotZ": 0
+    },
+    {
+      "id": "armchair-classic",
+      "name": "Armchair",
+      "category": "chairs",
+      "source": "polyhaven:ArmChair_01",
+      "rotZ": 0
+    },
+    {
+      "id": "ottoman",
+      "name": "Ottoman",
+      "category": "sofas",
+      "source": "polyhaven:Ottoman_01",
+      "rotZ": 0
+    },
+    {
+      "id": "bar-stool",
+      "name": "Bar Stool",
+      "category": "chairs",
+      "source": "polyhaven:bar_chair_round_01",
+      "rotZ": 0
+    },
+    {
+      "id": "chair-dining",
+      "name": "Dining Chair",
+      "category": "chairs",
+      "source": "polyhaven:dining_chair_02",
+      "rotZ": 90
+    },
+    {
+      "id": "table-coffee-modern",
+      "name": "Modern Coffee Table",
+      "category": "tables",
+      "source": "polyhaven:modern_coffee_table_01",
+      "rotZ": 90
+    },
+    {
+      "id": "table-coffee-marble",
+      "name": "Marble Coffee Table",
+      "category": "tables",
+      "source": "polyhaven:modern_coffee_table_02",
+      "rotZ": 0
+    },
+    {
+      "id": "table-coffee-round",
+      "name": "Round Coffee Table",
+      "category": "tables",
+      "source": "polyhaven:coffee_table_round_01",
+      "rotZ": 0
+    },
+    {
+      "id": "table-side",
+      "name": "Side Table",
+      "category": "tables",
+      "source": "polyhaven:side_table_01",
+      "rotZ": 0
+    },
+    {
+      "id": "table-dining-round",
+      "name": "Round Dining Table",
+      "category": "tables",
+      "source": "polyhaven:round_wooden_table_01",
+      "rotZ": 0
+    },
+    {
+      "id": "cabinet-modern",
+      "name": "Modern Wooden Cabinet",
+      "category": "storage",
+      "source": "polyhaven:modern_wooden_cabinet",
+      "rotZ": 0
+    },
+    {
+      "id": "shelves-steel",
+      "name": "Steel Frame Shelves",
+      "category": "storage",
+      "source": "polyhaven:steel_frame_shelves_03",
+      "rotZ": 0
+    },
+    {
+      "id": "shelves-display",
+      "name": "Display Shelves",
+      "category": "storage",
+      "source": "polyhaven:wooden_display_shelves_01",
+      "rotZ": 90
+    },
+    {
+      "id": "cabinet-drawers",
+      "name": "Drawer Cabinet",
+      "category": "storage",
+      "source": "polyhaven:drawer_cabinet",
+      "rotZ": 0
+    },
+    {
+      "id": "plant-floor-large",
+      "name": "Large Potted Plant",
+      "category": "plants",
+      "source": "polyhaven:potted_plant_01",
+      "rotZ": 0
+    },
+    {
+      "id": "plant-floor-medium",
+      "name": "Potted Plant",
+      "category": "plants",
+      "source": "polyhaven:potted_plant_02",
+      "rotZ": 0
+    },
+    {
+      "id": "plant-succulent",
+      "name": "Succulent",
+      "category": "plants",
+      "source": "polyhaven:potted_plant_04",
+      "rotZ": 0
+    },
+    {
+      "id": "lamp-ceiling",
+      "name": "Modern Ceiling Lamp",
+      "category": "lighting",
+      "source": "polyhaven:modern_ceiling_lamp_01",
+      "rotZ": 0
+    },
+    {
+      "id": "lamp-desk",
+      "name": "Desk Lamp",
+      "category": "lighting",
+      "source": "polyhaven:desk_lamp_arm_01",
+      "rotZ": 0
+    },
+    {
+      "id": "clock-wall",
+      "name": "Wall Clock",
+      "category": "decorations",
+      "source": "polyhaven:wall_clock",
+      "rotZ": 0
+    },
+    {
+      "id": "frame-picture-1",
+      "name": "Picture Frame",
+      "category": "decorations",
+      "source": "polyhaven:hanging_picture_frame_01",
+      "rotZ": 0
+    },
+    {
+      "id": "frame-picture-2",
+      "name": "Picture Frame (Large)",
+      "category": "decorations",
+      "source": "polyhaven:hanging_picture_frame_02",
+      "rotZ": 0
+    },
+    {
+      "id": "books-encyclopedia",
+      "name": "Book Set",
+      "category": "decorations",
+      "source": "polyhaven:book_encyclopedia_set_01",
+      "rotZ": 0
+    },
+    {
+      "id": "vase-ceramic-1",
+      "name": "Ceramic Vase",
+      "category": "decorations",
+      "source": "polyhaven:ceramic_vase_01",
+      "rotZ": 0
+    },
+    {
+      "id": "vase-ceramic-3",
+      "name": "Ceramic Vase (Tall)",
+      "category": "decorations",
+      "source": "polyhaven:ceramic_vase_03",
+      "rotZ": 0
+    },
+    {
+      "id": "stationery",
+      "name": "Pen Holder",
+      "category": "electronics",
+      "source": "polyhaven:stationery_supplies",
+      "rotZ": 0,
+      "keepMeshes": [
+        "pencilcup",
+        "pencil_new_a",
+        "pen_blue",
+        "pen_red"
+      ]
+    },
+    {
+      "id": "notepads",
+      "name": "Document Stack",
+      "category": "decorations",
+      "source": "polyhaven:office_notepads",
+      "rotZ": 0,
+      "keepMeshes": [
+        "a4_stack"
+      ]
+    },
+    {
+      "id": "coffee-cart",
+      "name": "Coffee Cart",
+      "category": "kitchen",
+      "source": "polyhaven:CoffeeCart_01",
+      "rotZ": 0
+    }
+  ]
+}

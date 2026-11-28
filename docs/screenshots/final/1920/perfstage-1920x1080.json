@@ -1,0 +1,12 @@
+{
+  "fps": 1,
+  "frameMs": 1651.6,
+  "p95Ms": 1715.8,
+  "drawCalls": 725,
+  "triangles": 2524186,
+  "geometries": 16,
+  "textures": 147,
+  "characters": 9,
+  "preset": "high",
+  "lod": 1
+}
