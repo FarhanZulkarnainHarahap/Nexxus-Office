@@ -37,11 +37,23 @@ export const qk = {
 };
 
 export const useAuthed = () => useAuth((s) => s.status === "authenticated");
+/** Visitor without a login on the home page: read-only public view (3D office + people). */
+export const useGuest = () => useAuth((s) => s.status === "anonymous");
+/** Authenticated → normal endpoint; guest → read-only /public endpoint (separate cache key). */
+const useSource = () => useAuth((s) => (s.status === "authenticated" ? "auth" : s.status === "anonymous" ? "public" : null));
 
 export const useMe = () => useQuery({ queryKey: qk.me, enabled: useAuthed(), queryFn: () => api<{ user: User; company: Company }>("/auth/me") });
 
-export const useEmployees = () =>
-  useQuery({ queryKey: qk.employees, enabled: useAuthed(), queryFn: () => api<List<Employee>>("/employees").then((r) => r.items) });
+export const useEmployees = () => {
+  const src = useSource();
+  return useQuery({
+    queryKey: src === "public" ? ["public", ...qk.employees] : qk.employees,
+    enabled: src !== null,
+    // guests have no socket: poll the visual state instead
+    refetchInterval: src === "public" ? 20_000 : false,
+    queryFn: () => api<List<Employee>>(src === "public" ? "/public/employees" : "/employees").then((r) => r.items),
+  });
+};
 
 export const useProjects = () =>
   useQuery({ queryKey: qk.projects, enabled: useAuthed(), queryFn: () => api<List<Project>>("/projects").then((r) => r.items) });
@@ -52,19 +64,25 @@ export const useTasks = (scope: "mine" | "team") =>
 export const useActivity = () =>
   useQuery({ queryKey: qk.activity, enabled: useAuthed(), queryFn: () => api<List<ActivityItem>>("/activity?limit=30").then((r) => r.items) });
 
-export const useOffices = () =>
-  useQuery({ queryKey: qk.offices, enabled: useAuthed(), queryFn: () => api<List<Office>>("/offices").then((r) => r.items) });
+export const useOffices = () => {
+  const src = useSource();
+  return useQuery({ queryKey: src === "public" ? ["public", ...qk.offices] : qk.offices, enabled: src !== null, queryFn: () => api<List<Office>>(src === "public" ? "/public/office" : "/offices").then((r) => r.items) });
+};
 
-export const useLayout = (officeId: string | undefined) =>
-  useQuery({
-    queryKey: qk.layout(officeId ?? "none"),
-    enabled: useAuthed() && Boolean(officeId),
-    queryFn: () => api<OfficeLayout>(`/offices/${officeId}/layout`),
+export const useLayout = (officeId: string | undefined) => {
+  const src = useSource();
+  return useQuery({
+    queryKey: [...(src === "public" ? ["public"] : []), ...qk.layout(officeId ?? "none")],
+    enabled: src !== null && Boolean(officeId),
+    queryFn: () => api<OfficeLayout>(src === "public" ? "/public/office/layout" : `/offices/${officeId}/layout`),
     staleTime: 60_000,
   });
+};
 
-export const useFurniture = () =>
-  useQuery({ queryKey: qk.furniture, enabled: useAuthed(), staleTime: 5 * 60_000, queryFn: () => api<List<FurnitureAsset>>("/furniture").then((r) => r.items) });
+export const useFurniture = () => {
+  const src = useSource();
+  return useQuery({ queryKey: src === "public" ? ["public", ...qk.furniture] : qk.furniture, enabled: src !== null, staleTime: 5 * 60_000, queryFn: () => api<List<FurnitureAsset>>(src === "public" ? "/public/furniture" : "/furniture").then((r) => r.items) });
+};
 
 export const useNotifications = () =>
   useQuery({ queryKey: qk.notifications, enabled: useAuthed(), queryFn: () => api<List<Notification> & { unread: number }>("/notifications") });

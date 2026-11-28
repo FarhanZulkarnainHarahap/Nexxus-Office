@@ -1,12 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Bell, Bot, Building2, Clock, ChevronsLeft, ChevronsRight, FolderKanban, FolderOpen, Hammer, ListChecks, MessagesSquare, Settings, Settings2, Users } from "lucide-react";
+import { Activity, Bell, Lock, LogIn, Bot, Building2, Clock, ChevronsLeft, ChevronsRight, FolderKanban, FolderOpen, Hammer, ListChecks, MessagesSquare, Settings, Settings2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useUI } from "@/stores/ui";
-import { useMe } from "@/services/queries";
+import { useGuest, useMe } from "@/services/queries";
 import { Progress, Skeleton } from "@/components/ui/misc";
 import { HQIllustration } from "./hq-illustration";
 
@@ -37,6 +37,7 @@ export function Sidebar() {
   const buildMode = useUI((s) => s.buildMode);
   const setBuildMode = useUI((s) => s.setBuildMode);
   const { data: me } = useMe();
+  const guest = useGuest();
   const pathname = usePathname();
   const router = useRouter();
   const active = pathname === "/" ? (buildMode ? "build" : "office") : (NAV.find((n) => n.href !== "/" && pathname.startsWith(n.href))?.id ?? "");
@@ -58,6 +59,15 @@ export function Sidebar() {
         {NAV.map((item) => {
           const isActive = item.id === active;
           const Icon = item.icon;
+          // Public viewer: only the office is usable; everything else is locked behind sign-in.
+          if (guest && item.id !== "office")
+            return (
+              <Link key={item.id} href="/login" title={`${item.label} — sign in to use`} aria-disabled className={cn("flex h-9 items-center gap-3 rounded-lg px-3 text-[13px] font-medium text-subtle/60 hover:bg-white/[0.03]", collapsed && "justify-center px-0")}>
+                <Icon className="size-[17px] shrink-0 opacity-50" />
+                {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+                {!collapsed && <Lock className="size-3 shrink-0" />}
+              </Link>
+            );
           return (
             <Link
               key={item.id}
@@ -101,7 +111,12 @@ export function Sidebar() {
             >
               <HQIllustration className="h-[92px] w-full" />
               <div className="space-y-2 px-3 pt-1 pb-3">
-                {me ? (
+                {guest ? (
+                  <>
+                    <p className="text-[12px] text-muted">You are viewing the office as a guest.</p>
+                    <Link href="/login" className="flex h-8 items-center justify-center gap-1.5 rounded-lg bg-primary text-[12.5px] font-medium text-white"><LogIn className="size-3.5" />Sign in</Link>
+                  </>
+                ) : me ? (
                   <>
                     <div className="flex items-baseline justify-between">
                       <span className="truncate text-[13px] font-semibold">{me.company.name}</span>

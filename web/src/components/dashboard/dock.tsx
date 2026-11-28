@@ -7,9 +7,9 @@
  */
 import { useEffect } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Activity, Bot, FolderKanban, Hammer, ListChecks, Users, type LucideIcon } from "lucide-react";
+import { Activity, Bot, FolderKanban, Hammer, ListChecks, Lock, Users, type LucideIcon } from "lucide-react";
 import { useUI, type DockId } from "@/stores/ui";
-import { useEmployees, useTasks } from "@/services/queries";
+import { useEmployees, useGuest, useTasks } from "@/services/queries";
 import { PanelDockContext } from "@/components/ui/panel";
 import { EmployeesPanel } from "./employees-panel";
 import { ActivityFeed } from "./activity-feed";
@@ -44,11 +44,19 @@ export function DockRail() {
   const open = useUI((s) => s.dock);
   const toggle = useUI((s) => s.toggleDock);
   const badges = useBadges();
+  const guest = useGuest();
   return (
     <nav aria-label="Panels" className="flex shrink-0 flex-col items-center gap-1.5 rounded-[var(--radius-panel)] border border-line bg-card/80 p-1.5 backdrop-blur-xl max-xl:flex-row max-xl:justify-center">
       {DOCK_ITEMS.map(({ id, label, icon: Icon }) => {
         const active = open.includes(id);
         const badge = badges[id];
+        if (guest && id !== "employees")
+          return (
+            <span key={id} title={`${label} — sign in to use`} aria-disabled className="relative grid size-10 cursor-not-allowed place-items-center rounded-lg text-subtle/40">
+              <Icon className="size-[18px]" />
+              <Lock className="absolute right-1 bottom-1 size-2.5" />
+            </span>
+          );
         return (
           <button
             key={id}
@@ -85,12 +93,13 @@ export function DockPanels() {
   const close = useUI((s) => s.closeDock);
   const openDock = useUI((s) => s.openDock);
   const buildMode = useUI((s) => s.buildMode);
+  const guest = useGuest();
   // Entering Build Mode (sidebar, shortcut, placement) brings up its panel.
   useEffect(() => {
     if (buildMode) openDock("build");
   }, [buildMode, openDock]);
 
-  const items = DOCK_ITEMS.filter((d) => open.includes(d.id)).sort((a, b) => open.indexOf(a.id) - open.indexOf(b.id));
+  const items = DOCK_ITEMS.filter((d) => open.includes(d.id) && (!guest || d.id === "employees")).sort((a, b) => open.indexOf(a.id) - open.indexOf(b.id));
   // The column appears/disappears in one step (no width animation), so the WebGL canvas is resized
   // once instead of on every animation frame.
   if (!items.length) return null;

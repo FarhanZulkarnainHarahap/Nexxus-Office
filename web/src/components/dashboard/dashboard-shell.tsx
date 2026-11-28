@@ -5,6 +5,9 @@ import { TopBar } from "./top-bar";
 import { DockPanels, DockRail } from "./dock";
 import { OfficeViewport } from "@/components/office/office-viewport";
 import { useRealtime } from "@/hooks/useRealtime";
+import { useEffect } from "react";
+import { useGuest } from "@/services/queries";
+import { useUI } from "@/stores/ui";
 
 /**
  * Main dashboard layout (desktop-first):
@@ -15,6 +18,12 @@ import { useRealtime } from "@/hooks/useRealtime";
  */
 export function DashboardShell() {
   const realtime = useRealtime();
+  const guest = useGuest();
+  const buildMode = useUI((s) => s.buildMode);
+  // Guests can only look: never enter Build Mode (also blocks ?build=1 and shortcuts).
+  useEffect(() => {
+    if (guest && buildMode) useUI.getState().setBuildMode(false);
+  }, [guest, buildMode]);
   return (
     <div className="flex h-full gap-3 overflow-hidden bg-bg p-3 max-md:overflow-y-auto">
       <div className="max-md:hidden">

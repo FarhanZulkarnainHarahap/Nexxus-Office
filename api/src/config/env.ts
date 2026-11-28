@@ -20,6 +20,8 @@ const schema = z.object({
   // "local" = disk (use a persistent, backed-up volume); "db" = bytes in PostgreSQL (serverless hosts without a disk).
   STORAGE_DRIVER: z.enum(["local", "db"], { error: 'STORAGE_DRIVER must be "local" or "db"' }).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("./uploads"),
+  /** Company shown read-only to visitors without a login (3D office + people). Unset = public view off. */
+  PUBLIC_VIEW_COMPANY_ID: z.string().max(64).default(""),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV !== "production") return;
   for (const k of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"] as const) {

@@ -10,7 +10,8 @@ import { cn, timeAgo } from "@/lib/utils";
 import { logout } from "@/lib/api";
 import { useUI } from "@/stores/ui";
 import { useAuth } from "@/stores/auth";
-import { useAddFloor, useNotifications, useOffices } from "@/services/queries";
+import { useAddFloor, useGuest, useNotifications, useOffices } from "@/services/queries";
+import Link from "next/link";
 import type { RealtimeStatus } from "@/hooks/useRealtime";
 
 const subscribeClock = (cb: () => void) => {
@@ -140,6 +141,7 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
   const addFloor = useAddFloor(officeId ?? undefined);
   const sidebarCollapsed = useUI((s) => s.sidebarCollapsed);
   const toggleSidebar = useUI((s) => s.toggleSidebar);
+  const guest = useGuest();
 
   useEffect(() => {
     if (!officeId && offices?.[0]) setOffice(offices[0].id);
@@ -190,9 +192,9 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
             {f.name}
           </Button>
         ))}
-        <Button size="icon-sm" variant="secondary" aria-label="Add floor" title="Add floor" disabled={!officeId || addFloor.isPending} onClick={() => addFloor.mutate()}>
+        {!guest && <Button size="icon-sm" variant="secondary" aria-label="Add floor" title="Add floor" disabled={!officeId || addFloor.isPending} onClick={() => addFloor.mutate()}>
           <Plus className="size-4" />
-        </Button>
+        </Button>}
       </div>}
 
       <div className="ml-auto flex items-center gap-0.5">
@@ -220,12 +222,23 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
         <div className="hidden px-2 md:block">
           <Clock />
         </div>
-        <span className="hidden items-center gap-1.5 px-2 text-[11px] text-subtle lg:flex" title="Real-time connection">
-          <StatusDot tone={realtime === "live" ? "success" : realtime === "connecting" ? "warning" : "danger"} pulse={realtime === "live"} />
-          {realtime === "live" ? "Live" : realtime === "connecting" ? "Connecting" : "Offline"}
-        </span>
-        <Notifications />
-        <Profile />
+        {guest ? (
+          <>
+            <span className="hidden items-center gap-1.5 px-2 text-[11px] text-subtle lg:flex" title="Read-only public view, refreshed every 20 s">
+              <StatusDot tone="primary" /> Guest view
+            </span>
+            <Link href="/login" className="ml-1 flex h-8 items-center rounded-lg bg-primary px-3 text-[12.5px] font-medium text-white">Sign in</Link>
+          </>
+        ) : (
+          <>
+            <span className="hidden items-center gap-1.5 px-2 text-[11px] text-subtle lg:flex" title="Real-time connection">
+              <StatusDot tone={realtime === "live" ? "success" : realtime === "connecting" ? "warning" : "danger"} pulse={realtime === "live"} />
+              {realtime === "live" ? "Live" : realtime === "connecting" ? "Connecting" : "Offline"}
+            </span>
+            <Notifications />
+            <Profile />
+          </>
+        )}
       </div>
     </header>
   );

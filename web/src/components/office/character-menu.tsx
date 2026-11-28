@@ -10,12 +10,13 @@ import { useRouter } from "next/navigation";
 import { Briefcase, Coffee, Focus, Hand, MessageSquare, MoonStar, MousePointerClick, RotateCcw, Sofa, User, Users, X } from "lucide-react";
 import { useCharacters } from "@/stores/characters";
 import { useUI } from "@/stores/ui";
-import { useEmployees, useFurniture, useLayout } from "@/services/queries";
+import { useGuest, useEmployees, useFurniture, useLayout } from "@/services/queries";
 import { findSpot, occupiedSpots, type SpotKind } from "@/three/characters/spots";
 import { positions } from "@/three/characters/CharacterLayer";
 import { Avatar } from "@/components/ui/misc";
 
 export function CharacterMenu() {
+  const guest = useGuest();
   const menu = useCharacters((s) => s.menu);
   const openMenu = useCharacters((s) => s.openMenu);
   const overrides = useCharacters((s) => s.overrides);
@@ -72,6 +73,9 @@ export function CharacterMenu() {
     { icon: Focus, label: "Focus camera", run: pos ? () => camera("focus", [pos[0], 0, pos[1]], 140) : null },
   ];
 
+  // Public viewer: look only (focus camera); every action is locked behind sign-in.
+  if (guest) for (const it of items) if (it.label !== "Focus camera") { it.run = null; it.hint = "Sign in to use"; }
+
   const x = Math.min(menu.x, window.innerWidth - 230), y = Math.min(menu.y, window.innerHeight - items.length * 32 - 70);
   return (
     <>
@@ -92,7 +96,7 @@ export function CharacterMenu() {
             key={label}
             role="menuitem"
             disabled={!run}
-            title={run ? hint : "Not available in this office"}
+            title={run ? hint : guest ? "Sign in to use" : "Not available in this office"}
             onClick={() => {
               run?.();
               close();

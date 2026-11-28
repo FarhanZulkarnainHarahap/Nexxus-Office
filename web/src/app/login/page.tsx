@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -62,6 +63,7 @@ export default function LoginPage() {
           <Button type="submit" variant="primary" className="w-full" disabled={formState.isSubmitting}>
             {formState.isSubmitting ? <Loader2 className="size-4 animate-spin" /> : <>Sign in <ArrowRight className="size-4" /></>}
           </Button>
+          <Link href="/" className="block text-center text-[12px] text-muted hover:text-fg">Just looking? View the office as a guest →</Link>
         </form>
       </motion.div>
     </div>

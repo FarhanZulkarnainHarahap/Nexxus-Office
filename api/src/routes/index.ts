@@ -16,11 +16,13 @@ import { filesRouter } from "../modules/files/files.routes.js";
 import { interiorRouter } from "../modules/interior/interior.routes.js";
 import { commandsRouter, worldRouter } from "../modules/commands/commands.routes.js";
 import { groupsRouter } from "../modules/groups/groups.routes.js";
+import { publicRouter } from "../modules/public/public.routes.js";
 
 export const apiRouter = Router();
 
 apiRouter.use(healthRouter);
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/public", publicRouter); // read-only showcase, no login
 
 // Everything below requires a valid access token.
 apiRouter.use(requireAuth);
