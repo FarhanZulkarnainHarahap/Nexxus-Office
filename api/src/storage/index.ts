@@ -23,17 +23,34 @@ export function newKey(companyId: string) {
   return `${companyId}/${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}/${crypto.randomBytes(16).toString("hex")}`;
 }
 
+const DB = env.STORAGE_DRIVER === "db";
+
 export async function putObject(key: string, data: Buffer) {
+  if (DB) {
+    resolveKey(key); // same key validation as the disk driver
+    await prisma.storedObject.create({ data: { key, data: new Uint8Array(data) } });
+    return;
+  }
   const p = resolveKey(key);
   await fs.mkdir(path.dirname(p), { recursive: true });
   await fs.writeFile(p, data, { mode: 0o600 });
 }
 
 export async function getObject(key: string) {
+  if (DB) {
+    resolveKey(key);
+    const o = await prisma.storedObject.findUnique({ where: { key } });
+    if (!o) throw Object.assign(new Error("object not found"), { code: "ENOENT" });
+    return Buffer.from(o.data);
+  }
   return fs.readFile(resolveKey(key));
 }
 
 export async function deleteObject(key: string) {
+  if (DB) {
+    await prisma.storedObject.deleteMany({ where: { key } });
+    return;
+  }
   await fs.rm(resolveKey(key), { force: true });
 }
 

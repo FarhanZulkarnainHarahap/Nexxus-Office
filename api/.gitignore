@@ -6,3 +6,5 @@ uploads/*
 !uploads/.gitkeep
 src/generated
 coverage
+.vercel
+.env*

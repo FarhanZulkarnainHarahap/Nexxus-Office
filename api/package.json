@@ -22,7 +22,8 @@
     "assets:sync": "tsx --env-file=.env scripts/sync-assets.ts",
     "layout:hq": "tsx --env-file=.env scripts/create-hq.ts",
     "layout:terrace": "tsx --env-file=.env scripts/add-terrace.ts",
-    "characters:assign": "tsx --env-file=.env scripts/assign-characters.ts"
+    "characters:assign": "tsx --env-file=.env scripts/assign-characters.ts",
+    "start:all": "node dist/all.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

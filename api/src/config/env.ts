@@ -17,8 +17,8 @@ const schema = z.object({
   AI_PROVIDER_API_KEY: z.string().default(""),
   AI_DEFAULT_MODEL: z.string().default(""),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
-  // Only the local-disk driver is implemented. Use a persistent volume (and back it up) in production.
-  STORAGE_DRIVER: z.literal("local", { error: 'STORAGE_DRIVER must be "local" (an S3 driver is not implemented yet)' }).default("local"),
+  // "local" = disk (use a persistent, backed-up volume); "db" = bytes in PostgreSQL (serverless hosts without a disk).
+  STORAGE_DRIVER: z.enum(["local", "db"], { error: 'STORAGE_DRIVER must be "local" or "db"' }).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("./uploads"),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV !== "production") return;

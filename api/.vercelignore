@@ -1,0 +1,9 @@
+node_modules
+.dev-data
+uploads
+dist
+src/generated
+.env
+.env.*
+coverage
+*.log

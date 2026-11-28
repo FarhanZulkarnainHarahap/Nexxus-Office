@@ -788,3 +788,10 @@ model AttendanceRecord {
   @@index([companyId, date])
   @@index([employeeId, checkOutAt])
 }
+
+/// File bytes for STORAGE_DRIVER=db (serverless deployments without a persistent disk). Keyed by FileObject.storageKey.
+model StoredObject {
+  key       String   @id
+  data      Bytes
+  createdAt DateTime @default(now())
+}
