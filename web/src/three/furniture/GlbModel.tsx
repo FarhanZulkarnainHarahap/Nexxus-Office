@@ -17,6 +17,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { FurnitureAsset, OfficeObject } from "@/types/api";
 import { useUI } from "@/stores/ui";
 import { FurnitureModel } from "./models";
+import { ambientKindFor, animateMaterial } from "../systems/ambient";
 
 type Part = { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 };
 
@@ -43,7 +44,7 @@ export function dequantize(src: THREE.BufferGeometry) {
  * Flattens a loaded GLB into parts and merges every sub-mesh that shares a material into one
  * geometry (baked transforms) — a multi-object model costs one draw call per material.
  */
-function partsOf(scene: THREE.Object3D): Part[] {
+function partsOf(scene: THREE.Object3D, url: string): Part[] {
   let parts = partsCache.get(scene);
   if (parts) return parts;
   scene.updateMatrixWorld(true);
@@ -59,6 +60,8 @@ function partsOf(scene: THREE.Object3D): Part[] {
   });
   parts = [];
   for (const [material, geos] of byMat) {
+    const ambient = ambientKindFor(material.name, url);
+    if (ambient) animateMaterial(material, ambient);
     if (material.transparent) {
       material.side = THREE.DoubleSide;
       material.depthWrite = false;
@@ -104,7 +107,7 @@ export function resolveTints(asset: FurnitureAsset | undefined, choices: Record<
 
 function GlbParts({ url, tints, ghost }: { url: string; tints?: Record<string, string> | null; ghost?: boolean }) {
   const { scene } = useGLTF(url);
-  const parts = partsOf(scene);
+  const parts = partsOf(scene, url);
   const shadow = useMemo(() => castsShadow(scene), [scene]);
   return (
     <>
@@ -158,7 +161,7 @@ export function InstancedGlb({ url, objects, onSelect, onHover }: {
   onHover: (id: string | null) => void;
 }) {
   const { scene } = useGLTF(url);
-  const parts = partsOf(scene);
+  const parts = partsOf(scene, url);
   const shadow = useMemo(() => castsShadow(scene), [scene]);
   const refs = useRef<(THREE.InstancedMesh | null)[]>([]);
 

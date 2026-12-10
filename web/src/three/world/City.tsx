@@ -10,6 +10,7 @@ import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { useUI } from "@/stores/ui";
 import { dequantize } from "../furniture/GlbModel";
+import { animateMaterial } from "../systems/ambient";
 import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, type CityPlan } from "./cityPlan";
 import { FACADE, GeoBuilder, buildBuildings, buildGround, buildHQGrounds, buildProps, facadeTextures, signalPoles } from "./cityGeometry";
 import { createTrafficSim, signalState, stepTrafficSim, vehiclePose, type VehicleKind } from "./cityTraffic";
@@ -95,7 +96,7 @@ function Trees({ plan }: { plan: CityPlan }) {
     t.translate(0, 1.1, 0);
     return { crown, cone: coneG, trunk: t };
   }, []);
-  const mat = useMemo(() => ({ leaf: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, flatShading: true }), bark: new THREE.MeshStandardMaterial({ color: "#6e5440", roughness: 0.9 }) }), []);
+  const mat = useMemo(() => ({ leaf: animateMaterial(new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, flatShading: true }), "sway"), bark: new THREE.MeshStandardMaterial({ color: "#6e5440", roughness: 0.9 }) }), []);
   const { rounds, cones } = useMemo(() => ({ rounds: plan.trees.filter((t) => t.kind === "round"), cones: plan.trees.filter((t) => t.kind === "cone") }), [plan]);
   useLayoutEffect(() => {
     const base = CURB_H;

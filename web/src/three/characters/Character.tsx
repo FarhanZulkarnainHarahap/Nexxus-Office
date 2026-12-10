@@ -30,6 +30,7 @@ import type { Employee } from "@/types/api";
 import { employeeStatusMeta } from "@/lib/status";
 import { isStreaming, useAgentSignals } from "@/stores/agent-signals";
 import { chatClip, speaking, workWeights, type ChatRole } from "./behaviour";
+import { livePositions } from "./presence";
 
 export type CharacterTarget = {
   key: string;
@@ -184,6 +185,7 @@ export function Character({ template, employee, palette, outfit = null, height, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.key]);
 
+  useEffect(() => () => void livePositions.delete(employee.id), [employee.id]);
   useEffect(() => () => {
     mixer.stopAllAction();
     action.current = null; // a remount (React StrictMode / fast refresh) restarts the clip in the frame loop
@@ -474,6 +476,7 @@ export function Character({ template, employee, palette, outfit = null, height, 
     if (grid) {
       onCell(employee.id, Math.floor((s.pos.y - grid.z0) / 0.2) * grid.cols + Math.floor((s.pos.x - grid.x0) / 0.2), [s.pos.x, s.pos.y]);
     }
+    livePositions.set(employee.id, s.pos);
     const g = group.current;
     if (g) {
       g.position.set(s.pos.x, s.lift, s.pos.y);

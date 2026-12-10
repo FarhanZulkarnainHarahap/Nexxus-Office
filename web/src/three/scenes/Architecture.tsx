@@ -15,6 +15,7 @@ import { materials } from "../materials/library";
 import { useUI } from "@/stores/ui";
 import type { Floor, Room } from "@/types/api";
 import { deriveWalls, spans, type DoorSpec } from "../systems/walls";
+import { someoneNear } from "../characters/presence";
 import { boxPart, mergeParts, wallMatrix, type Part } from "../systems/batch";
 
 export const WALL_H = 2.8;
@@ -176,6 +177,76 @@ function glassPartitionParts(from: [number, number], to: [number, number], doors
   return out;
 }
 
+// ───────────────────────── Automatic sliding doors ─────────────────────────
+
+const LEAF_H = 2.14;
+const leafGeo = new THREE.BoxGeometry(1, 1, 1);
+
+/**
+ * Two sliding leaves per doorway, in wall-local space (x along the wall, door centred at `at`).
+ * They part when a character is within reach of the doorway and close again once it is clear;
+ * `offset` puts them just in front of the wall so they slide past it. `angle`/`mid` place the wall
+ * on the floor for the proximity test (characters report floor-local positions).
+ */
+function SlidingDoors({ doors, angle, mid, offset, solid }: { doors: DoorSpec[]; angle: number; mid: [number, number]; offset: number; solid: boolean }) {
+  const lib = materials();
+  const leaves = useRef<(THREE.Group | null)[]>([]);
+  const open = useRef<number[]>([]);
+  const dirX = Math.cos(angle), dirZ = Math.sin(angle);
+  useFrame((_, dt) => {
+    doors.forEach((d, i) => {
+      const near = someoneNear(mid[0] + d.at * dirX, mid[1] + d.at * dirZ, dirX, dirZ, d.width / 2 + 0.4, 1.2);
+      const o = (open.current[i] = THREE.MathUtils.damp(open.current[i] ?? 0, near ? 1 : 0, near ? 7 : 3, dt));
+      const lw = d.width / 2, travel = (lw - 0.08) * o;
+      const l = leaves.current[i * 2], r = leaves.current[i * 2 + 1];
+      if (l) {
+        l.position.x = d.at - lw / 2 - travel;
+        l.userData.open = o;
+      }
+      if (r) {
+        r.position.x = d.at + lw / 2 + travel;
+        r.userData.open = o;
+      }
+    });
+  });
+  const pane = solid ? lib.walnut : lib.glass;
+  return (
+    <>
+      {doors.flatMap((d, i) =>
+        [-1, 1].map((side, k) => {
+          const lw = d.width / 2;
+          return (
+            <group key={`${i}${k}`} name="door-leaf" ref={(el) => void (leaves.current[i * 2 + k] = el)} position={[d.at + (side * lw) / 2, 0, offset]}>
+              <mesh geometry={leafGeo} material={pane} scale={[lw - 0.01, LEAF_H, solid ? 0.04 : 0.018]} position={[0, LEAF_H / 2 + 0.01, 0]} renderOrder={solid ? 0 : 2} castShadow={solid} />
+              {!solid && (
+                <>
+                  {/* stiles + rails, frosted privacy band and a pull handle on the meeting edge */}
+                  <mesh geometry={leafGeo} material={lib.frame} scale={[0.035, LEAF_H, 0.03]} position={[(-side * lw) / 2 + side * 0.0175, LEAF_H / 2 + 0.01, 0]} />
+                  <mesh geometry={leafGeo} material={lib.frame} scale={[0.035, LEAF_H, 0.03]} position={[(side * lw) / 2 - side * 0.0175, LEAF_H / 2 + 0.01, 0]} />
+                  <mesh geometry={leafGeo} material={lib.frame} scale={[lw, 0.05, 0.03]} position={[0, 0.035, 0]} />
+                  <mesh geometry={leafGeo} material={lib.frosted} scale={[lw - 0.06, 0.3, 0.004]} position={[0, 1.2, 0.012]} renderOrder={3} />
+                </>
+              )}
+              <mesh geometry={leafGeo} material={lib.steel} scale={[0.02, 0.42, 0.05]} position={[(-side * lw) / 2 + side * 0.09, 1.05, 0]} />
+            </group>
+          );
+        }),
+      )}
+    </>
+  );
+}
+
+/** Door leaves for one glass partition (placed like the wall; glass walls don't scale with the cutaway). */
+function GlassWallDoors({ from, to, doors }: { from: [number, number]; to: [number, number]; doors: DoorSpec[] }) {
+  const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
+  const mid: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+  return (
+    <group position={[mid[0], 0, mid[1]]} rotation={[0, -angle, 0]}>
+      <SlidingDoors doors={doors} angle={angle} mid={mid} offset={0.09} solid={false} />
+    </group>
+  );
+}
+
 /** Solid plaster interior wall with doors; merged per material, obeys the wall visibility mode. */
 function SolidPartition({ from, to, doors = [], plaster }: { from: [number, number]; to: [number, number]; doors?: DoorSpec[]; plaster: THREE.Material }) {
   const ref = useRef<THREE.Group>(null);
@@ -199,6 +270,7 @@ function SolidPartition({ from, to, doors = [], plaster }: { from: [number, numb
     <group position={[mid[0], 0, mid[1]]} rotation={[0, -angle, 0]}>
       <group ref={ref}>
         <Batched parts={parts} plaster={plaster} />
+        {doors.length > 0 && <SlidingDoors doors={doors} angle={angle} mid={mid} offset={0.14} solid />}
       </group>
     </group>
   );
@@ -336,6 +408,7 @@ export function FloorShell({ floor, selectedRoomId, onSelectRoom, showLabels, ni
       ))}
       {walls.interior.map((w, i) => (w.solid ? <SolidPartition key={`i${i}`} from={w.from} to={w.to} doors={w.doors} plaster={plaster} /> : null))}
       <Batched parts={glassParts} plaster={plaster} />
+      {walls.interior.map((w, i) => (!w.solid && w.doors.length ? <GlassWallDoors key={`d${i}`} from={w.from} to={w.to} doors={w.doors} /> : null))}
 
       <Downlights rooms={floor.rooms.filter((r) => r.kind !== "terrace")} night={night} enabled={downlights} />
       {ceilings && <Ceilings rooms={floor.rooms} />}

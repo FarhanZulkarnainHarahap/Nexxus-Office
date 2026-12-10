@@ -20,6 +20,7 @@ import { FloorShell } from "./Architecture";
 import { AssetModel, InstancedGlb, preloadAssets, resolveTints, useLodUrl } from "../furniture/GlbModel";
 import { CharacterLayer } from "../characters/CharacterLayer";
 import { PerfProbe } from "../systems/perf-probe";
+import { AmbientClock } from "../systems/AmbientClock";
 import { CameraRig } from "../cameras/CameraRig";
 import { snap, snapToWall, surfaceHeightAt, validatePlacement } from "../systems/placement";
 
@@ -507,6 +508,7 @@ export default function OfficeScene() {
         <PerformanceMonitor onDecline={() => setDegraded(true)} onIncline={() => setDegraded(false)} />
         <AdaptiveDpr pixelated={false} />
         <PerfProbe />
+        <AmbientClock />
         <CameraRig floorY={0} span={floor ? floor.width + floor.depth : 40} />
         <Lighting night={night} hour={sunHour} shadowMap={profile.shadowMap} shadows={profile.shadows} />
         {officeId && <KeyboardShortcuts officeId={officeId} floor={floor} />}

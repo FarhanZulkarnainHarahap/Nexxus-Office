@@ -232,6 +232,31 @@ CEO move of the receptionist to an L2 sofa — walked round the reception desk t
 clock to 23:59 — four L1 employees walked to the entrance ("Heading home") and were removed; one stayed until
 their staggered end time.
 
+## Environment animation (2026-12-10, `three/systems/ambient.ts`, `Architecture.tsx` SlidingDoors)
+
+No extra draw calls for the material effects: the shared GLB materials are patched once (`onBeforeCompile`) and
+driven by one clock uniform (`AmbientClock`, frozen under `prefers-reduced-motion`). Each copy gets its own phase
+from a hash of its world position, so copies don't move in sync.
+
+- **Screens:** `Screen_code` scrolls line by line; `Screen_dash` pulses with a sweeping highlight; `Screen_design`
+  breathes slowly. This covers every monitor, laptop and presentation display.
+- **Server racks:** status LEDs (`LEDPurple`/`LEDWhite`, only in `server-rack`) blink, each LED at its own rate. PC
+  case LEDs (`desktop-pc`) fade in and out. Desk LED strips stay static.
+- **Trees:** city tree crowns sway in the wind (vertex displacement on the instanced leaf material). Shadows stay
+  static.
+- **Doors:** every interior doorway now has two sliding leaves. Glass partitions get framed glass with a frosted band;
+  solid walls (core, server room, restrooms…) get walnut leaves that follow the wall cutaway. They open when a
+  character is within reach of the doorway and close once it is clear. Characters report floor-local positions every
+  frame to `characters/presence.ts` (module state, no React renders).
+- Tests: `ambient.test.ts` (6) checks the material mapping, the injection into three's real shader chunks, the
+  per-kind program cache key and the door proximity box.
+- Browser QA (SwiftShader, L4/L2):
+  - Doors: Alya was sent through the Design Studio door. 2 of 12 leaves reported open (`userData.open` = 1)
+    exactly while she passed; closed before that.
+  - Screens and LEDs: two frames a few seconds apart differ on the monitors (1.6 k px) and rack LEDs (7.6 k px),
+    while a static control area doesn't change (14 px).
+  - Console: no shader compile errors.
+
 ## Phase 8 — Lighting, sky, day–night (`three/world/daylight.ts`, `hooks/useDaylightClock.ts`)
 
 - Pure day–night model (tested): sun arc east → west from 06:00 to 18:00, golden-hour warm light near the horizon,
@@ -285,9 +310,11 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 | 2026-12-10 | Vintage pass 2 (4 assets) Blender previews + in-scene screenshots, visually inspected | pass; coffee-table marble replaced by plain stone after review |
 | 2026-12-10 | `add-departments.ts` local run + re-run | 5 rooms, 76 objects, 12 employees, 2 groups; re-run changed nothing |
 | 2026-12-10 | L4 screenshots (overview, Developers Hub, Design Studio, Sprint Room/Pantry), visually inspected | all 12 seated at their own desks, no page errors |
+| 2026-12-10 | Environment animation: `tsc`, eslint, vitest | pass; vitest 80 / 80 (6 new in `ambient.test.ts`) |
+| 2026-12-10 | Environment animation in browser (door walk-through, screen/LED frame diff), console checked | doors open/close with a character, screens and LEDs change between frames, no shader errors |
 
 ## Not started / open
 
-- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades, door opening while pathing (Phase 7),
+- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades,
   Phase 8 camera transitions between interior and city.
 - Vehicle headlights/indicators, parking manoeuvres (parked cars are static), pedestrians crossing at zebras.
