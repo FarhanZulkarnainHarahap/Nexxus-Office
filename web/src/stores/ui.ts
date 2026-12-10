@@ -8,7 +8,7 @@ export type WallMode = "cutaway" | "up" | "down";
 export type LightMode = "auto" | "day" | "night";
 
 /** One-shot camera commands issued by the top bar and consumed by the CameraRig. */
-export type CameraCommand = { id: number; kind: "rotate-left" | "rotate-right" | "zoom-in" | "zoom-out" | "reset" | "focus"; target?: [number, number, number]; zoom?: number };
+export type CameraCommand = { id: number; kind: "rotate-left" | "rotate-right" | "zoom-in" | "zoom-out" | "reset" | "focus" | "city" | "office"; target?: [number, number, number]; zoom?: number };
 
 /** Dashboard panels that open from the dock rail beside the 3D viewport. */
 export type DockId = "employees" | "activity" | "projects" | "tasks" | "ai" | "build";

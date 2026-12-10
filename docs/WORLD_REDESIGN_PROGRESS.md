@@ -269,6 +269,20 @@ from a hash of its world position, so copies don't move in sync.
 - Overview mode (ortho zoom < 11 / free camera > 95 m) — a single `overview` flag in the UI store set by the camera
   rig — shows the full HQ (all floors + roof) and hides room and employee labels.
 
+### Office ⇄ city camera transitions (2026-12-10, `three/cameras/transitions.ts`)
+
+"City overview" and "Office view" now play one continuous eased shot instead of a quick zoom snap. Target, orbit
+and zoom all move together with `smoothTime` 0.85 s, and navigation damping goes back to 0.28 s afterwards.
+- **City:** pulls back over the district, swinging about 25° around and lifting the view.
+- **Office:** comes back onto the active floor, lands on the nearest clean isometric angle (the user's rotation
+  quarter is kept) and fits the floor to the viewport again.
+- Free camera uses dolly distances instead of zoom. Reduced motion jumps straight to the pose.
+- Tests: `camera-transitions.test.ts` (3).
+- Browser QA logged the camera every 1.5 s:
+  - City: zoom 21 → 18 → 6 → 5, azimuth 45° → 71°.
+  - Office: back to zoom 21.3, 45°, 55°.
+  - The `overview` flag flips at the right point, and `smoothTime` is restored.
+
 ## Phase 9 — Performance (measured, SwiftShader headless, graphics = medium)
 
 Comparable pose = shot 08 (L3, office zoom 30), the pose the baseline was sampled at:
@@ -312,9 +326,9 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 | 2026-12-10 | L4 screenshots (overview, Developers Hub, Design Studio, Sprint Room/Pantry), visually inspected | all 12 seated at their own desks, no page errors |
 | 2026-12-10 | Environment animation: `tsc`, eslint, vitest | pass; vitest 80 / 80 (6 new in `ambient.test.ts`) |
 | 2026-12-10 | Environment animation in browser (door walk-through, screen/LED frame diff), console checked | doors open/close with a character, screens and LEDs change between frames, no shader errors |
+| 2026-12-10 | Camera transitions: `tsc`, eslint, vitest + browser pose log | pass; vitest 83 / 83; city/office shots ease over ~3 s, overview flag and damping restored |
 
 ## Not started / open
 
-- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades,
-  Phase 8 camera transitions between interior and city.
+- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades.
 - Vehicle headlights/indicators, parking manoeuvres (parked cars are static), pedestrians crossing at zebras.

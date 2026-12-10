@@ -8,8 +8,7 @@ import { useCharacters } from "@/stores/characters";
 import * as THREE from "three";
 import { useUI } from "@/stores/ui";
 
-const ISO_POLAR = Math.atan(Math.SQRT2); // ≈ 54.7°, true isometric elevation
-const ISO_AZIMUTH = Math.PI / 4;
+import { CINEMATIC_SMOOTH, ISO_AZIMUTH, ISO_POLAR, NAV_SMOOTH, cityPose, fitZoom, officePose, type CameraPose } from "./transitions";
 
 /**
  * Isometric (orthographic) and free (perspective) cameras with smooth, damped transitions.
@@ -42,7 +41,7 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
   useEffect(() => {
     const c = controls;
     if (!c || !iso || userZoomed.current || size.width < 50) return;
-    void c.zoomTo(Math.min(size.width / (span * 0.68), size.height / (span * 0.49)), false);
+    void c.zoomTo(fitZoom(size.width, size.height, span), false);
   }, [controls, iso, size.width, size.height, span]);
   useEffect(() => {
     const c = controls;
@@ -109,6 +108,13 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
       case "reset":
         void c.setLookAt(30, 30 + floorY, 30, 0, floorY, 0, true);
         break;
+      case "city":
+        void cinematic(c, cityPose(c.azimuthAngle, iso), iso);
+        break;
+      case "office":
+        userZoomed.current = false;
+        void cinematic(c, officePose(c.azimuthAngle, iso, floorY, fitZoom(size.width, size.height, span)), iso);
+        break;
       case "focus":
         if (command.target) {
           const t = new THREE.Vector3();
@@ -124,6 +130,7 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
         }
         break;
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- size/span are read at command time only
   }, [command, iso, floorY, controls]);
 
   return (
@@ -143,7 +150,7 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
         maxZoom={140}
         minDistance={4}
         maxDistance={200}
-        smoothTime={0.28}
+        smoothTime={NAV_SMOOTH}
         draggingSmoothTime={0.12}
         dollyToCursor
         mouseButtons={{
@@ -155,6 +162,22 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
       />
     </>
   );
+}
+
+/** One continuous eased move (target, orbit and zoom together), then back to normal navigation damping. */
+async function cinematic(c: CameraControlsImpl, pose: CameraPose, iso: boolean) {
+  const reduced = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animate = !reduced;
+  c.smoothTime = CINEMATIC_SMOOTH;
+  try {
+    await Promise.all([
+      c.moveTo(...pose.target, animate),
+      c.rotateTo(pose.azimuth, pose.polar, animate),
+      iso ? c.zoomTo(pose.zoom, animate) : c.dollyTo(pose.distance, animate),
+    ]);
+  } finally {
+    c.smoothTime = NAV_SMOOTH;
+  }
 }
 
 function setControlsEnabled(c: CameraControlsImpl | null, enabled: boolean) {

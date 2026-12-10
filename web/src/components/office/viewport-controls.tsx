@@ -38,8 +38,8 @@ export function ViewportControls() {
   return (
     <>
       <div className="absolute bottom-3 left-3 flex flex-wrap items-center gap-1.5">
-        <button className="rounded-lg border border-line bg-sidebar/80 px-2 py-1 text-xs text-fg" onClick={() => useUI.getState().camera("focus", [0, 0, 0], 5)}>City overview</button>
-        <button className="rounded-lg border border-line bg-sidebar/80 px-2 py-1 text-xs text-fg" onClick={() => useUI.getState().camera("focus", [0, 0, 0], 30)}>Office view</button>
+        <button className="rounded-lg border border-line bg-sidebar/80 px-2 py-1 text-xs text-fg" onClick={() => useUI.getState().camera("city")}>City overview</button>
+        <button className="rounded-lg border border-line bg-sidebar/80 px-2 py-1 text-xs text-fg" onClick={() => useUI.getState().camera("office")}>Office view</button>
         <Seg value={graphics} options={PRESETS.map((p) => ({ id: p, label: p }))} onChange={setGraphics} icon={<Gauge className="size-3.5" />} />
         <Seg value={wallMode} options={WALLS} onChange={setWallMode} icon={<PanelTop className="size-3.5" />} />
         <button onClick={toggleCeilings} title={ceilings ? "Ceilings on (visible from inside rooms in free camera)" : "Ceilings off"} className={cn("flex size-7 items-center justify-center rounded-lg border border-line bg-sidebar/80 backdrop-blur-md", ceilings ? "text-accent" : "text-subtle hover:text-fg")}>
