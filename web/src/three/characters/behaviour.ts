@@ -98,3 +98,18 @@ export function speaking(t: number, first: boolean, seed = 0): boolean {
 
 /** Clip for a chatting character: seated speakers gesture (meeting), seated listeners lean back. */
 export const chatClip = (seated: boolean, speaks: boolean) => (seated ? (speaks ? "meeting" : "resting") : speaks ? "talking" : "listening");
+
+/**
+ * Colleague worth a glance: the nearest other character within `maxDist` m, at least 0.4 m away and
+ * in front (within ~70° of the heading). Positions are floor-local (x, y = world z).
+ */
+export function glanceTarget(selfId: string, pos: { x: number; y: number }, yaw: number, positions: Map<string, { x: number; y: number }>, maxDist = 3) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  let best: { x: number; y: number } | null = null, bestD = maxDist;
+  for (const [id, p] of positions) {
+    if (id === selfId) continue;
+    const dx = p.x - pos.x, dz = p.y - pos.y, d = Math.hypot(dx, dz);
+    if (d < bestD && d > 0.4 && (dx * fx + dz * fz) / d > 0.35) { bestD = d; best = p; }
+  }
+  return best;
+}

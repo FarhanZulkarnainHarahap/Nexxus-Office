@@ -138,13 +138,13 @@ export const CLIPS: Record<string, ClipDef> = {
 /**
  * Transitions without a dedicated clip. Floor changes are walked both ways (CharacterLayer + behaviour.ts):
  * arrivals appear at the elevator (or the L1 entrance when coming from home), departures walk to the elevator
- * (or out of the L1 entrance when going home) before the character is removed. `door_open` exists as a clip
- * but is not triggered automatically when a path crosses a doorway (see docs/KNOWN_LIMITATIONS.md).
+ * (or out of the L1 entrance when going home) before the character is removed. Doorways have automatic
+ * sliding doors that open for any character in reach (scenes/Architecture SlidingDoors), so no push gesture is played.
  */
 export const COMPOSED_STATES = {
   elevator_exit: "appear at the floor's elevator interaction point (or the L1 entrance from home) → walk to target (implemented)",
   elevator_enter: "walk to the elevator (or the L1 entrance when going home) → removed from the floor (implemented)",
-  open_door: "not implemented — door_open clip is available but not triggered by pathing",
+  open_door: "automatic sliding doors part when a character is within reach of the doorway (implemented; the manual door_open clip stays available)",
 } as const;
 
 const DEG = Math.PI / 180;

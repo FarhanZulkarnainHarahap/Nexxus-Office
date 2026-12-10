@@ -186,6 +186,20 @@ rendered with bpy to the Windows temp folder and inspected). Meshy runs on the o
 - **Meshy credits used**: 738 → 43 (6 characters × 35, one rig redone after an export included a stray mesh (5),
   48 retextures × 10). The original 14-outfits-per-employee idea would need ~2,080 credits; 4 outfits each fit.
 
+### Character animation pass (2026-12-10)
+
+- **Social head look** (`Character.tsx`, `behaviour.ts` glanceTarget): while chatting, a character turns its head
+  towards its partner. This matters most when seated, because the body keeps facing the desk. While walking or
+  standing free, a character glances for about 1.8 s out of every 6 s at the nearest colleague within 3 m in front
+  (within about 70° of its heading). The turn is capped at 35°, blends in and out (weight 0 → 1 at 4/s), and never
+  overrides the monitor or machine look of a routine. Tests: 2 new in `npc-behaviour.test.ts`. Browser: L4 renders
+  normally, no errors.
+- **Doorways:** `open_door` in `clips.ts` was "not implemented". Doorways now have automatic sliding doors (see
+  Environment animation), so characters walk straight through. The manual `door_open` push clip stays available.
+  `docs/KNOWN_LIMITATIONS.md` updated.
+- **Still not possible:** eye blinks and mouth movement only work on VRM characters. The Meshy/Mixamo GLBs have no
+  blend shapes, so they keep a neutral face.
+
 ## Phase 2 — Interior: classic furniture replaced with modern pieces (2026-12-10)
 
 The owner asked for modern (not classic) furniture. Nine Poly Haven pieces with classic styling were rebuilt as

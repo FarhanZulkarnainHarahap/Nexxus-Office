@@ -15,7 +15,7 @@ _Last updated: 2026-11-27. Each item is a verified limitation of the current cod
 - The nine employees are palette variants of one model, **not production characters**.
 - Hair and skirt spring bones are not simulated on cloned characters.
 - No foot IK: feet may slide slightly when turning, and stair clips are not linked to step geometry.
-- `door_open` is not triggered when a path crosses a doorway.
+- Doorways use automatic sliding doors (they open for any character within reach); the manual `door_open` push gesture is not used.
 - Floor changes are walked both ways: departing characters walk to the elevator (or out of the L1 entrance when going home) before they are removed, and arrivals from home enter through the L1 entrance. The departure is only animated while someone is viewing that floor; there is no elevator door or cab animation.
 - Facial animation is limited to blinking and the talking mouth.
 - Paths are computed when the target changes. A character does not re-plan mid-walk if another character later stands in its way. Characters may brush past each other, though never through walls or furniture.

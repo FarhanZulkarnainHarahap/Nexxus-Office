@@ -29,7 +29,7 @@ import { useUI } from "@/stores/ui";
 import type { Employee } from "@/types/api";
 import { employeeStatusMeta } from "@/lib/status";
 import { isStreaming, useAgentSignals } from "@/stores/agent-signals";
-import { chatClip, speaking, workWeights, type ChatRole } from "./behaviour";
+import { chatClip, glanceTarget, speaking, workWeights, type ChatRole } from "./behaviour";
 import { livePositions } from "./presence";
 
 export type CharacterTarget = {
@@ -116,6 +116,9 @@ export function Character({ template, employee, palette, outfit = null, height, 
   });
   const press = useRef<{ x: number; y: number; t: number; additive: boolean } | null>(null);
   const social = useRef({ t: 0, on: false, departed: "" });
+  /** Social head look (chat partner / passing colleague): smoothed weight + last world target. */
+  const gaze = useRef({ w: 0, target: new THREE.Vector3(), q: new THREE.Quaternion(), fwd: new THREE.Vector3(), head: new THREE.Vector3() });
+  const headBusy = useRef(false);
   const outcome = useAgentSignals((s) => s.outcomes[employee.id]);
   const [hovered, setHovered] = useState(false);
   const [isDragged, setIsDragged] = useState(false);
@@ -345,6 +348,7 @@ export function Character({ template, employee, palette, outfit = null, height, 
     if (rig.left && r.wL > 0.01) solveArm(rig.left, r.lastL, r.wL, _w.fwd);
     if (rig.right && r.wR > 0.01) solveArm(rig.right, r.lastR, r.wR, _w.fwd);
     // head looks towards the monitor / machine (max ~35°)
+    headBusy.current = Boolean(rig.head && look && parent);
     if (rig.head && look && parent) {
       rig.head.getWorldPosition(_w.head);
       const dir = toWorld(look, _w.a).sub(_w.head).normalize();
@@ -475,6 +479,34 @@ export function Character({ template, employee, palette, outfit = null, height, 
     // position is reported every frame (cheap map writes): path previews and click-to-move need it even for seated characters
     if (grid) {
       onCell(employee.id, Math.floor((s.pos.y - grid.z0) / 0.2) * grid.cols + Math.floor((s.pos.x - grid.x0) / 0.2), [s.pos.x, s.pos.y]);
+    }
+    // social head look: chat partner, else an occasional glance at a colleague just ahead (never fights the routine's look)
+    {
+      const gz = gaze.current;
+      const parent = group.current?.parent;
+      let want: [number, number, number] | null = null;
+      if (!headBusy.current && parent && !isDragged && rig.head) {
+        const chatWith = target.chat && s.phase === "settled" ? target.chat.with : null;
+        if (chatWith) want = [chatWith[0], target.seated ? 1.2 : 1.5, chatWith[1]];
+        else if (s.phase === "walking" || (s.phase === "settled" && !target.seated && !target.routine)) {
+          const cycle = (performance.now() / 1000 + routine.current.phase * 3) % 6;
+          if (cycle < 1.8) {
+            const p = glanceTarget(employee.id, s.pos, s.yaw, livePositions);
+            if (p) want = [p.x, 1.5, p.y];
+          }
+        }
+      }
+      if (want && parent) parent.localToWorld(gz.target.set(want[0], want[1], want[2]));
+      gz.w = approach(gz.w, want ? 1 : 0, dt, 4);
+      if (gz.w > 0.01 && rig.head && !headBusy.current) {
+        rig.head.getWorldPosition(gz.head);
+        gz.fwd.set(Math.sin(s.yaw), 0, Math.cos(s.yaw));
+        const dir = gz.target.clone().sub(gz.head).normalize();
+        gz.q.setFromUnitVectors(gz.fwd, dir);
+        const ang = 2 * Math.acos(Math.min(1, Math.abs(gz.q.w)));
+        if (ang > 0.61) gz.q.slerp(new THREE.Quaternion(), 1 - 0.61 / ang);
+        rotateWorld(rig.head, new THREE.Quaternion().slerp(gz.q, 0.6 * gz.w));
+      }
     }
     livePositions.set(employee.id, s.pos);
     const g = group.current;

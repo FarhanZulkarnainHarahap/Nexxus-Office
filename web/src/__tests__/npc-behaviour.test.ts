@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { chatClip, entrancePoint, entryPoint, exitPoint, socialPairs, speaking, workWeights } from "@/three/characters/behaviour";
+import { chatClip, entrancePoint, entryPoint, exitPoint, glanceTarget, socialPairs, speaking, workWeights } from "@/three/characters/behaviour";
 import { isStreaming, markProgress, OUTCOME_MS, useAgentSignals } from "@/stores/agent-signals";
 
 const floor = { width: 28, depth: 18, rooms: [{ kind: "reception", x: -1 }] } as unknown as Parameters<typeof entrancePoint>[0];
@@ -83,5 +83,17 @@ describe("coffee station anchors", () => {
     const machine = { id: "m", assetId: "coffee-machine", x: 0, y: 0.92, z: 0, rotationY: 0, scale: 1 } as never;
     const machineAsset = { id: "coffee-machine", width: 0.42, depth: 0.42, height: 0.7 } as never;
     expect(counterApplianceAnchors(machine, machineAsset, null, null, null).cupRest[1]).toBeCloseTo(0.97);
+  });
+});
+
+describe("social glance", () => {
+  const at = (entries: [string, number, number][]) => new Map(entries.map(([id, x, y]) => [id, { x, y }]));
+  it("picks the nearest colleague in front, ignoring self, people behind and far away", () => {
+    // facing +z (yaw 0)
+    const m = at([["me", 0, 0], ["behind", 0, -1], ["far", 0, 5], ["side", 2, 0.2], ["front", 0.3, 1.8], ["closer", -0.4, 1.2]]);
+    expect(glanceTarget("me", { x: 0, y: 0 }, 0, m)).toEqual({ x: -0.4, y: 1.2 });
+  });
+  it("returns nothing when nobody is in view", () => {
+    expect(glanceTarget("me", { x: 0, y: 0 }, Math.PI, at([["a", 0, 1.5], ["b", 0.1, 0.2]]))).toBeNull();
   });
 });
