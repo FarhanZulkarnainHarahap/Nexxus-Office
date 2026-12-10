@@ -152,7 +152,7 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 rounded-[var(--radius-panel)] border border-line bg-card/80 px-3 backdrop-blur-xl">
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         <button
           type="button"
           onClick={toggleSidebar}
@@ -168,7 +168,7 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
             id="office-select"
             value={officeId ?? ""}
             onChange={(e) => setOffice(e.target.value)}
-            className="h-9 appearance-none rounded-lg bg-transparent pr-7 pl-2 text-[14px] font-semibold text-fg outline-none hover:bg-white/[0.04]"
+            className="h-9 max-w-[11rem] appearance-none truncate rounded-lg bg-transparent pr-7 pl-2 text-[14px] font-semibold text-fg outline-none hover:bg-white/[0.04]"
           >
             {offices?.map((o) => (
               <option key={o.id} value={o.id} className="bg-card">
@@ -187,32 +187,32 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
 
       {!compact && sep}
 
-      {!compact && <div className="flex items-center gap-1.5" role="tablist" aria-label="Floors">
+      {!compact && <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Floors">
         {office?.floors.map((f) => (
-          <Button key={f.id} size="sm" role="tab" aria-selected={f.level === level} active={f.level === level} onClick={() => setFloor(f.level)} className="min-w-9 font-semibold">
+          <Button key={f.id} size="sm" role="tab" aria-selected={f.level === level} active={f.level === level} onClick={() => setFloor(f.level)} className="min-w-9 shrink-0 font-semibold">
             {f.name}
           </Button>
         ))}
-        {!guest && <Button size="icon-sm" variant="secondary" aria-label="Add floor" title="Add floor" disabled={!officeId || addFloor.isPending} onClick={() => addFloor.mutate()}>
+        {!guest && <Button size="icon-sm" variant="secondary" className="shrink-0" aria-label="Add floor" title="Add floor" disabled={!officeId || addFloor.isPending} onClick={() => addFloor.mutate()}>
           <Plus className="size-4" />
         </Button>}
       </div>}
 
-      <div className="ml-auto flex items-center gap-0.5">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5">
         {!compact && <>
         <Button variant="ghost" size="icon" title={cameraMode === "isometric" ? "Switch to free camera" : "Switch to isometric camera"} active={cameraMode === "free"} onClick={() => setCameraMode(cameraMode === "isometric" ? "free" : "isometric")}>
           {cameraMode === "isometric" ? <Box className="size-[17px]" /> : <Move3d className="size-[17px]" />}
         </Button>
-        <Button variant="ghost" size="icon" title="Rotate left" onClick={() => camera("rotate-left")}>
+        <Button variant="ghost" size="icon" className="max-xl:hidden" title="Rotate left" onClick={() => camera("rotate-left")}>
           <RotateCcw className="size-[17px]" />
         </Button>
-        <Button variant="ghost" size="icon" title="Rotate right" onClick={() => camera("rotate-right")}>
+        <Button variant="ghost" size="icon" className="max-xl:hidden" title="Rotate right" onClick={() => camera("rotate-right")}>
           <RotateCw className="size-[17px]" />
         </Button>
-        <Button variant="ghost" size="icon" title="Zoom in" onClick={() => camera("zoom-in")}>
+        <Button variant="ghost" size="icon" className="max-xl:hidden" title="Zoom in" onClick={() => camera("zoom-in")}>
           <ZoomIn className="size-[17px]" />
         </Button>
-        <Button variant="ghost" size="icon" title="Zoom out" onClick={() => camera("zoom-out")}>
+        <Button variant="ghost" size="icon" className="max-xl:hidden" title="Zoom out" onClick={() => camera("zoom-out")}>
           <ZoomOut className="size-[17px]" />
         </Button>
         <Button
@@ -225,7 +225,7 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
         </Button>
         </>}
         {sep}
-        <div className="hidden px-2 md:block">
+        <div className="hidden px-2 lg:block">
           <Clock />
         </div>
         {guest ? (
