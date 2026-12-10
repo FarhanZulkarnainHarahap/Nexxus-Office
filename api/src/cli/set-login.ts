@@ -4,6 +4,7 @@
  * writes an audit entry. The password is typed at a hidden prompt (never passed on the command line,
  * so it doesn't land in shell history or the process list).
  *
+ *   node dist/cli/set-login.js --list                       (show every account: role, name, email)
  *   node dist/cli/set-login.js --email <current-email> [--new-email <email>] [--keep-password]
  *   npx tsx src/cli/set-login.ts --email <current-email> ...        (development)
  *
@@ -44,11 +45,18 @@ function prompter() {
   };
 }
 
+async function listUsers() {
+  const users = await prisma.user.findMany({ select: { email: true, name: true, role: true, createdAt: true }, orderBy: { createdAt: "asc" } });
+  if (!users.length) console.log("No accounts.");
+  for (const u of users) console.log(`${u.role.padEnd(8)} ${u.email}  (${u.name})`);
+}
+
 async function main() {
+  if (process.argv.includes("--list")) return listUsers();
   const current = arg("email")?.trim().toLowerCase();
   const newEmail = arg("new-email")?.trim().toLowerCase();
   const keepPassword = process.argv.includes("--keep-password");
-  if (!current) throw new Error("Usage: set-login --email <current-email> [--new-email <email>] [--keep-password]");
+  if (!current) throw new Error("Usage: set-login --list | --email <current-email> [--new-email <email>] [--keep-password]");
   if (keepPassword && !newEmail) throw new Error("Nothing to change: give --new-email, or drop --keep-password to set a password");
   if (newEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) throw new Error(`Not a valid email: ${newEmail}`);
 

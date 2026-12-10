@@ -41,6 +41,7 @@ An administrator with shell access to the server can set a user's email and pass
 
 ```
 # Docker deployment
+docker compose exec api node dist/cli/set-login.js --list          # which accounts exist
 docker compose exec api node dist/cli/set-login.js --email <current-email> --new-email <real-email>
 # only the password
 docker compose exec api node dist/cli/set-login.js --email <current-email>
@@ -48,8 +49,18 @@ docker compose exec api node dist/cli/set-login.js --email <current-email>
 docker compose exec api node dist/cli/set-login.js --email <current-email> --new-email <real-email> --keep-password
 ```
 
+On the VPS the compose file and env file must be named explicitly:
+
+```
+cd /opt/nexxus/nexxus-ai-office
+sudo docker compose -f deploy/docker-compose.vps.yml --env-file deploy/.env.prod exec api node dist/cli/set-login.js --list
+sudo docker compose -f deploy/docker-compose.vps.yml --env-file deploy/.env.prod exec api node dist/cli/set-login.js --email <current-email> --new-email <real-email>
+```
+
 The command signs out every session of that user and records `auth.login_reset_cli` in the audit log.
 
 ## Deploying
 
 The feature adds the migration `20261210000000_password_reset` (one new table, `PasswordResetToken`). The `migrate` service in the VPS compose file applies it with `prisma migrate deploy` before the API starts.
+
+On the VPS, after the new source is in `/opt/nexxus/nexxus-ai-office`, run `sudo deploy/scripts/redeploy-vps-office.sh`. It takes an encrypted database backup, builds the images, runs the migration, restarts the services and checks they answer. Unlike `activate-vps-office.sh`, it leaves `deploy/.env.prod` as it is.
