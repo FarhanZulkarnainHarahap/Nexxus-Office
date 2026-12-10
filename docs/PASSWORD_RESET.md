@@ -63,4 +63,12 @@ The command signs out every session of that user and records `auth.login_reset_c
 
 The feature adds the migration `20261210000000_password_reset` (one new table, `PasswordResetToken`). The `migrate` service in the VPS compose file applies it with `prisma migrate deploy` before the API starts.
 
-On the VPS, after the new source is in `/opt/nexxus/nexxus-ai-office`, run `sudo deploy/scripts/redeploy-vps-office.sh`. It takes an encrypted database backup, builds the images, runs the migration, restarts the services and checks they answer. Unlike `activate-vps-office.sh`, it leaves `deploy/.env.prod` as it is.
+On the VPS, after the new source is in `/opt/nexxus/nexxus-ai-office`, run `deploy/scripts/redeploy-vps-office.sh` as root or as a member of the docker group. It:
+- dumps the local database to `/opt/nexxus/backups/office-db/`;
+- builds the images;
+- runs the migration;
+- restarts the services and checks that they answer.
+
+Unlike `activate-vps-office.sh`, it leaves `deploy/.env.prod` unchanged.
+
+Since Dec 2026 the database runs on the VPS itself. `deploy/scripts/move-db-from-prisma.sh` moved it off Prisma Postgres; see the comments in that script and in `deploy/docker-compose.vps.yml`.

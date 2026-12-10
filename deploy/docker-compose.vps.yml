@@ -1,6 +1,10 @@
 # Nexxus Office on the provisioned production VPS.
-# PostgreSQL is the existing Prisma Postgres database. Redis and 9Router are
-# reused through their private Docker networks; this stack creates neither.
+# PostgreSQL runs in this stack (service `db`, PostgreSQL 18, volume `dbdata`;
+# moved off Prisma Postgres in Dec 2026 after the free plan limit blocked the
+# database). DATABASE_URL in .env.prod points at it:
+#   postgresql://nexxus_office:<OFFICE_DB_PASSWORD>@db:5432/nexxus_office
+# `db-backup` writes a daily pg_dump to /opt/nexxus/backups/office-db.
+# Redis and 9Router are reused through their private Docker networks.
 name: nexxus-office
 
 x-api-env: &api-env
@@ -34,12 +38,59 @@ x-api-env: &api-env
   PASSWORD_RESET_TTL_MIN: ${PASSWORD_RESET_TTL_MIN:-30}
 
 services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: nexxus_office
+      POSTGRES_USER: nexxus_office
+      POSTGRES_PASSWORD: ${OFFICE_DB_PASSWORD:?}
+    volumes: [dbdata:/var/lib/postgresql]
+    networks: [default]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nexxus_office -d nexxus_office"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 256m
+    mem_limit: 2g
+    cpus: 2.0
+    restart: unless-stopped
+
+  db-backup:
+    image: postgres:18-alpine
+    environment:
+      PGHOST: db
+      PGUSER: nexxus_office
+      PGDATABASE: nexxus_office
+      PGPASSWORD: ${OFFICE_DB_PASSWORD:?}
+      KEEP_DAYS: ${OFFICE_DB_BACKUP_KEEP_DAYS:-14}
+    volumes: ["/opt/nexxus/backups/office-db:/backups"]
+    entrypoint: ["sh", "-c"]
+    # One custom-format dump at start and then every 24 h. Dumps older than
+    # KEEP_DAYS (and partial files from failed runs) are pruned.
+    command:
+      - |
+        umask 077
+        while true; do
+          f=/backups/office-$$(date -u +%Y%m%dT%H%M%SZ).dump
+          if pg_dump -Fc -f "$$f.partial"; then mv "$$f.partial" "$$f"; echo "backup ok $$f"; else echo "backup FAILED"; fi
+          find /backups -name 'office-*' -mtime +"$$KEEP_DAYS" -delete
+          sleep 86400
+        done
+    networks: [default]
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 512m
+    restart: unless-stopped
+
   migrate:
     build:
       context: ../api
     command: ["npx", "prisma", "migrate", "deploy"]
     environment: *api-env
     networks: [default]
+    depends_on:
+      db: { condition: service_healthy }
     restart: "no"
 
   api:
@@ -98,6 +149,7 @@ services:
 
 volumes:
   uploads:
+  dbdata:
 
 networks:
   core_data:
