@@ -131,6 +131,48 @@ export const CLIPS: Record<string, ClipDef> = {
     [1.0, at(STAND, { head: [14, 0, 0], leftUpperArm: [-42, 0, -46], rightUpperArm: [-42, 0, 46], leftLowerArm: [0, -104, 0], rightLowerArm: [0, 104, 0], chest: [-3, 0, 0] })],
     [1.6, STAND],
   ] },
+  /** Turning on the spot: small alternating steps while the body yaws (no sliding feet). */
+  turn_step: cycle(0.8, 12, (p) => at(STAND, {
+    leftUpperLeg: [-16 * Math.max(0, S(p)), 0, 2], rightUpperLeg: [-16 * Math.max(0, -S(p)), 0, -2],
+    leftLowerLeg: [26 * Math.max(0, S(p)), 0, 0], rightLowerLeg: [26 * Math.max(0, -S(p)), 0, 0],
+    leftUpperArm: [6 * S(p), 0, -73], rightUpperArm: [-6 * S(p), 0, 73],
+    spine: [2, 0, 2 * S(p)], _hips: [0, -0.012 * Math.abs(S(p)), 0],
+  })),
+  /** Standing fidgets (one-shot, start and end in STAND so they blend with idle). */
+  idle_shift: { duration: 3.6, loop: false, keys: [
+    [0, STAND],
+    [0.9, at(STAND, { _hips: [0.035, -0.012, 0], leftUpperLeg: [0, 0, -3], rightUpperLeg: [-8, 0, -5], rightLowerLeg: [14, 0, 0], rightFoot: [-4, 0, 0], spine: [0, 0, -3], chest: [0, 0, -1.5], head: [0, 0, 3] })],
+    [2.6, at(STAND, { _hips: [0.035, -0.012, 0], leftUpperLeg: [0, 0, -3], rightUpperLeg: [-8, 0, -5], rightLowerLeg: [14, 0, 0], rightFoot: [-4, 0, 0], spine: [0, 0, -3], chest: [0, 0, -1.5], head: [2, 6, 3] })],
+    [3.6, STAND],
+  ] },
+  idle_look: { duration: 4, loop: false, keys: [
+    [0, STAND],
+    [0.8, at(STAND, { head: [2, 32, 0], neck: [0, 8, 0], chest: [0, 8, 0] })],
+    [1.6, at(STAND, { head: [2, 32, 0], neck: [0, 8, 0], chest: [0, 8, 0] })],
+    [2.5, at(STAND, { head: [4, -30, 0], neck: [0, -8, 0], chest: [0, -6, 0] })],
+    [3.2, at(STAND, { head: [4, -30, 0], neck: [0, -8, 0], chest: [0, -6, 0] })],
+    [4, STAND],
+  ] },
+  idle_watch: { duration: 2.8, loop: false, keys: [
+    [0, STAND],
+    [0.7, at(STAND, { leftUpperArm: [-20, 0, -68], leftLowerArm: [0, -104, 0], leftHand: [0, 0, -10], head: [26, 12, 0], neck: [6, 0, 0] })],
+    [1.9, at(STAND, { leftUpperArm: [-20, 0, -68], leftLowerArm: [0, -104, 0], leftHand: [0, 0, -10], head: [28, 12, 0], neck: [6, 0, 0] })],
+    [2.8, STAND],
+  ] },
+  idle_stretch: { duration: 3.4, loop: false, keys: [
+    [0, STAND],
+    [1.0, at(STAND, { leftUpperArm: [-8, 0, 76], rightUpperArm: [-8, 0, -76], leftLowerArm: [0, -24, 0], rightLowerArm: [0, 24, 0], chest: [-8, 0, 0], spine: [-4, 0, 0], head: [-14, 0, 0], ...curl(30) })],
+    [1.9, at(STAND, { leftUpperArm: [-8, 0, 78], rightUpperArm: [-8, 0, -74], leftLowerArm: [0, -20, 0], rightLowerArm: [0, 28, 0], chest: [-6, 0, 5], spine: [-3, 0, 6], head: [-10, 0, 4], ...curl(30) })],
+    [2.5, at(STAND, { leftUpperArm: [-6, 0, 74], rightUpperArm: [-6, 0, -78], leftLowerArm: [0, -28, 0], rightLowerArm: [0, 20, 0], chest: [-6, 0, -5], spine: [-3, 0, -6], head: [-10, 0, -4], ...curl(30) })],
+    [3.4, STAND],
+  ] },
+  /** Seated stretch at the desk: from the typing posture, arms overhead and lean back, then back to the keyboard. */
+  sit_stretch: { duration: 3.4, loop: false, keys: [
+    [0, TYPE],
+    [1.0, at(SIT, { leftUpperArm: [-12, 0, 74], rightUpperArm: [-12, 0, -74], leftLowerArm: [0, -26, 0], rightLowerArm: [0, 26, 0], spine: [-12, 0, 0], chest: [-6, 0, 0], head: [-12, 0, 0], ...curl(30) })],
+    [2.1, at(SIT, { leftUpperArm: [-12, 0, 76], rightUpperArm: [-12, 0, -76], leftLowerArm: [0, -22, 0], rightLowerArm: [0, 22, 0], spine: [-14, 0, 0], chest: [-7, 0, 0], head: [-14, 0, 0], ...curl(30) })],
+    [3.4, TYPE],
+  ] },
   waiting: cycle(5, 10, (p) => at(STAND, { head: [8, 10 * S(p * 0.5), 0], leftUpperArm: [-8, 0, -60], rightUpperArm: [-8, 0, 60], leftLowerArm: [0, -100, 0], rightLowerArm: [0, 100, 0], _hips: [0, 0, 0], spine: [0, 0, 2 * S(p)] })),
 };
 

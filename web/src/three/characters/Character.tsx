@@ -18,7 +18,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
 import { OverlayHtml } from "../systems/overlay";
-import { getClip } from "./clips";
+import { CLIPS, getClip } from "./clips";
 import { instantiate, setMorph, type Palette, type VrmTemplate } from "./vrm";
 import { centerOf, findPath, nearestFree, type NavGrid, type Vec2 } from "../systems/navigation";
 import { drag, DRAG, reactionLine } from "./interaction";
@@ -29,7 +29,7 @@ import { useUI } from "@/stores/ui";
 import type { Employee } from "@/types/api";
 import { employeeStatusMeta } from "@/lib/status";
 import { isStreaming, useAgentSignals } from "@/stores/agent-signals";
-import { chatClip, glanceTarget, speaking, workWeights, type ChatRole } from "./behaviour";
+import { accelerate, chatClip, deskStretch, desiredWalkSpeed, giveWay, glanceTarget, inTheWay, nextFidget, speaking, strideRate, workWeights, type ChatRole } from "./behaviour";
 import { livePositions } from "./presence";
 
 export type CharacterTarget = {
@@ -59,6 +59,8 @@ type Phase = "idle" | "standing" | "walking" | "sitting" | "settled" | "dragged"
 const WALK_SPEED = 1.25, RUN_SPEED = 2.6, FADE = 0.35;
 const SEATED_CLIP = /sit|typing|mouse|reading|writing|meeting|eating|resting|monitor_read|thinking/;
 const CHAT_CLIP = /^(talking|listening|meeting|resting)$/;
+/** Standing clips that may be interrupted by a turn-on-the-spot (never recover/landing/sit transitions). */
+const TURNABLE = /^(idle|waiting|talking|listening|drinking|turn_step|idle_\w+)$/;
 
 export type BubbleActions = { chat: () => void; move: () => void; assign: () => void; more: (x: number, y: number) => void };
 
@@ -113,6 +115,17 @@ export function Character({ template, employee, palette, outfit = null, height, 
     targetKey: "",
     blink: 2,
     clipT: 0,
+    /** Ground speed (m/s): accelerates from a stop, brakes into corners and arrivals. */
+    speed: 0,
+    /** Stepping round on the spot towards the target facing. */
+    turning: false,
+    /** Giving way: time spent slowed by someone ahead, cooldown after a long stand-off. */
+    yieldT: 0,
+    yieldCool: 0,
+    /** Standing fidget in progress (clip id) and the countdown to the next one. */
+    fidget: "",
+    fidgetAt: 5 + (hashSeed(employee.id) % 7),
+    fidgetN: 0,
   });
   const press = useRef<{ x: number; y: number; t: number; additive: boolean } | null>(null);
   const social = useRef({ t: 0, on: false, departed: "" });
@@ -283,7 +296,8 @@ export function Character({ template, employee, palette, outfit = null, height, 
         let item = "typing";
         for (const [k, v] of Object.entries(w)) if ((pick -= v) <= 0) { item = k; break; }
         if (item === r.item && item !== "typing") item = "typing"; // avoid repeating short items back-to-back
-        const span: Record<string, [number, number]> = { typing: [15, 40], mouse: [5, 12], monitor_read: [6, 15], thinking: [4, 8] };
+        if (r.item !== "sit_stretch" && deskStretch(isStreaming(employee.id), ((r.seed >>> 5) % 1000) / 1000)) item = "sit_stretch";
+        const span: Record<string, [number, number]> = { typing: [15, 40], mouse: [5, 12], monitor_read: [6, 15], thinking: [4, 8], sit_stretch: [3.3, 3.3] };
         const [lo, hi] = span[item]!;
         r.item = item;
         r.t = 0;
@@ -303,7 +317,7 @@ export function Character({ template, employee, palette, outfit = null, height, 
         tL = toWorld(W.leftHand, _w.a).addScaledVector(_w.fwd, -0.05);
         tR = toWorld(W.rightHand, _w.b).addScaledVector(_w.fwd, -0.05);
       }
-      look = W.look;
+      look = r.item === "sit_stretch" ? null : W.look;
     } else if (active && A!.kind === "counter") {
       // coffee: press → wait → take cup → drink cycle. Stages advance only once the hand has reached its target.
       const C = A as Extract<Anchors, { kind: "counter" }>;
@@ -437,7 +451,7 @@ export function Character({ template, employee, palette, outfit = null, height, 
       so.t += dt;
       so.on = true;
       const clip = chatClip(target.seated, speaking(so.t, chat.first, routine.current.phase));
-      if (action.current?.getClip().name !== clip) play(clip);
+      if (action.current?.getClip().name !== clip && !s.turning) play(clip);
       if (!target.seated) chatYaw = Math.atan2(chat.with[0] - s.pos.x, chat.with[1] - s.pos.y);
     } else if (so.on) {
       so.on = false;
@@ -458,11 +472,31 @@ export function Character({ template, employee, palette, outfit = null, height, 
         else if (target.seated) play("sit_down", true);
         else play(target.clip);
         if (!target.departing && (target.directed || target.commandId)) onArrive(employee.id);
+        s.speed = 0;
       } else {
         const dx = next[0] - s.pos.x, dz = next[1] - s.pos.y;
         const d = Math.hypot(dx, dz);
-        const speed = action.current?.getClip().name === "run" ? RUN_SPEED : WALK_SPEED;
-        const step = speed * dt;
+        const base = action.current?.getClip().name === "run" ? RUN_SPEED : WALK_SPEED;
+        let remaining = d;
+        for (let i = 1; i + 1 < s.path.length; i++) remaining += Math.hypot(s.path[i + 1]![0] - s.path[i]![0], s.path[i + 1]![1] - s.path[i]![1]);
+        let want = desiredWalkSpeed(base, remaining, d > 1e-6 ? (Math.sin(s.yaw) * dx + Math.cos(s.yaw) * dz) / d : 1);
+        // give way to whoever is right ahead: slow down (the higher id) and step aside (both)
+        if (s.yieldCool > 0) s.yieldCool -= dt;
+        const blocker = s.yieldCool > 0 ? null : inTheWay(employee.id, s.pos, s.yaw, livePositions);
+        if (blocker) {
+          const gw = giveWay(employee.id, blocker);
+          want *= gw.speed;
+          s.yieldT += dt;
+          if (s.yieldT > 2.5) {
+            s.yieldT = 0;
+            s.yieldCool = 1.5; // long stand-off (someone standing still in a corridor): just walk on
+          }
+          const nx = s.pos.x + Math.cos(s.yaw) * gw.side * 0.35 * dt, nz = s.pos.y - Math.sin(s.yaw) * gw.side * 0.35 * dt;
+          if (!grid || walkable(grid, nx, nz)) s.pos.set(nx, nz);
+        } else s.yieldT = 0;
+        s.speed = accelerate(s.speed, want, dt);
+        if (action.current && /^(walk|run)$/.test(action.current.getClip().name)) action.current.timeScale = strideRate(s.speed, base);
+        const step = s.speed * dt;
         if (d <= step) {
           s.pos.set(next[0], next[1]);
           s.path.shift();
@@ -470,8 +504,38 @@ export function Character({ template, employee, palette, outfit = null, height, 
         s.yaw = lerpAngle(s.yaw, Math.atan2(dx, dz), 1 - Math.exp(-12 * dt));
       }
     } else if (s.phase !== "dragged") {
-      s.yaw = lerpAngle(s.yaw, chatYaw ?? target.facing, 1 - Math.exp(-8 * dt));
+      // large turns while standing are stepped round on the spot instead of sliding the feet
+      const want = chatYaw ?? target.facing;
+      const diff = Math.abs(Math.atan2(Math.sin(want - s.yaw), Math.cos(want - s.yaw)));
+      const name = action.current?.getClip().name ?? "";
+      const canStep = s.phase === "settled" && !target.seated && !isDragged && TURNABLE.test(name);
+      if (canStep && !s.turning && diff > 0.7) {
+        s.turning = true;
+        s.fidget = "";
+        play("turn_step");
+      }
+      if (s.turning) {
+        s.yaw = lerpAngle(s.yaw, want, 1 - Math.exp(-4.5 * dt));
+        if (diff < 0.08 || !canStep) {
+          s.turning = false;
+          if (canStep) play(routine.current.item || target.clip);
+        }
+      } else s.yaw = lerpAngle(s.yaw, want, 1 - Math.exp(-8 * dt));
     }
+    // standing fidgets (weight shift, look around, check the watch, stretch) while idling or waiting without a routine
+    if (s.phase === "settled" && !target.seated && !target.routine && !target.chat && !target.departing && !s.turning && !isDragged && /^(idle|waiting)$/.test(target.clip)) {
+      if (s.fidget) {
+        if (s.clipT > CLIPS[s.fidget]!.duration - 0.3) {
+          s.fidget = "";
+          play(target.clip);
+        }
+      } else if ((s.fidgetAt -= dt) <= 0 && action.current?.getClip().name === target.clip) {
+        const f = nextFidget(routine.current.seed, s.fidgetN++);
+        s.fidget = f.clip;
+        s.fidgetAt = f.wait;
+        play(f.clip, true);
+      }
+    } else if (s.fidget) s.fidget = "";
     if (s.phase === "sitting" && s.clipT > 0.85) {
       s.phase = "settled";
       play(target.clip);
@@ -513,6 +577,9 @@ export function Character({ template, employee, palette, outfit = null, height, 
     if (g) {
       g.position.set(s.pos.x, s.lift, s.pos.y);
       g.rotation.y = s.yaw;
+      // diagnostics for headless QA (same pattern as door-leaf / car-park userData)
+      g.userData.motion = s;
+      g.userData.clip = action.current?.getClip().name ?? "";
     }
   });
 
@@ -653,6 +720,12 @@ function hashSeed(id: string) {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return h >>> 0;
+}
+
+/** Nav-grid cell at a floor-local point is free (inside the grid, not blocked by walls/furniture). */
+function walkable(g: NavGrid, x: number, z: number) {
+  const c = Math.floor((x - g.x0) / 0.2), r = Math.floor((z - g.z0) / 0.2);
+  return c >= 0 && r >= 0 && c < g.cols && r < g.rows && !g.blocked[r * g.cols + c];
 }
 
 function lerpAngle(a: number, b: number, t: number) {

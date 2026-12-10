@@ -113,3 +113,65 @@ export function glanceTarget(selfId: string, pos: { x: number; y: number }, yaw:
   }
   return best;
 }
+
+/**
+ * Walking speed to aim for (m/s): full speed on straights, slower while the heading still has to swing
+ * towards the next waypoint (`headingCos` = cos of the angle between them), easing down over the last
+ * metre so the character arrives instead of stopping dead. Acceleration itself is applied by the caller.
+ */
+export function desiredWalkSpeed(base: number, remaining: number, headingCos: number) {
+  const arrive = Math.max(0.3, Math.min(1, remaining / 1.1));
+  const corner = headingCos > 0.8 ? 1 : headingCos > 0.2 ? 0.55 + 0.45 * ((headingCos - 0.2) / 0.6) : 0.4;
+  return base * Math.min(arrive, corner);
+}
+
+/** Moves `v` towards `target` by at most `rate·dt` (linear acceleration / braking). */
+export const accelerate = (v: number, target: number, dt: number, up = 3, down = 4) =>
+  target > v ? Math.min(target, v + up * dt) : Math.max(target, v - down * dt);
+
+/** Playback rate of the walk/run clip for a ground speed, so the stride matches (limited foot sliding). */
+export const strideRate = (speed: number, base: number) => Math.max(0.45, Math.min(1.15, speed / base));
+
+/**
+ * The nearest character in my way: within `reach` m, ahead (within ~55° of the heading) and within 0.6 m of
+ * the walking line. `lateral` is the other's signed offset across my heading (+ = to my left, the
+ * character's +X side). Positions are floor-local (x, y = world z).
+ */
+export function inTheWay(selfId: string, pos: { x: number; y: number }, yaw: number, positions: Map<string, { x: number; y: number }>, reach = 1.1) {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  let best: { id: string; d: number; lateral: number } | null = null;
+  for (const [id, p] of positions) {
+    if (id === selfId) continue;
+    const dx = p.x - pos.x, dz = p.y - pos.y, d = Math.hypot(dx, dz);
+    if (d < 0.05 || d > reach || (dx * fx + dz * fz) / d < 0.57) continue;
+    const lateral = dx * fz - dz * fx;
+    if (Math.abs(lateral) > 0.6) continue; // beside the walking line (e.g. seated at the next desk), not in the way
+    if (!best || d < best.d) best = { id, d, lateral };
+  }
+  return best;
+}
+
+/**
+ * How to pass someone in the way: both step aside (away from the other's side, to the left when dead
+ * ahead, the Indonesian keep-left habit); the one with the higher id also slows down so the two never
+ * stall face to face. Returns a speed factor and a sidestep direction (+1 = my left, −1 = my right).
+ */
+export function giveWay(selfId: string, other: { id: string; d: number; lateral: number }) {
+  const side = Math.abs(other.lateral) < 0.08 ? 1 : other.lateral > 0 ? -1 : 1;
+  const yields = selfId > other.id;
+  const close = Math.max(0, Math.min(1, (other.d - 0.45) / 0.65));
+  return { speed: yields ? 0.2 + 0.8 * close : 0.75 + 0.25 * close, side };
+}
+
+/** Standing fidgets (one-shot clips) for characters idling or waiting without a routine. */
+export const FIDGETS = ["idle_shift", "idle_look", "idle_watch", "idle_stretch"] as const;
+
+/** Next fidget and the pause before it (8–16 s), from a per-character seed so crowds don't move in sync. */
+export function nextFidget(seed: number, count: number) {
+  const h = (Math.sin((count + 1) * 78.233 + seed * 12.9898) * 43758.5453) % 1;
+  const u = (h + 1) % 1;
+  return { clip: FIDGETS[Math.floor(u * FIDGETS.length) % FIDGETS.length]!, wait: 8 + ((u * 7.31) % 1) * 8 };
+}
+
+/** A stretch at the desk replaces the next micro-activity ~12 % of the time, only while no real task output is streaming. */
+export const deskStretch = (streaming: boolean, roll: number) => !streaming && roll < 0.12;

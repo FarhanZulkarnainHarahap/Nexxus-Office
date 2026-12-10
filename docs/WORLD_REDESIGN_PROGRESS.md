@@ -199,6 +199,28 @@ rendered with bpy to the Windows temp folder and inspected). Meshy runs on the o
   `docs/KNOWN_LIMITATIONS.md` updated.
 - **Still not possible:** eye blinks and mouth movement only work on VRM characters. The Meshy/Mixamo GLBs have no
   blend shapes, so they keep a neutral face.
+- **Locomotion** (`behaviour.ts`: `desiredWalkSpeed`, `accelerate`, `strideRate`):
+  - Characters accelerate from a stop at 3 m/s² instead of starting at full pace.
+  - They slow down while the heading still has to swing towards the next waypoint (to 40–55 %), and ease off over the last metre (braking at 4 m/s²).
+  - The walk/run clip's playback rate follows the ground speed (0.45–1.15×), so the stride matches and feet slide less.
+- **Giving way** (`inTheWay`, `giveWay`):
+  - Someone counts as in the way if they are within 1.1 m ahead, within about 55° of the heading and within 0.6 m of the walking line.
+  - Both characters step aside at 0.35 m/s, only onto free nav-grid cells: away from the other's side, or to the left when head-on (the Indonesian keep-left habit). The one with the higher id also slows down, so the two never stall face to face.
+  - After a 2.5 s stand-off (for example, someone standing still in a corridor) the character walks on.
+  - Paths are still not re-planned.
+- **Turning on the spot:** a standing character that has to turn more than about 40° steps round with the looping `turn_step` clip instead of spinning on fixed feet. This applies when arriving, or when a chat starts.
+- **Fidgets:** a character idling or waiting without a routine plays a one-shot `idle_shift`, `idle_look`, `idle_watch` or `idle_stretch` every 8–16 s. The interval is seeded per character so a crowd doesn't move in sync.
+- **Desk stretch:** at a desk, about 12 % of the next micro-activities are a seated `sit_stretch` (arms overhead, lean back, back to the keyboard). It never happens while real task output is streaming. The monitor look is released during the stretch.
+- **Diagnostics:** each character group exposes `userData.motion` (phase, speed, turning, fidget, yieldT) and `userData.clip`.
+- **Tests:** `locomotion.test.ts` (6).
+- **Browser checks (headless, L4):**
+  - Motion log (`userData.motion`):
+    - Speed rose 0.30 → 1.15 → 1.25 m/s after standing up.
+    - Speed dropped to 0.85 m/s on a corner.
+    - A follower slowed to about 0.96 m/s and stepped aside behind a colleague (min gap 1.65 m).
+    - On arrival the character played `turn_step` until it faced the target, then idle.
+    - Fidgets fired after about 8–16 s (`idle_shift`, `idle_stretch`).
+  - Every new clip was also checked on the employee preview stage. `idle_watch` first raised the hand to the face; that was fixed (elbow down at the side, forearm in front of the chest), and the clip was re-checked.
 
 ## Phase 2 — Interior: classic furniture replaced with modern pieces (2026-12-10)
 
@@ -408,8 +430,9 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 | 2026-12-10 | Environment animation in browser (door walk-through, screen/LED frame diff), console checked | doors open/close with a character, screens and LEDs change between frames, no shader errors |
 | 2026-12-10 | Camera transitions: `tsc`, eslint, vitest + browser pose log | pass; vitest 83 / 83; city/office shots ease over ~3 s, overview flag and damping restored |
 | 2026-12-10 | `add-room-decor.ts` local run + re-run, API `tsc`, decor screenshots, visually inspected | 21 objects in 17 rooms; re-run added nothing; nothing blocks a door or walkway |
+| 2026-12-10 | Character animation pass 2: `tsc`, eslint, vitest + headless motion log + clip preview screenshots | pass; vitest 103 / 103 (6 new); accel, corner braking, giving way, stepped turns and fidgets observed; `idle_watch` pose fixed after review |
 
 ## Not started / open
 
-- Phase 6 character rig/animation upgrades beyond the social look pass (no new rig or clips).
+- Phase 6: no new rig. Hair and skirt spring bones on clones, foot IK on stairs, and re-planning around blocked paths are still open.
 - `add-room-decor.ts` and `add-departments.ts` have not been run on production (they need approval).
