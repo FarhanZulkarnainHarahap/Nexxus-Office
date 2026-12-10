@@ -5,6 +5,7 @@
  * characters with a chosen clip, orbit controls and studio lighting.
  */
 import { Suspense, use, useEffect, useMemo } from "react";
+import { ModelBoundary } from "../ModelBoundary";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -62,9 +63,11 @@ export default function CharacterStage({ roles, models, clip = "idle", camera = 
         <Lightformer form="rect" intensity={1.6} position={[0, 4, 2]} scale={[6, 3, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[-3, 1.5, 1]} rotation-y={Math.PI / 2} scale={[3, 2, 1]} color="#c4b5fd" />
       </Environment>
-      <Suspense fallback={null}>
-        <Cast roles={roles} models={models} clip={clip} />
-      </Suspense>
+      <ModelBoundary label="character preview">
+        <Suspense fallback={null}>
+          <Cast roles={roles} models={models} clip={clip} />
+        </Suspense>
+      </ModelBoundary>
       <ContactShadows position={[0, 0.001, 0]} opacity={0.45} scale={12} blur={2.2} far={2} />
       <PerfProbe />
       <OrbitControls target={target} enablePan={false} minDistance={1} maxDistance={9} />

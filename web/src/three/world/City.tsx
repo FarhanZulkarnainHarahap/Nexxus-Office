@@ -5,6 +5,7 @@
  * and an elevated monorail. Decorative only — never issues AI jobs or writes employee state.
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { ModelBoundary } from "../ModelBoundary";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -629,11 +630,13 @@ export function City({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: num
       <Trees plan={plan} />
       <Signals plan={plan} clock={clock} />
       <Pedestrians plan={plan} count={walkers} sim={sim} />
-      <Suspense fallback={null}>
-        <Traffic sim={sim} count={vehicles} clock={clock} />
-        <ParkedCars plan={plan} sim={sim} />
-        <Monorail plan={plan} />
-      </Suspense>
+      <ModelBoundary label="vehicles">
+        <Suspense fallback={null}>
+          <Traffic sim={sim} count={vehicles} clock={clock} />
+          <ParkedCars plan={plan} sim={sim} />
+          <Monorail plan={plan} />
+        </Suspense>
+      </ModelBoundary>
     </group>
   );
 }

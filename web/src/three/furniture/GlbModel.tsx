@@ -17,6 +17,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { FurnitureAsset, OfficeObject } from "@/types/api";
 import { useUI } from "@/stores/ui";
 import { FurnitureModel } from "./models";
+import { ModelBoundary } from "../ModelBoundary";
 import { ambientKindFor, animateMaterial } from "../systems/ambient";
 
 type Part = { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 };
@@ -144,8 +145,14 @@ export function useLodUrl(asset: Pick<FurnitureAsset, "modelUrl" | "lodUrls"> | 
 
 export function AssetModel({ asset, assetId, tints, ghost, full }: { asset: FurnitureAsset | undefined; assetId: string; tints?: Record<string, string> | null; ghost?: boolean; full?: boolean }) {
   const url = useLodUrl(asset, full);
-  if (url) return <GlbParts url={url} tints={tints} ghost={ghost} />;
-  return <FurnitureModel assetId={assetId} dims={asset} />;
+  const procedural = <FurnitureModel assetId={assetId} dims={asset} />;
+  if (!url) return procedural;
+  // a GLB that fails to load falls back to the procedural stand-in instead of taking the page down
+  return (
+    <ModelBoundary label={`furniture ${assetId}`} resetKey={url} fallback={procedural}>
+      <GlbParts url={url} tints={tints} ghost={ghost} />
+    </ModelBoundary>
+  );
 }
 
 const tmp = new THREE.Matrix4();

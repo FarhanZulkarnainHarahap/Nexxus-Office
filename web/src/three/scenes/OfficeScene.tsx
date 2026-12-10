@@ -20,6 +20,7 @@ import { useDaylightClock } from "@/hooks/useDaylightClock";
 import { FloorShell } from "./Architecture";
 import { AssetModel, InstancedGlb, preloadAssets, resolveTints, useLodUrl } from "../furniture/GlbModel";
 import { CharacterLayer } from "../characters/CharacterLayer";
+import { ModelBoundary } from "../ModelBoundary";
 import { PerfProbe } from "../systems/perf-probe";
 import { AmbientClock } from "../systems/AmbientClock";
 import { CameraRig } from "../cameras/CameraRig";
@@ -181,7 +182,13 @@ function SingleObject({ obj, asset, onSelect, onHover }: { obj: OfficeObject; as
 function InstancedAsset({ asset, objects, onSelect, onHover }: { asset: FurnitureAsset; objects: OfficeObject[]; onSelect: (id: string) => void; onHover: (id: string | null) => void }) {
   const url = useLodUrl(asset);
   if (!url) return null;
-  return <InstancedGlb url={url} objects={objects} onSelect={onSelect} onHover={onHover} />;
+  // if the shared GLB fails, render the copies one by one (each falls back to its procedural model)
+  const singles = objects.map((o) => <SingleObject key={o.id} obj={o} asset={asset} onSelect={onSelect} onHover={onHover} />);
+  return (
+    <ModelBoundary label={`instanced ${asset.id}`} resetKey={url} fallback={singles}>
+      <InstancedGlb url={url} objects={objects} onSelect={onSelect} onHover={onHover} />
+    </ModelBoundary>
+  );
 }
 
 function ObjectLayer({ objects, assets, hiddenId, instancing, onSelect, onHover }: {
@@ -515,6 +522,7 @@ export default function OfficeScene() {
         {officeId && <KeyboardShortcuts officeId={officeId} floor={floor} />}
 
         {floor && layout && <World floors={layout.floors} active={floor} />}
+        <ModelBoundary label="floor" resetKey={floor?.id}>
         <Suspense fallback={null}>
           {floor && (
             <FloorTransition floorKey={floor.id}>
@@ -584,6 +592,7 @@ export default function OfficeScene() {
             </FloorTransition>
           )}
         </Suspense>
+        </ModelBoundary>
 
         <PostFX ao={profile.ao} bloom={profile.bloom} night={night} />
       </Canvas>

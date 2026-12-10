@@ -24,6 +24,7 @@ import { useSelectionBox } from "@/stores/selection-box";
 import { useCharacters, type CharacterOverride } from "@/stores/characters";
 import { useUI } from "@/stores/ui";
 import { api } from "@/lib/api";
+import { ModelBoundary } from "../ModelBoundary";
 
 /** Per-employee occupancy cell (dynamic obstacles) and last floor (elevator arrivals). Module state on purpose: it outlives remounts. */
 const cells = new Map<string, number>();
@@ -119,9 +120,11 @@ function resolve(e: Employee, layout: OfficeLayout, assets: Map<string, Furnitur
 
 export function CharacterLayer(props: { layout: OfficeLayout; floor: Floor; assets: Map<string, FurnitureAsset>; employees: Employee[]; outlines: boolean; selectedId: string | null; onSelect: (id: string) => void; /** diagnostics: max characters on this floor */ limit?: number | null }) {
   return (
-    <Suspense fallback={null}>
-      <Layer {...props} />
-    </Suspense>
+    <ModelBoundary label="characters" resetKey={props.floor.id}>
+      <Suspense fallback={null}>
+        <Layer {...props} />
+      </Suspense>
+    </ModelBoundary>
   );
 }
 
