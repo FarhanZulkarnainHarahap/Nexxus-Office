@@ -127,6 +127,20 @@ Because wheels are not separate meshes, **wheel rotation is not possible** with 
   tracker is checked step by step and against a live 20 s simulation.
 - Browser: 60 lamps and 14 road pools at night; 56 lamps and 0 pools by day; no shader errors.
 
+### Pedestrians use the zebra crossings (2026-12-10, `three/world/crossings.ts`)
+
+- Every junction arm whose two kerbs sit on block sidewalk loops gets a crossing. About 45% of walkers reaching a
+  crossing take it: they walk to the kerb, wait, cross the road at road level, and carry on around the neighbouring
+  block. The others keep walking around their own block.
+- A walker steps onto the zebra only when that road's vehicle light is red with enough red time left to get across
+  (+1 s), and no vehicle in the junction box is heading into that arm.
+- While someone is on a zebra, vehicles don't commit to turning into that arm (`TrafficSim.crosswalks`, checked in the
+  admission step). Traffic and pedestrians now share one simulation.
+- Tests: `crossings.test.ts` (5): geometry, loop-seam detection, red countdown, crossing never allowed on
+  green/yellow, and over 60 s with every zebra occupied no vehicle turns into an occupied arm.
+- Browser (medium preset, about 1 fps headless): walkers waited, then crossed with position logged every 5 s. Zebra
+  occupancy was released when they reached the far kerb. No page errors.
+
 ## Phase 6 — Characters: finger rigs, new roster, daily outfits (2026-12-09)
 
 **Blender is now connected** (5.2.1 via the MCP addon; addon protocol 16, current 19 — `look` fails, so checks are
@@ -344,4 +358,4 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 ## Not started / open
 
 - Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades.
-- Parking manoeuvres (parked cars are static), pedestrians crossing at zebras.
+- Parking manoeuvres (parked cars are static).

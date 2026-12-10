@@ -39,7 +39,14 @@ export type CityVehicle = {
   turn: number; // turn piece taken through `box`
   hold: boolean; // must stop at the current stop line this step
 };
-export type TrafficSim = { t: number; pieces: Piece[]; vehicles: CityVehicle[]; nextId: number; spawnClock: number; target: number; rand: () => number; junctions: CityPlan["junctions"]; exited: number; spawned: number };
+export type TrafficSim = {
+  t: number; pieces: Piece[]; vehicles: CityVehicle[]; nextId: number; spawnClock: number; target: number; rand: () => number; junctions: CityPlan["junctions"]; exited: number; spawned: number;
+  /** Pedestrians currently on each zebra (key: armKey) — vehicles don't turn into an occupied arm. */
+  crosswalks: Map<string, number>;
+};
+
+/** Key of the crosswalk on the arm leaving junction `j` in direction `dir`. */
+export const armKey = (j: number, dir: readonly [number, number]) => `${j}:${dir[0]},${dir[1]}`;
 
 export const MIN_GAP = 2;
 const ACCEL = 1.8, BRAKE = 3.2, YELLOW_BRAKE = 4;
@@ -140,7 +147,7 @@ export function piecePose(p: Piece, s: number) {
 }
 
 export function createTrafficSim(plan: CityPlan, target = 28, seed = plan.seed ^ 0x5eed, prewarm = 60): TrafficSim {
-  const sim: TrafficSim = { t: 0, pieces: buildNetwork(plan), vehicles: [], nextId: 1, spawnClock: 0, target: Math.max(0, Math.min(80, Math.floor(target))), rand: rng(seed), junctions: plan.junctions, exited: 0, spawned: 0 };
+  const sim: TrafficSim = { t: 0, pieces: buildNetwork(plan), vehicles: [], nextId: 1, spawnClock: 0, target: Math.max(0, Math.min(80, Math.floor(target))), rand: rng(seed), junctions: plan.junctions, exited: 0, spawned: 0, crosswalks: new Map() };
   // Seed vehicles spread over interior lanes, then let the simulation settle.
   const lanes = sim.pieces.filter((p) => p.kind === "lane" && p.length > 20);
   for (let k = 0; k < sim.target && lanes.length; k++) {
@@ -200,6 +207,7 @@ function mayEnter(sim: TrafficSim, v: CityVehicle, turn: Piece, byPiece: Map<num
     if (turn.movement === "far" || ot.movement === "far") return false;
   }
   if (freeSpace(sim, turn.to!, byPiece) - used < v.length + MIN_GAP + 0.5) return false;
+  if ((sim.crosswalks.get(armKey(turn.junction, turn.dir)) ?? 0) > 0) return false; // pedestrians on the zebra
   if (turn.movement === "far") {
     // Yield to oncoming traffic that is close to its stop line and moving (or about to enter).
     for (const o of sim.vehicles) {

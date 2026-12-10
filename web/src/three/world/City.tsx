@@ -13,8 +13,9 @@ import { dequantize } from "../furniture/GlbModel";
 import { animateMaterial } from "../systems/ambient";
 import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, type CityPlan } from "./cityPlan";
 import { FACADE, GeoBuilder, buildBuildings, buildGround, buildHQGrounds, buildProps, facadeTextures, signalPoles } from "./cityGeometry";
-import { createBrakeTracker, createTrafficSim, signalState, stepTrafficSim, turnSignal, vehiclePose, type VehicleKind } from "./cityTraffic";
-import { routePose } from "./simulation";
+import { createBrakeTracker, createTrafficSim, signalState, stepTrafficSim, turnSignal, vehiclePose, type TrafficSim, type VehicleKind } from "./cityTraffic";
+import { routePose, type Point, type Route } from "./simulation";
+import { buildCrossings, mayCross, onRoad, passedOnLoop, type Crossing } from "./crossings";
 
 const VEHICLE_FILE: Record<VehicleKind | "monorail", string> = { 0: "suv", 1: "cargo-truck", 2: "bus", monorail: "monorail" };
 /** Full-detail GLB near the office, the ~1.2k-triangle LOD1 in the city overview (see tools/assets/optimize/vehicles.mjs). */
@@ -232,12 +233,11 @@ function poolTexture() {
 
 const lampM = new THREE.Matrix4();
 
-function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock: { current: number } }) {
+function Traffic({ sim, count, clock }: { sim: TrafficSim; count: number; clock: { current: number } }) {
   const lod = useVehicleLod();
   const suv = useVehicleMesh(vehicleUrl(0, lod)), truck = useVehicleMesh(vehicleUrl(1, lod)), bus = useVehicleMesh(vehicleUrl(2, lod));
   const refs = [useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null)];
   const lampRef = useRef<THREE.InstancedMesh>(null), poolRef = useRef<THREE.InstancedMesh>(null);
-  const sim = useMemo(() => createTrafficSim(plan, count), [plan, count]);
   const brakes = useMemo(() => createBrakeTracker(), []);
   const acc = useRef(0);
   const cap = Math.max(4, count + 8);
@@ -386,7 +386,29 @@ function Monorail({ plan }: { plan: CityPlan }) {
 
 // ───────────────────────── pedestrians ─────────────────────────
 
-function Pedestrians({ plan, count }: { plan: CityPlan; count: number }) {
+type Walker = {
+  loop: number; d: number; speed: number; lane: number; phase: number; color: string; seed: number;
+  mode: "walk" | "approach" | "wait" | "cross";
+  path: Point[]; pd: number; crossing: Crossing | null; next: { loop: number; d: number } | null; cooldown: number;
+};
+
+/** Position + heading along a polyline at distance `d` (clamped). */
+function polyPose(path: Point[], d: number) {
+  let rest = d;
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i]!, b = path[i + 1]!, len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (rest <= len || i === path.length - 2) {
+      const t = len > 0 ? Math.min(1, rest / len) : 1;
+      return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]), done: rest >= len && i === path.length - 2 };
+    }
+    rest -= len;
+  }
+  const p = path[path.length - 1]!;
+  return { x: p[0], z: p[1], yaw: 0, done: true };
+}
+const pathLength = (path: Point[]) => path.reduce((n, p, i) => (i ? n + Math.hypot(p[0] - path[i - 1]![0], p[1] - path[i - 1]![1]) : 0), 0);
+
+function Pedestrians({ plan, count, sim }: { plan: CityPlan; count: number; sim: TrafficSim }) {
   const body = useRef<THREE.InstancedMesh>(null), rest = useRef<THREE.InstancedMesh>(null);
   const geos = useMemo(() => {
     const shirt = new GeoBuilder();
@@ -401,27 +423,77 @@ function Pedestrians({ plan, count }: { plan: CityPlan; count: number }) {
     return { shirt: shirt.build(), other: other.build() };
   }, []);
   const mats = useMemo(() => ({ shirt: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8, vertexColors: true }), other: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) }), []);
-  const walkers = useMemo(() => {
+  const { entries } = useMemo(() => buildCrossings(plan), [plan]);
+  const walkers = useMemo<Walker[]>(() => {
     const loops = plan.walkLoops;
     if (!loops.length) return [];
     return Array.from({ length: count }, (_, i) => {
-      const loop = loops[i % loops.length]!;
-      return { loop, d: ((i * 37.7) % loop.length), speed: 1.1 + ((i * 13) % 7) * 0.08, lane: ((i % 3) - 1) * 0.55, phase: i * 1.7, color: ["#c94f45", "#3d6fa8", "#e7c55a", "#4f9a7a", "#ede6da", "#7b5ea7", "#2f3a46", "#e58a4e"][i % 8]! };
+      const loop = i % loops.length;
+      return {
+        loop, d: (i * 37.7) % loops[loop]!.length, speed: 1.1 + ((i * 13) % 7) * 0.08, lane: ((i % 3) - 1) * 0.55, phase: i * 1.7, seed: (i * 2654435761) >>> 0,
+        color: ["#c94f45", "#3d6fa8", "#e7c55a", "#4f9a7a", "#ede6da", "#7b5ea7", "#2f3a46", "#e58a4e"][i % 8]!,
+        mode: "walk", path: [], pd: 0, crossing: null, next: null, cooldown: 0,
+      };
     });
   }, [plan, count]);
   useLayoutEffect(() => {
     walkers.forEach((w, i) => body.current?.setColorAt(i, c3.set(w.color)));
     if (body.current?.instanceColor) body.current.instanceColor.needsUpdate = true;
   }, [walkers]);
-  useFrame((state, dt) => {
+  // leave no stale zebra occupancy behind on unmount / re-plan
+  useEffect(() => () => { for (const w of walkers) if (w.mode === "cross" && w.crossing) sim.crosswalks.set(w.crossing.key, Math.max(0, (sim.crosswalks.get(w.crossing.key) ?? 1) - 1)); }, [walkers, sim]);
+  useFrame((state, dtRaw) => {
     if (!body.current || !rest.current) return;
+    const dt = Math.min(dtRaw, 0.25);
     const t = state.clock.elapsedTime;
     walkers.forEach((w, i) => {
-      w.d = (w.d + w.speed * Math.min(dt, 0.25)) % w.loop.length;
-      const p = routePose(w.loop, w.d);
-      const nx = Math.cos(p.yaw), nz = -Math.sin(p.yaw);
-      const bob = Math.abs(Math.sin(t * 6 * w.speed + w.phase)) * 0.05;
-      m4.compose(v3.set(p.x + nx * w.lane, CURB_H + bob, p.z + nz * w.lane), q.setFromAxisAngle(up, p.yaw), s3.set(1, 1, 1));
+      const loop: Route = plan.walkLoops[w.loop]!;
+      let x: number, z: number, yaw: number, y = CURB_H, moving = true;
+      if (w.mode === "walk") {
+        const before = w.d;
+        w.d = (w.d + w.speed * dt) % loop.length;
+        w.cooldown = Math.max(0, w.cooldown - w.speed * dt);
+        if (w.cooldown <= 0) {
+          for (const e of entries[w.loop]!) {
+            if (!passedOnLoop(before, w.d, e.d)) continue;
+            w.seed = (Math.imul(w.seed ^ (w.seed >>> 15), 2246822519) + 0x9e3779b9) >>> 0;
+            if (w.seed % 100 < 45) {
+              const kerb = e.crossing.ends[e.from], far = e.crossing.ends[1 - e.from]!;
+              w.mode = "approach"; w.crossing = e.crossing; w.pd = 0;
+              w.path = [e.fromPoint, kerb, far, e.toPoint];
+              w.next = { loop: e.toLoop, d: e.toD };
+            } else w.cooldown = 6;
+            break;
+          }
+        }
+        const p = routePose(loop, w.d);
+        x = p.x; z = p.z; yaw = p.yaw;
+      } else {
+        const c = w.crossing!;
+        const toKerb = Math.hypot(w.path[1]![0] - w.path[0]![0], w.path[1]![1] - w.path[0]![1]);
+        if (w.mode === "approach") {
+          w.pd = Math.min(toKerb, w.pd + w.speed * dt);
+          if (w.pd >= toKerb) w.mode = "wait";
+        } else if (w.mode === "wait") {
+          moving = false;
+          if (mayCross(sim, c, c.length / w.speed)) { w.mode = "cross"; sim.crosswalks.set(c.key, (sim.crosswalks.get(c.key) ?? 0) + 1); }
+        } else {
+          const before = w.pd;
+          w.pd += w.speed * 1.1 * dt;
+          if (before < toKerb + c.length && w.pd >= toKerb + c.length) sim.crosswalks.set(c.key, Math.max(0, (sim.crosswalks.get(c.key) ?? 1) - 1));
+          if (w.pd >= pathLength(w.path)) {
+            w.mode = "walk"; w.loop = w.next!.loop; w.d = w.next!.d; w.crossing = null; w.cooldown = 10;
+          }
+        }
+        const p = w.mode === "walk" ? routePose(plan.walkLoops[w.loop]!, w.d) : polyPose(w.path, w.pd);
+        x = p.x; z = p.z;
+        yaw = w.mode === "wait" ? Math.atan2(w.path[2]![0] - w.path[1]![0], w.path[2]![1] - w.path[1]![1]) : p.yaw;
+        if (w.mode === "cross" && onRoad(c, x, z)) y = 0;
+      }
+      const nx = Math.cos(yaw), nz = -Math.sin(yaw);
+      const lane = w.mode === "walk" ? w.lane : w.lane * 0.5;
+      const bob = moving ? Math.abs(Math.sin(t * 6 * w.speed + w.phase)) * 0.05 : 0;
+      m4.compose(v3.set(x + nx * lane, y + bob, z + nz * lane), q.setFromAxisAngle(up, yaw), s3.set(1, 1, 1));
       body.current!.setMatrixAt(i, m4);
       rest.current!.setMatrixAt(i, m4);
     });
@@ -431,7 +503,7 @@ function Pedestrians({ plan, count }: { plan: CityPlan; count: number }) {
   useEffect(() => () => { geos.shirt.dispose(); geos.other.dispose(); mats.shirt.dispose(); mats.other.dispose(); }, [geos, mats]);
   if (!walkers.length) return null;
   return (
-    <group name="city-pedestrians">
+    <group name="city-pedestrians" userData={{ crosswalks: sim.crosswalks }}>
       <instancedMesh ref={body} args={[geos.shirt, mats.shirt, walkers.length]} frustumCulled={false} />
       <instancedMesh ref={rest} args={[geos.other, mats.other, walkers.length]} frustumCulled={false} />
     </group>
@@ -445,6 +517,8 @@ export function City({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: num
   const clock = useRef(0);
   const vehicles = graphics === "low" ? 14 : graphics === "medium" ? 24 : 34;
   const walkers = graphics === "low" ? 24 : graphics === "medium" ? 48 : 80;
+  // one simulation shared by traffic (steps it) and pedestrians (zebra crossings read lights/vehicles)
+  const sim = useMemo(() => createTrafficSim(plan, vehicles), [plan, vehicles]);
   return (
     <group name="city">
       <Ground plan={plan} hqW={hqW} hqD={hqD} />
@@ -452,9 +526,9 @@ export function City({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: num
       <Props plan={plan} />
       <Trees plan={plan} />
       <Signals plan={plan} clock={clock} />
-      <Pedestrians plan={plan} count={walkers} />
+      <Pedestrians plan={plan} count={walkers} sim={sim} />
       <Suspense fallback={null}>
-        <Traffic plan={plan} count={vehicles} clock={clock} />
+        <Traffic sim={sim} count={vehicles} clock={clock} />
         <ParkedCars plan={plan} />
         <Monorail plan={plan} />
       </Suspense>
