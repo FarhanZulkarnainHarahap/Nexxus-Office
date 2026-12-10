@@ -1,18 +1,22 @@
 /**
  * Adds three departments on a new L4: **Developers** ("Ship code faster, from scaffold to QA"),
  * **Design** ("UI that never looks templated") and **Social & Content** ("Feed the algorithm on
- * autopilot"), six AI employees each, plus a shared Sprint Room.
+ * autopilot"), six AI employees each, on a new L4 of "Nexxus HQ" (28 × 18 m, same grid as L1–L3 from
+ * scripts/create-hq.ts): the three studios, Sprint Room, Team Pantry, Creator Lounge and the
+ * Elevator & Stairs core stacked above the one below (the L3 core gets the staircase up).
  *
  * Office: --office "<name>", else "Nexxus HQ", else the company's only office. Company: the only
  * company in the database, else the one of SEED_USER_EMAIL (dev@nexxus.local).
  *
  * ADDITIVE + IDEMPOTENT:
- *   • uses the existing level-4 floor (creates L4 with L3's footprint, one storey up, only if missing);
+ *   • creates L4 with L3's footprint, one storey up (or uses an existing empty-enough L4);
  *     existing rooms/objects on that floor are never moved or deleted; aborts if a new room
  *     would overlap one,
- *   • rooms/furniture are added once (keyed "l4-dev-hub" …) and recorded as a new layout version
+ *   • rooms/furniture are added once (keyed "l4-developers" …) and recorded as a new layout version
  *     (roll back from Company → Layout history),
- *   • employees are matched by name and never duplicated; groups are upserted by key.
+ *   • employees are matched by name and never duplicated; groups are upserted by key. An existing
+ *     employee whose desk is in ANOTHER office (or who has none) is moved to their new desk here —
+ *     that is the only change made to existing rows.
  *
  * Employees reuse existing role keys so they get that role's real tools (ROLE_TOOLS); the card
  * specialisation lives in personality / instructions / skills and only promises what those tools
@@ -51,67 +55,125 @@ function room(r: RoomDef) {
 }
 
 // ═══════════════ L4 plan ═══════════════
-// Same grid as the floors below it (24 × 16 m, four 11.5 × 7.5 m quadrant rooms around a 1 m cross
-// corridor, open doorways, plaster walls) and only catalog assets every office has, so L4 matches the
-// building it sits on. Room-local workstation recipe copied from the L1 Programmer Department.
+// Same 28 × 18 m grid as Nexxus HQ L1–L3 (scripts/create-hq.ts): a 6.5 m north row and a 9.5 m south
+// row either side of a 2 m corridor, the Elevator & Stairs core stacked at x 4…8 like every floor
+// below, glass partitions (solid for the core) and the same workstation recipe and GLB catalog.
+const W = 28, D = 18;
 const devDesks: string[] = [];
 const designDesks: string[] = [];
 const socialDesks: string[] = [];
-const Q = { w: 11.5, d: 7.5, cx: 6.25, cz: 4.25 };
-const quadrant = (key: string, name: string, kind: string, sx: -1 | 1, sz: -1 | 1, floorMaterial = "wood-oak") =>
-  room({ key, name, kind, x0: sx * Q.cx - Q.w / 2, x1: sx * Q.cx + Q.w / 2, z0: sz * Q.cz - Q.d / 2, z1: sz * Q.cz + Q.d / 2, floorMaterial, walls: "wall-plaster", doors: [] });
 
-/** Desk + screen + chair; the person sits on the +z side at rot 0 (as on L1). */
-function workstation(put: ReturnType<typeof room>["put"], lx: number, lz: number, rot: number, key: string) {
+/** Desk (user on +z at rot 0), screen(s) on top, chair; optional desk clutter — as in create-hq. */
+function workstation(put: ReturnType<typeof room>["put"], lx: number, lz: number, rot: number, key: string, opts: { setup?: string; extras?: boolean } = {}) {
   const c = Math.cos(rot), s = Math.sin(rot);
   const local = (dx: number, dz: number): [number, number] => [lx + dx * c + dz * s, lz - dx * s + dz * c];
   put("desk-standard", lx, lz, rot, 0, key);
-  put("computer-setup", ...local(0, -0.12), rot, 0.75);
-  put("chair-office", ...local(0, 0.75), rot + PI);
+  put(opts.setup ?? "computer-setup", ...local(0, -0.1), rot, 0.75);
+  put("chair-office", ...local(0, 0.72), rot + PI);
+  if (opts.extras) {
+    put("plant-succulent", ...local(-0.62, -0.18), rot, 0.75);
+    put("notepads", ...local(0.55, 0.12), rot + 0.3, 0.75);
+  }
   return key;
 }
-/** Two rows of three desks facing each other across the room, like the L1 departments. */
-function sixDesks(put: ReturnType<typeof room>["put"], prefix: string, into: string[]) {
-  [-2.4, 0, 2.4].forEach((x, i) => into.push(workstation(put, x, -1.35, 0, `${prefix}-${i + 1}`)));
-  [-2.4, 0, 2.4].forEach((x, i) => into.push(workstation(put, x, 2.05, PI, `${prefix}-${i + 4}`)));
+/** Two rows of three desks, chairs back to back across a 1.5 m+ aisle. */
+function sixDesks(put: ReturnType<typeof room>["put"], prefix: string, into: string[], x0: number, zA: number, zB: number, setups: string[]) {
+  for (let i = 0; i < 3; i++) into.push(workstation(put, x0 + i * 2.2, zA, 0, `${prefix}-${i + 1}`, { setup: setups[i % setups.length], extras: i === 1 }));
+  for (let i = 0; i < 3; i++) into.push(workstation(put, x0 + i * 2.2, zB, PI, `${prefix}-${i + 4}`, { setup: setups[(i + 1) % setups.length], extras: i === 2 }));
+}
+const pendant = (put: ReturnType<typeof room>["put"], lx: number, lz: number) => put("lamp-pendant", lx, lz, 0, 1.86);
+
+// ── north row (z −9 … −2.5) ──
+{
+  const { put, hw, hd } = room({ key: "l4-developers", name: "Developers Hub", kind: "programmer", x0: -14, x1: -2, z0: -9, z1: -2.5, floorMaterial: "wood-oak", doors: [{ edge: "south", at: 3.5, width: 1.2 }] });
+  sixDesks(put, "l4-dev-desk", devDesks, -4.2, -1.35, 1.55, ["computer-triple", "computer-dual"]);
+  put("desk-standing", hw - 0.95, -1.2, -PI / 2);
+  put("computer-setup", hw - 0.85, -1.2, -PI / 2, 1.05);
+  put("whiteboard", -1.0, -hd + 0.14, 0, 0.85);
+  put("bookshelf", -hw + 0.25, 0.3, PI / 2);
+  put("server-rack", hw - 0.5, -hd + 0.45, 0);
+  put("plant-floor-large", -hw + 0.5, -hd + 0.5);
+  put("headphones", -4.0, -1.0, 0.4, 0.75);
+  pendant(put, -3.1, 0.1);
+  pendant(put, 0.2, 0.1);
 }
 {
-  const { put, hw, hd } = quadrant("l4-developers", "Developers Hub", "programmer", -1, -1);
-  sixDesks(put, "l4-dev-desk", devDesks);
-  put("whiteboard", 0, -hd + 0.35, 0);
-  put("bookshelf", -hw + 0.35, 0.4, PI / 2);
-  put("plant-floor", -hw + 0.55, -hd + 0.55);
-  put("plant-floor", hw - 0.55, -hd + 0.55);
-}
-{
-  const { put, hw, hd } = quadrant("l4-design", "Design Studio", "design", 1, -1);
-  sixDesks(put, "l4-design-desk", designDesks);
-  put("whiteboard", 0, -hd + 0.35, 0);
-  put("cabinet-low", hw - 0.35, 0.4, -PI / 2);
-  put("lamp-floor", hw - 0.5, -hd + 0.5);
-  put("plant-floor", -hw + 0.55, -hd + 0.55);
-}
-{
-  const { put, hw, hd } = quadrant("l4-social", "Social & Content Studio", "office", -1, 1);
-  sixDesks(put, "l4-social-desk", socialDesks);
-  put("whiteboard", 0, hd - 0.35, PI);
-  put("bookshelf", -hw + 0.35, 0.4, PI / 2);
-  put("lamp-floor", -hw + 0.5, hd - 0.5);
-  put("plant-floor", hw - 0.55, hd - 0.55);
-}
-{
-  const { put, hw, hd } = quadrant("l4-sprint", "Sprint Room", "meeting", 1, 1, "wood-walnut");
-  put("table-meeting", -1.6, -0.6);
+  const { put, hd } = room({ key: "l4-sprint", name: "Sprint Room", kind: "meeting", x0: -2, x1: 4, z0: -9, z1: -2.5, floorMaterial: "carpet", doors: [{ edge: "south", at: -2, width: 1.1 }] });
+  put("table-meeting", 0, 0.15);
   for (const x of [-1.1, 0, 1.1]) {
-    put("chair-office", -1.6 + x, -1.6, 0);
-    put("chair-office", -1.6 + x, 0.4, PI);
+    put("chair-conference", x, 0.15 - 0.9, 0);
+    put("chair-conference", x, 0.15 + 0.9, PI);
   }
-  put("whiteboard", -1.6, -hd + 0.35, 0);
-  put("sofa-3seat", 3.3, hd - 0.75, PI);
-  put("table-coffee", 3.3, hd - 2.0);
-  put("lamp-floor", hw - 0.5, hd - 0.5);
-  put("plant-floor", hw - 0.55, -hd + 0.55);
-  put("plant-floor", -hw + 0.55, hd - 0.55);
+  put("display-presentation", 0, -hd + 0.15, 0, 0.75);
+  put("whiteboard", 2.86, -0.4, -PI / 2, 0.85);
+  put("plant-floor-medium", 2.5, 2.6);
+  pendant(put, -0.85, 0.15);
+  pendant(put, 0.85, 0.15);
+}
+{
+  const { put, hd } = room({ key: "l4-core", name: "Elevator & Stairs", kind: "core", x0: 4, x1: 8, z0: -9, z1: -2.5, floorMaterial: "concrete", walls: "solid", doors: [{ edge: "south", at: -0.8, width: 1.6 }] });
+  put("elevator", -0.8, -hd + 0.28, 0); // top floor: the stairs from L3 end here (added to L3's core below)
+  put("plant-floor-medium", 1.53, -hd + 0.47);
+  put("clock-wall", -1.91, -0.04, PI / 2, 2.1);
+}
+{
+  const { put, hw, hd } = room({ key: "l4-pantry", name: "Team Pantry", kind: "pantry", x0: 8, x1: 14, z0: -9, z1: -2.5, floorMaterial: "tile-terrazzo", doors: [{ edge: "south", at: -1.5, width: 1.4 }] });
+  put("counter-kitchen", 0.4, -hd + 0.4, 0);
+  put("kitchen-upper", 0.4, -hd + 0.18, 0, 1.5);
+  put("coffee-machine", -0.3, -hd + 0.45, 0, 0.92);
+  put("microwave", 1.0, -hd + 0.4, 0, 0.92);
+  put("refrigerator", hw - 0.45, -hd + 0.42, 0);
+  put("water-dispenser", -hw + 0.3, -hd + 0.4, 0);
+  for (let i = 0; i < 3; i++) put("bar-stool", -0.35 + i * 0.75, -hd + 1.2, PI);
+  put("table-dining-round", 0.9, 1.5);
+  for (let i = 0; i < 4; i++) {
+    const a = (i * PI) / 2 + PI / 4;
+    put("chair-dining", 0.9 + 0.95 * Math.sin(a), 1.5 + 0.95 * Math.cos(a), a + PI);
+  }
+  put("plant-floor-large", hw - 0.5, hd - 0.5);
+  pendant(put, 0.9, 1.5);
+}
+// ── south row (z −0.5 … 9) ──
+{
+  const { put, hw, hd } = room({ key: "l4-design", name: "Design Studio", kind: "design", x0: -14, x1: -5, z0: -0.5, z1: 9, floorMaterial: "parquet", doors: [{ edge: "north", at: 2.6, width: 1.2 }] });
+  sixDesks(put, "l4-design-desk", designDesks, -2.2, -2.75, 0.45, ["computer-triple", "computer-dual"]);
+  put("table-meeting", -0.6, 3.0, 0);
+  for (const x of [-1.6, -0.6, 0.4]) put("chair-visitor", x, 3.9, PI);
+  put("whiteboard", hw - 0.14, 2.4, -PI / 2, 0.85);
+  put("shelves-display", -hw + 0.4, 2.6, PI / 2);
+  put("lamp-floor-arc", hw - 0.7, 4.2, -PI / 2);
+  put("plant-floor-large", -hw + 0.5, hd - 0.5);
+  put("art-abstract-1", -hw + 0.06, -0.6, PI / 2, 1.15);
+  pendant(put, -0.6, 3.0);
+}
+{
+  const { put, hw, hd } = room({ key: "l4-social", name: "Social & Content Studio", kind: "office", x0: -5, x1: 4, z0: -0.5, z1: 9, floorMaterial: "wood-walnut", doors: [{ edge: "north", at: 0, width: 1.6 }] });
+  sixDesks(put, "l4-social-desk", socialDesks, -2.2, -2.75, 0.45, ["computer-dual", "laptop-modern"]);
+  put("rug-lounge", -1.6, 3.2, 0);
+  put("sofa-modern", -1.6, 4.1, PI);
+  put("armchair-modern", -3.5, 3.0, PI / 2);
+  put("table-coffee-round", -1.6, 2.95);
+  put("phone-booth", 3.0, 3.6, -PI / 2);
+  put("whiteboard", hw - 0.14, 1.4, -PI / 2, 0.85);
+  put("frame-picture-1", -hw + 0.06, 0.2, PI / 2, 1.3);
+  put("plant-floor-large", -hw + 0.5, -hd + 0.5);
+  put("lamp-floor-arc", 0.6, 4.25, PI);
+  pendant(put, 0, -1.15);
+}
+{
+  const { put, hw, hd } = room({ key: "l4-lounge", name: "Creator Lounge", kind: "lounge", x0: 4, x1: 14, z0: -0.5, z1: 9, floorMaterial: "carpet", doors: [{ edge: "north", at: -2.5, width: 2.0 }] });
+  put("rug-lounge", 0.5, 0.9, 0);
+  put("sofa-lounge", 0.5, 2.15, PI);
+  put("armchair-midcentury", -1.5, 0.6, PI / 2);
+  put("armchair-midcentury", 2.5, 0.6, -PI / 2);
+  put("table-coffee-modern", 0.5, 0.75);
+  for (const [x, r] of [[-3.0, 0.4], [-1.8, -0.3], [3.4, 2.6]] as const) put("bean-bag", x, 3.6, r);
+  put("shelves-display", 2.5, -hd + 0.4, 0);
+  put("lamp-floor-arc", hw - 0.8, 3.6, -PI / 2);
+  put("planter-tree", hw - 0.6, -hd + 0.7);
+  put("plant-floor-large", -hw + 0.5, hd - 0.5);
+  put("art-abstract-2", hw - 0.06, 0.6, -PI / 2, 1.25);
+  pendant(put, 0.5, 0.9);
 }
 
 // ═══════════════ People ═══════════════
@@ -229,7 +291,7 @@ async function main() {
   const floor = await prisma.floor.findFirst({ where: { officeId: office.id, level: 4 }, include: { rooms: true } });
   const below = await prisma.floor.findFirst({ where: { officeId: office.id, level: { lt: 4 } }, orderBy: { level: "desc" } });
   const size = floor ?? below ?? { width: 24, depth: 16 };
-  if (size.width < 24 || size.depth < 16) throw new Error(`Floor is ${size.width}×${size.depth} m; this plan needs at least 24×16`);
+  if (size.width < W || size.depth < D) throw new Error(`Floor is ${size.width}×${size.depth} m; this plan needs ${W}×${D} (Nexxus HQ grid)`);
   // "l4-dev-hub" = the earlier two-department plan (local dev HQ): keep it, add only people/groups.
   const legacy = floor?.rooms.some((r) => r.key === "l4-dev-hub");
   if (legacy) socialDesks.length = 0;
@@ -247,6 +309,13 @@ async function main() {
   if (!already) {
     await prisma.$transaction(async (tx) => {
       const f = floor ?? (await tx.floor.create({ data: { officeId: office.id, level: 4, name: "L4", elevation: below ? below.elevation + 3.6 : 3 * 3.6, width: size.width, depth: size.depth }, include: { rooms: true } }));
+      // stairs up to the new floor: the top floor's core had only the elevator
+      const stair = await tx.officeObject.findFirst({ where: { floor: { officeId: office.id }, assetId: "staircase" }, orderBy: { floor: { level: "desc" } } });
+      const belowCore = below && (await tx.room.findFirst({ where: { floorId: below.id, kind: "core" }, include: { objects: { select: { assetId: true } } } }));
+      if (stair && belowCore && !belowCore.objects.some((o) => o.assetId === "staircase")) {
+        await tx.officeObject.create({ data: { floorId: below!.id, roomId: belowCore.id, assetId: "staircase", x: stair.x, y: 0, z: stair.z, rotationY: stair.rotationY, meta: { key: `l${below!.level}-staircase-up` } } });
+        console.log(`✓ staircase added to the L${below!.level} core (up to L4)`);
+      }
       const ids = new Map<string, string>();
       for (const r of rooms) {
         const created = await tx.room.create({
@@ -277,8 +346,14 @@ async function main() {
       const roleId = roles.get(p.role);
       if (!roleId) throw new Error(`Role "${p.role}" missing for this company`);
       let e = await prisma.employee.findFirst({ where: { companyId, name: p.name } });
-      if (e) console.log(`= ${p.name} already exists — left unchanged`);
-      else {
+      if (e) {
+        const desk = g.desks[i] ? await deskId(g.desks[i]) : null;
+        const here = e.workstationId ? await prisma.officeObject.count({ where: { id: e.workstationId, floor: { officeId: office.id } } }) : 0;
+        if (desk && !here && !(await prisma.employee.count({ where: { workstationId: desk } }))) {
+          await prisma.employee.update({ where: { id: e.id }, data: { workstationId: desk } });
+          console.log(`→ ${p.name.padEnd(15)} moved to ${g.desks[i]}`);
+        } else console.log(`= ${p.name} already exists — left unchanged`);
+      } else {
         const desk = g.desks[i] ? await deskId(g.desks[i]) : null;
         const taken = desk ? await prisma.employee.count({ where: { workstationId: desk } }) : 0;
         const avatar = fs.existsSync(path.join(AVATARS, `${p.model}.webp`)) ? `/avatars/${p.model}.webp` : null;

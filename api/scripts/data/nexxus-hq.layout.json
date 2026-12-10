@@ -1,0 +1,5167 @@
+{
+ "office": {
+  "name": "Nexxus HQ",
+  "location": "Jakarta"
+ },
+ "floors": [
+  {
+   "level": 1,
+   "name": "L1",
+   "elevation": 0,
+   "width": 28,
+   "depth": 18,
+   "rooms": [
+    {
+     "key": "admin",
+     "name": "Administration",
+     "kind": "admin",
+     "x": 11,
+     "z": -5.75,
+     "width": 6,
+     "depth": 6.5,
+     "floorMaterial": "parquet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -1.5,
+       "edge": "south",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "coffee-lounge",
+     "name": "Coffee Bar",
+     "kind": "cafe",
+     "x": 11,
+     "z": 4.25,
+     "width": 6,
+     "depth": 9.5,
+     "floorMaterial": "wood-oak",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -1.5,
+       "edge": "north",
+       "width": 1.4
+      }
+     ]
+    },
+    {
+     "key": "core",
+     "name": "Elevator & Stairs",
+     "kind": "core",
+     "x": 6,
+     "z": -5.75,
+     "width": 4,
+     "depth": 6.5,
+     "floorMaterial": "concrete",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -0.8,
+       "edge": "south",
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "key": "data-entry",
+     "name": "Data Entry",
+     "kind": "data-entry",
+     "x": -10,
+     "z": -5.75,
+     "width": 8,
+     "depth": 6.5,
+     "floorMaterial": "wood-oak",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 2.2,
+       "edge": "south",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "guest-lounge",
+     "name": "Guest Lounge",
+     "kind": "lounge",
+     "x": -1,
+     "z": 4.25,
+     "width": 10,
+     "depth": 9.5,
+     "floorMaterial": "wood-walnut",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 0,
+       "edge": "north",
+       "width": 2.4
+      },
+      {
+       "at": 0,
+       "edge": "south",
+       "width": 2.2
+      }
+     ]
+    },
+    {
+     "key": "pantry",
+     "name": "Pantry & Coffee Lounge",
+     "kind": "pantry",
+     "x": -10,
+     "z": 4.25,
+     "width": 8,
+     "depth": 9.5,
+     "floorMaterial": "tile-terrazzo",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 2.4,
+       "edge": "north",
+       "width": 1.4
+      }
+     ]
+    },
+    {
+     "key": "prayer",
+     "name": "Prayer Room",
+     "kind": "prayer",
+     "x": 6,
+     "z": 1.75,
+     "width": 4,
+     "depth": 4.5,
+     "floorMaterial": "carpet",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -1,
+       "edge": "north",
+       "width": 1
+      }
+     ]
+    },
+    {
+     "key": "reception",
+     "name": "Reception",
+     "kind": "reception",
+     "x": -1,
+     "z": -5.75,
+     "width": 10,
+     "depth": 6.5,
+     "floorMaterial": "marble-white",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 0,
+       "edge": "south",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "key": "restrooms",
+     "name": "Restrooms",
+     "kind": "restroom",
+     "x": 6,
+     "z": 6.5,
+     "width": 4,
+     "depth": 5,
+     "floorMaterial": "concrete",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -1.2,
+       "edge": "west",
+       "width": 1
+      }
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "room": "reception",
+     "assetId": "led-strip",
+     "x": -4.4,
+     "y": 2.5,
+     "z": -8.88,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-led-strip-2"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "led-strip",
+     "x": 2.4,
+     "y": 2.5,
+     "z": -8.88,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-led-strip-3"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "desk-reception",
+     "x": -1,
+     "y": 0,
+     "z": -6.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f1-reception-desk"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "computer-dual",
+     "x": -0.65,
+     "y": 0.76,
+     "z": -6.75,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-computer-dual-4"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "chair-office",
+     "x": -0.65,
+     "y": 0,
+     "z": -7.7,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-chair-office-5"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "vase-ceramic-3",
+     "x": -2.1,
+     "y": 1.08,
+     "z": -6.37,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-vase-ceramic-3-6"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "stationery",
+     "x": -0.05,
+     "y": 1.08,
+     "z": -6.37,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-stationery-7"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "planter-tree",
+     "x": -5.35,
+     "y": 0,
+     "z": -8.3,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-planter-tree-8"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "planter-tree",
+     "x": 3.35,
+     "y": 0,
+     "z": -8.3,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-planter-tree-9"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "lamp-floor-arc",
+     "x": -4.9,
+     "y": 0,
+     "z": -4.4,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-lamp-floor-arc-10"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "rug-lounge",
+     "x": -2.6,
+     "y": 0,
+     "z": -3.9,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-rug-lounge-11"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "sofa-modern",
+     "x": -2.6,
+     "y": 0,
+     "z": -3,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-sofa-modern-12"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "armchair-modern",
+     "x": -4.55,
+     "y": 0,
+     "z": -4.1,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-armchair-modern-13"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "armchair-modern",
+     "x": -0.65,
+     "y": 0,
+     "z": -4.1,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-armchair-modern-14"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "table-coffee-round",
+     "x": -2.6,
+     "y": 0,
+     "z": -4.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-table-coffee-round-15"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "vase-ceramic-1",
+     "x": -2.4,
+     "y": 0.49,
+     "z": -4.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-vase-ceramic-1-16"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "table-side",
+     "x": -4.25,
+     "y": 0,
+     "z": -3,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-table-side-17"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "plant-floor-medium",
+     "x": 2.95,
+     "y": 0,
+     "z": -3.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-plant-floor-medium-18"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "art-abstract-1",
+     "x": 3.89,
+     "y": 1.15,
+     "z": -5.35,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-art-abstract-1-19"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "sign-nexxus",
+     "x": -1,
+     "y": 1.05,
+     "z": -8.91,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-sign-nexxus-1"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "cabinet-low",
+     "x": 2.95,
+     "y": 0,
+     "z": -6.15,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-cabinet-low-20"
+     }
+    },
+    {
+     "room": "reception",
+     "assetId": "books-encyclopedia",
+     "x": 2.9,
+     "y": 0.82,
+     "z": -6.05,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "reception-books-encyclopedia-21"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "desk-standard",
+     "x": -12.4,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f1-data-desk-1"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "computer-setup",
+     "x": -12.4,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-computer-setup-22"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "chair-office",
+     "x": -12.4,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-chair-office-23"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "desk-standard",
+     "x": -10.2,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-desk-standard-24"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "computer-setup",
+     "x": -10.2,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-computer-setup-25"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "chair-office",
+     "x": -10.2,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-chair-office-26"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "plant-succulent",
+     "x": -10.82,
+     "y": 0.75,
+     "z": -7.28,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-plant-succulent-27"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "notepads",
+     "x": -9.65,
+     "y": 0.75,
+     "z": -6.98,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-notepads-28"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "desk-standard",
+     "x": -8,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-desk-standard-29"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "computer-setup",
+     "x": -8,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-computer-setup-30"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "chair-office",
+     "x": -8,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-chair-office-31"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "desk-standard",
+     "x": -11.3,
+     "y": 0,
+     "z": -4.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-desk-standard-32"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "computer-dual",
+     "x": -11.3,
+     "y": 0.75,
+     "z": -4.05,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-computer-dual-33"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "chair-office",
+     "x": -11.3,
+     "y": 0,
+     "z": -4.87,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-chair-office-34"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "desk-standard",
+     "x": -9.1,
+     "y": 0,
+     "z": -4.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-desk-standard-35"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "computer-dual",
+     "x": -9.1,
+     "y": 0.75,
+     "z": -4.05,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-computer-dual-36"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "chair-office",
+     "x": -9.1,
+     "y": 0,
+     "z": -4.87,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-chair-office-37"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "cabinet-filing",
+     "x": -13.55,
+     "y": 0,
+     "z": -8.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-cabinet-filing-38"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "cabinet-filing",
+     "x": -12.65,
+     "y": 0,
+     "z": -8.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-cabinet-filing-39"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "shelves-steel",
+     "x": -7.4,
+     "y": 0,
+     "z": -8.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-shelves-steel-40"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "plant-floor-large",
+     "x": -6.4,
+     "y": 0,
+     "z": -2.95,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-plant-floor-large-41"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "clock-wall",
+     "x": -10,
+     "y": 2.1,
+     "z": -8.86,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-clock-wall-42"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "trash-bin",
+     "x": -13.6,
+     "y": 0,
+     "z": -2.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "data-entry-trash-bin-43"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "elevator",
+     "x": 5.2,
+     "y": 0,
+     "z": -8.72,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "core-elevator-44"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "staircase",
+     "x": 7.25,
+     "y": 0,
+     "z": -5.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "core-staircase-45"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "desk-standard",
+     "x": 9.8,
+     "y": 0,
+     "z": -6.95,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f1-admin-desk"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "computer-setup",
+     "x": 9.8,
+     "y": 0.75,
+     "z": -7.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-computer-setup-46"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "chair-office",
+     "x": 9.8,
+     "y": 0,
+     "z": -6.23,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-chair-office-47"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "plant-succulent",
+     "x": 9.18,
+     "y": 0.75,
+     "z": -7.13,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-plant-succulent-48"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "notepads",
+     "x": 10.35,
+     "y": 0.75,
+     "z": -6.83,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-notepads-49"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "desk-standard",
+     "x": 12.3,
+     "y": 0,
+     "z": -6.95,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-desk-standard-50"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "laptop-modern",
+     "x": 12.3,
+     "y": 0.75,
+     "z": -7.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-laptop-modern-51"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "chair-office",
+     "x": 12.3,
+     "y": 0,
+     "z": -6.23,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-chair-office-52"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "bookshelf",
+     "x": 11,
+     "y": 0,
+     "z": -8.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-bookshelf-53"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "cabinet-drawers",
+     "x": 13.45,
+     "y": 0,
+     "z": -4.25,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-cabinet-drawers-54"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "chair-visitor",
+     "x": 9.8,
+     "y": 0,
+     "z": -4.35,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-chair-visitor-55"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "plant-floor-medium",
+     "x": 8.5,
+     "y": 0,
+     "z": -3.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "admin-plant-floor-medium-56"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "counter-kitchen",
+     "x": -13.64,
+     "y": 0,
+     "z": 3.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-counter-kitchen-57"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "kitchen-upper",
+     "x": -13.8,
+     "y": 1.5,
+     "z": 3.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-kitchen-upper-58"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "coffee-machine",
+     "x": -13.62,
+     "y": 0.92,
+     "z": 2.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-coffee-machine-59"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "microwave",
+     "x": -13.64,
+     "y": 0.92,
+     "z": 4.05,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-microwave-60"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "refrigerator",
+     "x": -13.58,
+     "y": 0,
+     "z": 5.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-refrigerator-61"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "water-dispenser",
+     "x": -13.7,
+     "y": 0,
+     "z": 6.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-water-dispenser-62"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "table-dining-round",
+     "x": -9.6,
+     "y": 0,
+     "z": 2.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-table-dining-round-63"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -9.6,
+     "y": 0,
+     "z": 3.8,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-64"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -8.65,
+     "y": 0,
+     "z": 2.85,
+     "rotationY": 4.712,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-65"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -9.6,
+     "y": 0,
+     "z": 1.9,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-66"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -10.55,
+     "y": 0,
+     "z": 2.85,
+     "rotationY": 7.854,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-67"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "table-dining-round",
+     "x": -9.6,
+     "y": 0,
+     "z": 6.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-table-dining-round-68"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -8.928,
+     "y": 0,
+     "z": 7.222,
+     "rotationY": 3.927,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-69"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -8.928,
+     "y": 0,
+     "z": 5.878,
+     "rotationY": 5.498,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-70"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -10.272,
+     "y": 0,
+     "z": 5.878,
+     "rotationY": 7.069,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-71"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "chair-dining",
+     "x": -10.272,
+     "y": 0,
+     "z": 7.222,
+     "rotationY": 8.639,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-chair-dining-72"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "sofa-lounge",
+     "x": -6.55,
+     "y": 0,
+     "z": 4.85,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-sofa-lounge-73"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "table-coffee-round",
+     "x": -7.9,
+     "y": 0,
+     "z": 4.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-table-coffee-round-74"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "plant-floor-large",
+     "x": -6.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-plant-floor-large-75"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "coffee-cart",
+     "x": -6.7,
+     "y": 0,
+     "z": 0.4,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pantry-coffee-cart-76"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "rug-lounge",
+     "x": -3.2,
+     "y": 0,
+     "z": 4.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-rug-lounge-77"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "sofa-lounge",
+     "x": -3.2,
+     "y": 0,
+     "z": 5.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-sofa-lounge-78"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "armchair-midcentury",
+     "x": -5,
+     "y": 0,
+     "z": 3.85,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-armchair-midcentury-79"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "armchair-midcentury",
+     "x": -1.4,
+     "y": 0,
+     "z": 3.85,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-armchair-midcentury-80"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "table-coffee-modern",
+     "x": -3.2,
+     "y": 0,
+     "z": 4.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-table-coffee-modern-81"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "books-encyclopedia",
+     "x": -3.2,
+     "y": 0.39,
+     "z": 4.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-books-encyclopedia-82"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "rug-lounge",
+     "x": 1.4,
+     "y": 0,
+     "z": 6.75,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-rug-lounge-83"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "sofa-classic",
+     "x": 2.95,
+     "y": 0,
+     "z": 6.75,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-sofa-classic-84"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "ottoman",
+     "x": 1.3,
+     "y": 0,
+     "z": 6.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-ottoman-85"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "lamp-floor",
+     "x": 3.4,
+     "y": 0,
+     "z": 8.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-lamp-floor-86"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "plant-floor-large",
+     "x": -5.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-plant-floor-large-88"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "plant-floor-large",
+     "x": 3.5,
+     "y": 0,
+     "z": 0,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-plant-floor-large-89"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "art-abstract-2",
+     "x": -5.94,
+     "y": 1.25,
+     "z": 6.45,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-art-abstract-2-90"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "lamp-floor-arc",
+     "x": -5.6,
+     "y": 0,
+     "z": 7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-lamp-floor-arc-91"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "rug-prayer",
+     "x": 4.9,
+     "y": 0,
+     "z": 2.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "prayer-rug-prayer-92"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "rug-prayer",
+     "x": 6,
+     "y": 0,
+     "z": 2.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "prayer-rug-prayer-93"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "rug-prayer",
+     "x": 7.1,
+     "y": 0,
+     "z": 2.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "prayer-rug-prayer-94"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "cabinet-low",
+     "x": 6.9,
+     "y": 0,
+     "z": -0.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "prayer-cabinet-low-95"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "plant-succulent",
+     "x": 6.5,
+     "y": 0.81,
+     "z": -0.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "prayer-plant-succulent-96"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "restroom-vanity",
+     "x": 5.6,
+     "y": 0,
+     "z": 4.35,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "restrooms-restroom-vanity-97"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "restroom-stall",
+     "x": 4.8,
+     "y": 0,
+     "z": 8.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "restrooms-restroom-stall-98"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "restroom-stall",
+     "x": 6,
+     "y": 0,
+     "z": 8.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "restrooms-restroom-stall-99"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "restroom-stall",
+     "x": 7.2,
+     "y": 0,
+     "z": 8.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "restrooms-restroom-stall-100"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "trash-bin",
+     "x": 7.6,
+     "y": 0,
+     "z": 4.35,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "restrooms-trash-bin-101"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "counter-kitchen",
+     "x": 11.5,
+     "y": 0,
+     "z": -0.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-counter-kitchen-102"
+     }
+    },
+    {
+     "room": "guest-lounge",
+     "assetId": "shelves-display",
+     "x": 3.75,
+     "y": 0,
+     "z": 3.25,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "guest-lounge-shelves-display-87"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "kitchen-upper",
+     "x": 11.5,
+     "y": 1.5,
+     "z": -0.32,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-kitchen-upper-103"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "coffee-machine",
+     "x": 10.8,
+     "y": 0.92,
+     "z": -0.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-coffee-machine-104"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "bar-stool",
+     "x": 10.6,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-bar-stool-105"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "bar-stool",
+     "x": 11.35,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-bar-stool-106"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "bar-stool",
+     "x": 12.1,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-bar-stool-107"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "sofa-modern",
+     "x": 13.5,
+     "y": 0,
+     "z": 6.25,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-sofa-modern-108"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "table-coffee-round",
+     "x": 12.1,
+     "y": 0,
+     "z": 6.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-table-coffee-round-109"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "armchair-modern",
+     "x": 10.8,
+     "y": 0,
+     "z": 6.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-armchair-modern-110"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "plant-floor-medium",
+     "x": 8.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-plant-floor-medium-111"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "plant-floor-large",
+     "x": 13.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-plant-floor-large-112"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "lamp-floor",
+     "x": 8.5,
+     "y": 0,
+     "z": 5.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-lounge-lamp-floor-113"
+     }
+    },
+    {
+     "room": "pantry",
+     "assetId": "lamp-pendant",
+     "x": -9.6,
+     "y": 1.86,
+     "z": 2.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "pantry",
+     "assetId": "lamp-pendant",
+     "x": -9.6,
+     "y": 1.86,
+     "z": 6.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "lamp-pendant",
+     "x": 12.1,
+     "y": 1.86,
+     "z": 6.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "core",
+     "assetId": "plant-floor-medium",
+     "x": 7.529,
+     "y": 0,
+     "z": -8.53,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-core-plant"
+     }
+    },
+    {
+     "room": "data-entry",
+     "assetId": "lamp-floor",
+     "x": -13.67,
+     "y": 0,
+     "z": -4.29,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-data-entry-lamp"
+     }
+    },
+    {
+     "room": "coffee-lounge",
+     "assetId": "frame-picture-2",
+     "x": 8.082,
+     "y": 1.45,
+     "z": 4.176,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-coffee-lounge-wall"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "art-abstract-1",
+     "x": 7.913,
+     "y": 1.15,
+     "z": 6.45,
+     "rotationY": -1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-restrooms-wall"
+     }
+    },
+    {
+     "room": "restrooms",
+     "assetId": "plant-floor-medium",
+     "x": 6,
+     "y": 0,
+     "z": 4.471,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-restrooms-plant"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "clock-wall",
+     "x": 6.21,
+     "y": 2.1,
+     "z": -0.411,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-prayer-wall"
+     }
+    },
+    {
+     "room": "prayer",
+     "assetId": "lamp-floor",
+     "x": 7.67,
+     "y": 0,
+     "z": 2.23,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-prayer-lamp"
+     }
+    },
+    {
+     "room": "admin",
+     "assetId": "lamp-floor",
+     "x": 13.67,
+     "y": 0,
+     "z": -8.67,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-admin-lamp"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "clock-wall",
+     "x": 4.088,
+     "y": 2.1,
+     "z": -5.79,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l1-core-wall"
+     }
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "name": "L2",
+   "elevation": 3.6,
+   "width": 28,
+   "depth": 18,
+   "rooms": [
+    {
+     "key": "collab",
+     "name": "Collaborative Workspace",
+     "kind": "breakout",
+     "x": -2,
+     "z": 4.25,
+     "width": 8,
+     "depth": 9.5,
+     "floorMaterial": "wood-walnut",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 0,
+       "edge": "north",
+       "width": 2.4
+      }
+     ]
+    },
+    {
+     "key": "core",
+     "name": "Elevator & Stairs",
+     "kind": "core",
+     "x": 6,
+     "z": -5.75,
+     "width": 4,
+     "depth": 6.5,
+     "floorMaterial": "concrete",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -0.8,
+       "edge": "south",
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "key": "design",
+     "name": "UI/UX Design Studio",
+     "kind": "design",
+     "x": -10,
+     "z": 4.25,
+     "width": 8,
+     "depth": 9.5,
+     "floorMaterial": "parquet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 2.4,
+       "edge": "north",
+       "width": 1.2
+      }
+     ]
+    },
+    {
+     "key": "meeting",
+     "name": "Meeting Room",
+     "kind": "meeting",
+     "x": 1,
+     "z": -5.75,
+     "width": 6,
+     "depth": 6.5,
+     "floorMaterial": "carpet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -2,
+       "edge": "south",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "programmer",
+     "name": "Programmer Department",
+     "kind": "programmer",
+     "x": -8,
+     "z": -5.75,
+     "width": 12,
+     "depth": 6.5,
+     "floorMaterial": "wood-oak",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 3.5,
+       "edge": "south",
+       "width": 1.2
+      }
+     ]
+    },
+    {
+     "key": "qa",
+     "name": "Quality Assurance",
+     "kind": "qa",
+     "x": 11,
+     "z": 4.25,
+     "width": 6,
+     "depth": 9.5,
+     "floorMaterial": "wood-oak",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -1.5,
+       "edge": "north",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "research",
+     "name": "Research Department",
+     "kind": "research",
+     "x": 5,
+     "z": 4.25,
+     "width": 6,
+     "depth": 9.5,
+     "floorMaterial": "carpet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 1.5,
+       "edge": "north",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "server",
+     "name": "Server Room",
+     "kind": "server",
+     "x": 11,
+     "z": -5.75,
+     "width": 6,
+     "depth": 6.5,
+     "floorMaterial": "tile-raised",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -2,
+       "edge": "south",
+       "width": 1
+      }
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -8.9,
+     "y": 0,
+     "z": -4.92,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-19"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -12.2,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f2-prog-desk-1"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-triple",
+     "x": -12.2,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-triple-1"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -12.2,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-2"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -10,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-3"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-dual",
+     "x": -10,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-dual-4"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -10,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-5"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -7.8,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-6"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-triple",
+     "x": -7.8,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-triple-7"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -7.8,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-8"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "plant-succulent",
+     "x": -8.42,
+     "y": 0.75,
+     "z": -7.28,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-plant-succulent-9"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "notepads",
+     "x": -7.25,
+     "y": 0.75,
+     "z": -6.98,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-notepads-10"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -5.6,
+     "y": 0,
+     "z": -7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-11"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-dual",
+     "x": -5.6,
+     "y": 0.75,
+     "z": -7.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-dual-12"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -5.6,
+     "y": 0,
+     "z": -6.38,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-13"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -11.1,
+     "y": 0,
+     "z": -4.2,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-14"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-dual",
+     "x": -11.1,
+     "y": 0.75,
+     "z": -4.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-dual-15"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -11.1,
+     "y": 0,
+     "z": -4.92,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-16"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -8.9,
+     "y": 0,
+     "z": -4.2,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-17"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-dual",
+     "x": -8.9,
+     "y": 0.75,
+     "z": -4.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-dual-18"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standard",
+     "x": -6.7,
+     "y": 0,
+     "z": -4.2,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standard-20"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-dual",
+     "x": -6.7,
+     "y": 0.75,
+     "z": -4.1,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-dual-21"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "chair-office",
+     "x": -6.7,
+     "y": 0,
+     "z": -4.92,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-chair-office-22"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desk-standing",
+     "x": -2.95,
+     "y": 0,
+     "z": -4.35,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desk-standing-23"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "computer-setup",
+     "x": -2.85,
+     "y": 1.05,
+     "z": -4.35,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-computer-setup-24"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "whiteboard",
+     "x": -8,
+     "y": 0.85,
+     "z": -8.86,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-whiteboard-25"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "bookshelf",
+     "x": -13.75,
+     "y": 0,
+     "z": -5.45,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-bookshelf-26"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "plant-floor-large",
+     "x": -2.5,
+     "y": 0,
+     "z": -8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-plant-floor-large-27"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "headphones",
+     "x": -12,
+     "y": 0.75,
+     "z": -6.75,
+     "rotationY": 0.4,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-headphones-28"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "desktop-pc",
+     "x": -11.55,
+     "y": 0,
+     "z": -7,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "programmer-desktop-pc-29"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "table-meeting",
+     "x": 1,
+     "y": 0,
+     "z": -5.6,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-table-meeting-30"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": -0.1,
+     "y": 0,
+     "z": -6.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-31"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": -0.1,
+     "y": 0,
+     "z": -4.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-32"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": 1,
+     "y": 0,
+     "z": -6.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-33"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": 1,
+     "y": 0,
+     "z": -4.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-34"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": 2.1,
+     "y": 0,
+     "z": -6.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-35"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "chair-conference",
+     "x": 2.1,
+     "y": 0,
+     "z": -4.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-chair-conference-36"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "display-presentation",
+     "x": 1,
+     "y": 0.75,
+     "z": -8.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-display-presentation-37"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "plant-floor-medium",
+     "x": 3.5,
+     "y": 0,
+     "z": -3.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "meeting-plant-floor-medium-38"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "elevator",
+     "x": 5.2,
+     "y": 0,
+     "z": -8.72,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "core-elevator-39"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "staircase",
+     "x": 7.25,
+     "y": 0,
+     "z": -5.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "core-staircase-40"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 9.1,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-41"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 9.75,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-42"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 10.4,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-43"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 11.05,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-44"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 11.7,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-45"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 12.35,
+     "y": 0,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-46"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 9.1,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-47"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 9.75,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-48"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 10.4,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-49"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 11.05,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-50"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 11.7,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-51"
+     }
+    },
+    {
+     "room": "server",
+     "assetId": "server-rack",
+     "x": 12.35,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "server-server-rack-52"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "desk-standard",
+     "x": -12.2,
+     "y": 0,
+     "z": 1.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f2-design-desk-1"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "computer-triple",
+     "x": -12.2,
+     "y": 0.75,
+     "z": 1.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-computer-triple-53"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "chair-office",
+     "x": -12.2,
+     "y": 0,
+     "z": 2.37,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-chair-office-54"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "desk-standard",
+     "x": -9.4,
+     "y": 0,
+     "z": 1.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-desk-standard-55"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "computer-dual",
+     "x": -9.4,
+     "y": 0.75,
+     "z": 1.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-computer-dual-56"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "chair-office",
+     "x": -9.4,
+     "y": 0,
+     "z": 2.37,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-chair-office-57"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "table-meeting",
+     "x": -10.6,
+     "y": 0,
+     "z": 5.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-table-meeting-58"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "chair-visitor",
+     "x": -11.6,
+     "y": 0,
+     "z": 6.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-chair-visitor-59"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "chair-visitor",
+     "x": -10.6,
+     "y": 0,
+     "z": 6.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-chair-visitor-60"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "chair-visitor",
+     "x": -9.6,
+     "y": 0,
+     "z": 6.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-chair-visitor-61"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "whiteboard",
+     "x": -6.14,
+     "y": 0.85,
+     "z": 4.85,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-whiteboard-62"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "shelves-display",
+     "x": -13.6,
+     "y": 0,
+     "z": 6.85,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-shelves-display-63"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "lamp-desk",
+     "x": -8.85,
+     "y": 0.75,
+     "z": 1.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-lamp-desk-64"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "plant-floor-large",
+     "x": -13.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-plant-floor-large-65"
+     }
+    },
+    {
+     "room": "design",
+     "assetId": "plant-floor-medium",
+     "x": -6.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "design-plant-floor-medium-66"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "table-meeting",
+     "x": -2,
+     "y": 0,
+     "z": 2.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-table-meeting-67"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -3.1,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-68"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -3.1,
+     "y": 0,
+     "z": 3.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-69"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -2,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-70"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -2,
+     "y": 0,
+     "z": 3.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-71"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -0.9,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-72"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "chair-office",
+     "x": -0.9,
+     "y": 0,
+     "z": 3.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-chair-office-73"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "laptop-modern",
+     "x": -2.6,
+     "y": 0.76,
+     "z": 2.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-laptop-modern-74"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "laptop-modern",
+     "x": -1.3,
+     "y": 0.76,
+     "z": 2.9,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-laptop-modern-75"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "rug-lounge",
+     "x": -2,
+     "y": 0,
+     "z": 6.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-rug-lounge-76"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "sofa-modern",
+     "x": -2,
+     "y": 0,
+     "z": 7.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-sofa-modern-77"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "armchair-modern",
+     "x": -3.8,
+     "y": 0,
+     "z": 6.45,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-armchair-modern-78"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "armchair-modern",
+     "x": -0.2,
+     "y": 0,
+     "z": 6.45,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-armchair-modern-79"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "table-coffee-round",
+     "x": -2,
+     "y": 0,
+     "z": 6.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-table-coffee-round-80"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "plant-floor-large",
+     "x": -5.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-plant-floor-large-81"
+     }
+    },
+    {
+     "room": "collab",
+     "assetId": "lamp-floor-arc",
+     "x": 1.1,
+     "y": 0,
+     "z": 7.65,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "collab-lamp-floor-arc-82"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "desk-standard",
+     "x": 3.8,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f2-research-desk-1"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "computer-dual",
+     "x": 3.8,
+     "y": 0.75,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-computer-dual-83"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "chair-office",
+     "x": 3.8,
+     "y": 0,
+     "z": 2.57,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-chair-office-84"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "plant-succulent",
+     "x": 3.18,
+     "y": 0.75,
+     "z": 1.67,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-plant-succulent-85"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "notepads",
+     "x": 4.35,
+     "y": 0.75,
+     "z": 1.97,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-notepads-86"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "desk-standard",
+     "x": 6.2,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-desk-standard-87"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "laptop-modern",
+     "x": 6.2,
+     "y": 0.75,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-laptop-modern-88"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "chair-office",
+     "x": 6.2,
+     "y": 0,
+     "z": 2.57,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-chair-office-89"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "bookshelf",
+     "x": 2.25,
+     "y": 0,
+     "z": 5.25,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-bookshelf-90"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "bookshelf",
+     "x": 2.25,
+     "y": 0,
+     "z": 6.95,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-bookshelf-91"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "armchair-midcentury",
+     "x": 6.2,
+     "y": 0,
+     "z": 6.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-armchair-midcentury-92"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "lamp-floor",
+     "x": 7.3,
+     "y": 0,
+     "z": 7.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-lamp-floor-93"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "table-side",
+     "x": 5.1,
+     "y": 0,
+     "z": 6.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-table-side-94"
+     }
+    },
+    {
+     "room": "research",
+     "assetId": "plant-floor-medium",
+     "x": 7.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "research-plant-floor-medium-95"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "desk-standard",
+     "x": 9.8,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f2-qa-desk-1"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "computer-dual",
+     "x": 9.8,
+     "y": 0.75,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-computer-dual-96"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "chair-office",
+     "x": 9.8,
+     "y": 0,
+     "z": 2.57,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-chair-office-97"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "desk-standard",
+     "x": 12.2,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-desk-standard-98"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "computer-triple",
+     "x": 12.2,
+     "y": 0.75,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-computer-triple-99"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "chair-office",
+     "x": 12.2,
+     "y": 0,
+     "z": 2.57,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-chair-office-100"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "desk-standing",
+     "x": 11,
+     "y": 0,
+     "z": 5.45,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-desk-standing-101"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "computer-setup",
+     "x": 11,
+     "y": 1.05,
+     "z": 5.55,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-computer-setup-102"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "whiteboard",
+     "x": 13.86,
+     "y": 0.85,
+     "z": 6.45,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-whiteboard-103"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "cabinet-filing",
+     "x": 8.45,
+     "y": 0,
+     "z": 7.85,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-cabinet-filing-104"
+     }
+    },
+    {
+     "room": "qa",
+     "assetId": "plant-floor-large",
+     "x": 8.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "qa-plant-floor-large-105"
+     }
+    },
+    {
+     "room": "meeting",
+     "assetId": "lamp-pendant",
+     "x": 0.15,
+     "y": 1.86,
+     "z": -5.6,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "meeting",
+     "assetId": "lamp-pendant",
+     "x": 1.85,
+     "y": 1.86,
+     "z": -5.6,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "design",
+     "assetId": "lamp-pendant",
+     "x": -11.45,
+     "y": 1.86,
+     "z": 5.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "design",
+     "assetId": "lamp-pendant",
+     "x": -9.75,
+     "y": 1.86,
+     "z": 5.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "collab",
+     "assetId": "lamp-pendant",
+     "x": -2.85,
+     "y": 1.86,
+     "z": 2.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "collab",
+     "assetId": "lamp-pendant",
+     "x": -1.15,
+     "y": 1.86,
+     "z": 2.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "collab",
+     "assetId": "phone-booth",
+     "x": -5.35,
+     "y": 0,
+     "z": 0.091,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "collab",
+     "assetId": "phone-booth",
+     "x": -3.95,
+     "y": 0,
+     "z": 0.091,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "qa",
+     "assetId": "lamp-floor",
+     "x": 13.67,
+     "y": 0,
+     "z": 8.67,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l2-qa-lamp"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "clock-wall",
+     "x": 4.088,
+     "y": 2.1,
+     "z": -5.79,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l2-core-wall"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "plant-floor-medium",
+     "x": 4.471,
+     "y": 0,
+     "z": -8.53,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l2-core-plant"
+     }
+    },
+    {
+     "room": "programmer",
+     "assetId": "lamp-floor",
+     "x": -13.67,
+     "y": 0,
+     "z": -2.83,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l2-programmer-lamp"
+     }
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "name": "L3",
+   "elevation": 7.2,
+   "width": 28,
+   "depth": 18,
+   "rooms": [
+    {
+     "key": "billiard",
+     "name": "Billiard Room",
+     "kind": "recreation",
+     "x": -10,
+     "z": 4.25,
+     "width": 8,
+     "depth": 9.5,
+     "floorMaterial": "wood-walnut",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 2.4,
+       "edge": "north",
+       "width": 1.2
+      }
+     ]
+    },
+    {
+     "key": "ceo",
+     "name": "CEO Executive Office",
+     "kind": "executive",
+     "x": -9.5,
+     "z": -5.75,
+     "width": 9,
+     "depth": 6.5,
+     "floorMaterial": "wood-walnut",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 3.2,
+       "edge": "south",
+       "width": 1.2
+      }
+     ]
+    },
+    {
+     "key": "coffee-bar",
+     "name": "Coffee Bar",
+     "kind": "office",
+     "x": 4,
+     "z": 4.25,
+     "width": 6,
+     "depth": 9.5,
+     "floorMaterial": "wood-oak",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -2,
+       "edge": "north",
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "key": "core",
+     "name": "Elevator & Stairs",
+     "kind": "core",
+     "x": 6,
+     "z": -5.75,
+     "width": 4,
+     "depth": 6.5,
+     "floorMaterial": "concrete",
+     "wallMaterial": "solid",
+     "doors": [
+      {
+       "at": -0.8,
+       "edge": "south",
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "key": "exec-meeting",
+     "name": "Executive Meeting Room",
+     "kind": "meeting",
+     "x": -0.5,
+     "z": -5.75,
+     "width": 9,
+     "depth": 6.5,
+     "floorMaterial": "carpet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -3.2,
+       "edge": "south",
+       "width": 1.2
+      }
+     ]
+    },
+    {
+     "key": "interior",
+     "name": "Interior Designer Studio",
+     "kind": "design",
+     "x": 10.5,
+     "z": 4.25,
+     "width": 7,
+     "depth": 9.5,
+     "floorMaterial": "parquet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -2,
+       "edge": "north",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "pm",
+     "name": "Project Manager Office",
+     "kind": "project-management",
+     "x": 11,
+     "z": -5.75,
+     "width": 6,
+     "depth": 6.5,
+     "floorMaterial": "parquet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": -1.5,
+       "edge": "south",
+       "width": 1.1
+      }
+     ]
+    },
+    {
+     "key": "relax",
+     "name": "Relaxation Lounge",
+     "kind": "lounge",
+     "x": -2.5,
+     "z": 2,
+     "width": 7,
+     "depth": 5,
+     "floorMaterial": "carpet",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 0,
+       "edge": "north",
+       "width": 2
+      },
+      {
+       "at": 1.8,
+       "edge": "south",
+       "width": 1.6
+      }
+     ]
+    },
+    {
+     "key": "terrace",
+     "name": "Executive Terrace",
+     "kind": "terrace",
+     "x": -2.5,
+     "z": 6.75,
+     "width": 7,
+     "depth": 4.5,
+     "floorMaterial": "deck",
+     "wallMaterial": "glass",
+     "doors": [
+      {
+       "at": 1.8,
+       "edge": "north",
+       "width": 1.6
+      }
+     ]
+    }
+   ],
+   "objects": [
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": 1.65,
+     "y": 0,
+     "z": -5.55,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-24"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "computer-dual",
+     "x": -10.7,
+     "y": 0.77,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-computer-dual-1"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "chair-conference",
+     "x": -10.7,
+     "y": 0,
+     "z": -6.2,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-chair-conference-2"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "lamp-desk",
+     "x": -11.55,
+     "y": 0.77,
+     "z": -7.2,
+     "rotationY": 0.4,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-lamp-desk-3"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "chair-visitor",
+     "x": -11.1,
+     "y": 0,
+     "z": -5.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-chair-visitor-4"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "chair-visitor",
+     "x": -10.3,
+     "y": 0,
+     "z": -5.15,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-chair-visitor-5"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "bookshelf",
+     "x": -11.9,
+     "y": 0,
+     "z": -8.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-bookshelf-6"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "bookshelf",
+     "x": -10.1,
+     "y": 0,
+     "z": -8.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-bookshelf-7"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "cabinet-modern",
+     "x": -7.3,
+     "y": 0,
+     "z": -8.7,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-cabinet-modern-8"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "rug-lounge",
+     "x": -6.9,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-rug-lounge-9"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "sofa-modern",
+     "x": -5.55,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-sofa-modern-10"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "armchair-modern",
+     "x": -8.1,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-armchair-modern-11"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "table-coffee-marble",
+     "x": -6.8,
+     "y": 0,
+     "z": -4.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-table-coffee-marble-12"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "planter-tree",
+     "x": -13.4,
+     "y": 0,
+     "z": -3.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-planter-tree-13"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "art-abstract-2",
+     "x": -13.94,
+     "y": 1.25,
+     "z": -5.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-art-abstract-2-14"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "clock-wall",
+     "x": -7.3,
+     "y": 2.1,
+     "z": -8.88,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "ceo-clock-wall-15"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "table-meeting",
+     "x": -0.5,
+     "y": 0,
+     "z": -5.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-table-meeting-16"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": -1.6,
+     "y": 0,
+     "z": -6.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-17"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": -1.6,
+     "y": 0,
+     "z": -4.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-18"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": -0.5,
+     "y": 0,
+     "z": -6.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-19"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": -0.5,
+     "y": 0,
+     "z": -4.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-20"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": 0.6,
+     "y": 0,
+     "z": -6.45,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-21"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": 0.6,
+     "y": 0,
+     "z": -4.65,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-22"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "chair-conference",
+     "x": -2.65,
+     "y": 0,
+     "z": -5.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-chair-conference-23"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "plant-floor-large",
+     "x": -6.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-plant-floor-large-45"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "art-abstract-1",
+     "x": -6.06,
+     "y": 1.15,
+     "z": 5.45,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-art-abstract-1-46"
+     }
+    },
+    {
+     "room": "ceo",
+     "assetId": "desk-executive",
+     "x": -10.7,
+     "y": 0,
+     "z": -7.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f3-ceo-desk"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "counter-kitchen",
+     "x": 4,
+     "y": 0,
+     "z": -0.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-counter-kitchen-58"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "kitchen-upper",
+     "x": 4,
+     "y": 1.5,
+     "z": -0.32,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-kitchen-upper-59"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "coffee-machine",
+     "x": 3.4,
+     "y": 0.92,
+     "z": -0.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-coffee-machine-60"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "refrigerator",
+     "x": 5.9,
+     "y": 0,
+     "z": -0.08,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-refrigerator-61"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "bar-stool",
+     "x": 3.1,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-bar-stool-62"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "bar-stool",
+     "x": 3.85,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-bar-stool-63"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "bar-stool",
+     "x": 4.6,
+     "y": 0,
+     "z": 0.7,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-bar-stool-64"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "table-dining-round",
+     "x": 4,
+     "y": 0,
+     "z": 6.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-table-dining-round-65"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "chair-dining",
+     "x": 4,
+     "y": 0,
+     "z": 7.6,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-chair-dining-66"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "chair-dining",
+     "x": 4.95,
+     "y": 0,
+     "z": 6.65,
+     "rotationY": 4.712,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-chair-dining-67"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "chair-dining",
+     "x": 4,
+     "y": 0,
+     "z": 5.7,
+     "rotationY": 6.283,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-chair-dining-68"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "chair-dining",
+     "x": 3.05,
+     "y": 0,
+     "z": 6.65,
+     "rotationY": 7.854,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-chair-dining-69"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "desk-standard",
+     "x": 9.2,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f3-interior-desk"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "computer-dual",
+     "x": 9.2,
+     "y": 0.75,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-computer-dual-71"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "chair-office",
+     "x": 9.2,
+     "y": 0,
+     "z": 2.57,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-chair-office-72"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "plant-succulent",
+     "x": 8.58,
+     "y": 0.75,
+     "z": 1.67,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-plant-succulent-73"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "notepads",
+     "x": 9.75,
+     "y": 0.75,
+     "z": 1.97,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-notepads-74"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "desk-standing",
+     "x": 11.9,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-desk-standing-75"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "laptop-modern",
+     "x": 11.9,
+     "y": 1.05,
+     "z": 1.75,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-laptop-modern-76"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "table-meeting",
+     "x": 10.5,
+     "y": 0,
+     "z": 5.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-table-meeting-77"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "shelves-display",
+     "x": 13.6,
+     "y": 0,
+     "z": 5.55,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-shelves-display-78"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "chair-visitor",
+     "x": 9.5,
+     "y": 0,
+     "z": 5.55,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-chair-visitor-79"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "lamp-floor",
+     "x": 7.5,
+     "y": 0,
+     "z": 7.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-lamp-floor-80"
+     }
+    },
+    {
+     "room": "interior",
+     "assetId": "plant-floor-large",
+     "x": 13.5,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "interior-plant-floor-large-81"
+     }
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "water-dispenser",
+     "x": 6.5,
+     "y": 0,
+     "z": 0,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "coffee-bar-water-dispenser-70"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "display-presentation",
+     "x": -0.5,
+     "y": 0.75,
+     "z": -8.85,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-display-presentation-25"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "planter-tree",
+     "x": -4.3,
+     "y": 0,
+     "z": -8.3,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-planter-tree-26"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "planter-tree",
+     "x": 3.3,
+     "y": 0,
+     "z": -8.3,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-planter-tree-27"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "cabinet-low",
+     "x": 3.1,
+     "y": 0,
+     "z": -3.15,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "exec-meeting-cabinet-low-28"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "elevator",
+     "x": 5.2,
+     "y": 0,
+     "z": -8.72,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "core-elevator-29"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "desk-standard",
+     "x": 11,
+     "y": 0,
+     "z": -7.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "f3-pm-desk"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "computer-dual",
+     "x": 11,
+     "y": 0.75,
+     "z": -7.15,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-computer-dual-30"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "chair-office",
+     "x": 11,
+     "y": 0,
+     "z": -6.33,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-chair-office-31"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "plant-succulent",
+     "x": 10.38,
+     "y": 0.75,
+     "z": -7.23,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-plant-succulent-32"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "notepads",
+     "x": 11.55,
+     "y": 0.75,
+     "z": -6.93,
+     "rotationY": 0.3,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-notepads-33"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "whiteboard",
+     "x": 13.86,
+     "y": 0.85,
+     "z": -5.35,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-whiteboard-34"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "chair-visitor",
+     "x": 10.6,
+     "y": 0,
+     "z": -5.05,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-chair-visitor-35"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "chair-visitor",
+     "x": 11.4,
+     "y": 0,
+     "z": -5.05,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-chair-visitor-36"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "shelves-steel",
+     "x": 9.6,
+     "y": 0,
+     "z": -8.6,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-shelves-steel-37"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "plant-floor-large",
+     "x": 8.5,
+     "y": 0,
+     "z": -3.05,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "pm-plant-floor-large-38"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "billiard-table",
+     "x": -10,
+     "y": 0,
+     "z": 3.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-billiard-table-39"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "cue-rack",
+     "x": -13.88,
+     "y": 0.25,
+     "z": 3.65,
+     "rotationY": 1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-cue-rack-40"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "sofa-lounge",
+     "x": -10,
+     "y": 0,
+     "z": 8.45,
+     "rotationY": 3.142,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-sofa-lounge-41"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "table-side",
+     "x": -11.9,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-table-side-42"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "bar-stool",
+     "x": -6.5,
+     "y": 0,
+     "z": 1.85,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-bar-stool-43"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "bar-stool",
+     "x": -6.5,
+     "y": 0,
+     "z": 2.65,
+     "rotationY": -1.571,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "billiard-bar-stool-44"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "armchair-modern",
+     "x": 0.4,
+     "y": 0,
+     "z": 6,
+     "rotationY": -1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-armchair-modern-0.4-6"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "planter-tree",
+     "x": 0.5,
+     "y": 0,
+     "z": 8.4,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-planter-tree-0.5-8.4"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "planter-tree",
+     "x": -5.5,
+     "y": 0,
+     "z": 8.4,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-planter-tree--5.5-8.4"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "table-coffee-round",
+     "x": -0.6,
+     "y": 0,
+     "z": 7.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-table-coffee-round--0.6-7.1"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "shelves-display",
+     "x": -0.3,
+     "y": 0,
+     "z": 0,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-shelves-display--2.5-0"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "rug-lounge",
+     "x": -2.5,
+     "y": 0,
+     "z": 2.2,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-rug-lounge--2.5-2.2"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "sofa-lounge",
+     "x": -2.5,
+     "y": 0,
+     "z": 3.5,
+     "rotationY": 3.141592653589793,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-sofa-lounge--2.5-3.5"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "chair-dining",
+     "x": -4,
+     "y": 0,
+     "z": 5.95,
+     "rotationY": 4.71238898038469,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-chair-dining--4-5.95"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "chair-dining",
+     "x": -4.95,
+     "y": 0,
+     "z": 6.9,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-chair-dining--4.95-6.9"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "chair-dining",
+     "x": -4,
+     "y": 0,
+     "z": 7.85,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-chair-dining--4-7.85"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "chair-dining",
+     "x": -3.05,
+     "y": 0,
+     "z": 6.9,
+     "rotationY": 3.141592653589793,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-chair-dining--3.05-6.9"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "armchair-midcentury",
+     "x": -4.6,
+     "y": 0,
+     "z": 1.8,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-armchair-midcentury--4.6-1.8"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "armchair-midcentury",
+     "x": -0.4,
+     "y": 0,
+     "z": 1.8,
+     "rotationY": -1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-armchair-midcentury--0.4-1.8"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "ottoman",
+     "x": -2.5,
+     "y": 0,
+     "z": 1.6,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-ottoman--2.5-1.6"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "plant-floor-large",
+     "x": -5.5,
+     "y": 0,
+     "z": 0,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-plant-floor-large--5.5-0"
+     }
+    },
+    {
+     "room": "relax",
+     "assetId": "lamp-floor-arc",
+     "x": 0.1,
+     "y": 0,
+     "z": 3.9,
+     "rotationY": -1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-lamp-floor-arc-0.1-3.9"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "table-dining-round",
+     "x": -4,
+     "y": 0,
+     "z": 6.9,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-table-dining-round--4-6.9"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "sofa-modern",
+     "x": -0.6,
+     "y": 0,
+     "z": 8.3,
+     "rotationY": 3.141592653589793,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-sofa-modern--0.6-8.3"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "lamp-floor",
+     "x": 0.6,
+     "y": 0,
+     "z": 5.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-lamp-floor-0.6-5.1"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "lamp-floor",
+     "x": -2.2,
+     "y": 0,
+     "z": 5.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-lamp-floor--2.2-5.1"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "plant-floor-medium",
+     "x": -2.2,
+     "y": 0,
+     "z": 8.5,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-plant-floor-medium--2.2-8.5"
+     }
+    },
+    {
+     "room": "terrace",
+     "assetId": "plant-floor-large",
+     "x": -5.5,
+     "y": 0,
+     "z": 5.1,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-plant-floor-large--5.5-5.1"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "lamp-ceiling",
+     "x": -10.6,
+     "y": 1.85,
+     "z": 3.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-lamp-ceiling--10.6-3.65"
+     }
+    },
+    {
+     "room": "billiard",
+     "assetId": "lamp-ceiling",
+     "x": -9.4,
+     "y": 1.85,
+     "z": 3.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "phase4-lamp-ceiling--9.4-3.65"
+     }
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "lamp-pendant",
+     "x": -1.35,
+     "y": 1.86,
+     "z": -5.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "exec-meeting",
+     "assetId": "lamp-pendant",
+     "x": 0.35,
+     "y": 1.86,
+     "z": -5.55,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "lamp-pendant",
+     "x": 4,
+     "y": 1.86,
+     "z": 6.65,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "interior",
+     "assetId": "lamp-pendant",
+     "x": 10.5,
+     "y": 1.86,
+     "z": 6.4,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "interior",
+     "assetId": "lamp-pendant",
+     "x": 10.5,
+     "y": 1.86,
+     "z": 4.7,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {}
+    },
+    {
+     "room": "billiard",
+     "assetId": "bean-bag",
+     "x": -10,
+     "y": 0,
+     "z": 6.1,
+     "rotationY": 3.1416,
+     "scale": 1,
+     "materials": {
+      "BeanFabric": "mustard"
+     },
+     "meta": {}
+    },
+    {
+     "room": "billiard",
+     "assetId": "bean-bag",
+     "x": -11.4,
+     "y": 0,
+     "z": 6.1,
+     "rotationY": 2.4938,
+     "scale": 1,
+     "materials": {
+      "BeanFabric": "teal"
+     },
+     "meta": {}
+    },
+    {
+     "room": "billiard",
+     "assetId": "bean-bag",
+     "x": -8.6,
+     "y": 0,
+     "z": 6.1,
+     "rotationY": -2.4938,
+     "scale": 1,
+     "materials": {
+      "BeanFabric": "terracotta"
+     },
+     "meta": {}
+    },
+    {
+     "room": "relax",
+     "assetId": "bean-bag",
+     "x": -2.6,
+     "y": 0,
+     "z": 0.3,
+     "rotationY": 0.0588,
+     "scale": 1,
+     "materials": {
+      "BeanFabric": "sage"
+     },
+     "meta": {}
+    },
+    {
+     "room": "relax",
+     "assetId": "bean-bag",
+     "x": -4,
+     "y": 0,
+     "z": 0.3,
+     "rotationY": 0.723,
+     "scale": 1,
+     "materials": {
+      "BeanFabric": "mustard"
+     },
+     "meta": {}
+    },
+    {
+     "room": "coffee-bar",
+     "assetId": "plant-floor-large",
+     "x": 6.563,
+     "y": 0,
+     "z": 4.25,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l3-coffee-bar-plant"
+     }
+    },
+    {
+     "room": "pm",
+     "assetId": "lamp-floor",
+     "x": 13.67,
+     "y": 0,
+     "z": -8.67,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l3-pm-lamp"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "clock-wall",
+     "x": 4.088,
+     "y": 2.1,
+     "z": -5.79,
+     "rotationY": 1.5707963267948966,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l3-core-wall"
+     }
+    },
+    {
+     "room": "core",
+     "assetId": "plant-floor-medium",
+     "x": 6,
+     "y": 0,
+     "z": -8.53,
+     "rotationY": 0,
+     "scale": 1,
+     "materials": {},
+     "meta": {
+      "key": "decor-l3-core-plant"
+     }
+    }
+   ]
+  }
+ ]
+}
