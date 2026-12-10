@@ -24,6 +24,17 @@ const schema = z.object({
   STORAGE_LOCAL_DIR: z.string().default("./uploads"),
   /** Company shown read-only to visitors without a login (3D office + people). Unset = public view off. */
   PUBLIC_VIEW_COMPANY_ID: z.string().max(64).default(""),
+  /** Outgoing mail (password reset links). Unset SMTP_HOST = email off (development prints the link to the API log). */
+  SMTP_HOST: z.string().default(""),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  /** "true" = implicit TLS (port 465); otherwise STARTTLS is required when the server offers it. */
+  SMTP_SECURE: z.enum(["true", "false"]).default("false").transform((v) => v === "true"),
+  SMTP_USER: z.string().default(""),
+  SMTP_PASS: z.string().default(""),
+  /** Sender, e.g. "Nexxus Office <no-reply@example.com>". */
+  MAIL_FROM: z.string().default(""),
+  /** Minutes a password reset link stays valid. */
+  PASSWORD_RESET_TTL_MIN: z.coerce.number().int().min(5).max(1440).default(30),
 }).superRefine((v, ctx) => {
   if (v.NODE_ENV !== "production") return;
   for (const k of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"] as const) {

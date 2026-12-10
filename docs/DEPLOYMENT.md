@@ -154,6 +154,7 @@ Prefer restoring into a new database first, verifying it, and then switching `DA
 | Queue depth, failures, dead-letter | `GET /api/v1/system/queues` (admin) |
 | Logs | `journalctl -u nexxus-api -u nexxus-worker -f` (pino JSON) |
 | Provider health | AI Settings → Test provider (`POST /api/v1/ai/providers/:id/test`) |
+| Password reset email, sign-in recovery | SMTP settings and `node dist/cli/set-login.js`: see [PASSWORD_RESET.md](PASSWORD_RESET.md) |
 
 Scaling notes:
 

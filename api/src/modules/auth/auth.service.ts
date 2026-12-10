@@ -7,7 +7,7 @@ import { conflict, unauthorized } from "../../utils/errors.js";
 
 type Meta = { ip?: string; userAgent?: string };
 
-const publicUser = (u: { id: string; email: string; name: string; role: string; companyId: string }) => ({
+export const publicUser = (u: { id: string; email: string; name: string; role: string; companyId: string }) => ({
   id: u.id,
   email: u.email,
   name: u.name,
@@ -15,7 +15,7 @@ const publicUser = (u: { id: string; email: string; name: string; role: string; 
   companyId: u.companyId,
 });
 
-async function issueSession(user: { id: string; companyId: string; role: string }, meta: Meta, familyId: string = crypto.randomUUID()) {
+export async function issueSession(user: { id: string; companyId: string; role: string }, meta: Meta, familyId: string = crypto.randomUUID()) {
   const refreshToken = newRefreshToken();
   const session = await prisma.session.create({
     data: {

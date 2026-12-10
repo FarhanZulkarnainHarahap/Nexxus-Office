@@ -55,7 +55,10 @@ export default function LoginPage() {
             {formState.errors.email && <p className="text-[11px] text-danger">{formState.errors.email.message}</p>}
           </div>
           <div className="space-y-1.5">
-            <label htmlFor="password" className="text-xs font-medium text-muted">Password</label>
+            <div className="flex items-center justify-between">
+              <label htmlFor="password" className="text-xs font-medium text-muted">Password</label>
+              <Link href="/forgot-password" className="text-[11.5px] text-muted hover:text-fg">Forgot password?</Link>
+            </div>
             <input id="password" type="password" autoComplete="current-password" className={field} {...register("password")} />
             {formState.errors.password && <p className="text-[11px] text-danger">{formState.errors.password.message}</p>}
           </div>

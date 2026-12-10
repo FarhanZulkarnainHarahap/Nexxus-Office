@@ -43,7 +43,7 @@ _Last updated: 2026-11-27. Each item is a verified limitation of the current cod
 
 - File storage is local disk only (no S3 driver). Back up the uploads volume.
 - XLSX, DOCX and PDF parsing loads whole documents in the worker. This is bounded by the 25 MB upload cap and the worker memory limit (see `SECURITY_AUDIT.md`).
-- No MFA, password reset, email verification or uploaded-file malware scanning.
+- Password reset by email works only when SMTP is configured on the API (`SMTP_HOST`, `MAIL_FROM`, …); without it no reset email is sent, and an administrator can recover an account on the server with `node dist/cli/set-login.js`. No MFA, email verification (a changed sign-in email is not confirmed by a link, only the old address is notified) or uploaded-file malware scanning.
 - No browser E2E assertion suite, and no automated multi-client real-time test.
 - Node 20 reached end of life in April 2026. The Dockerfiles and local environment still use 20; CI also tests the API on Node 22. Upgrade the images to 22 LTS after CI passes.
 - The backup and restore scripts have not been exercised against PostgreSQL 18 (no `pg_dump` 18 here).

@@ -189,9 +189,12 @@ describe("asset catalog (phase 4)", () => {
     const chair = items.find((a) => a.id === "chair-office")!;
     expect(chair.thumbnailUrl).toMatch(/\.png$/);
     expect((chair.seats as unknown[]).length).toBeGreaterThan(0);
+    // third-party CC0 assets keep their licence + attribution; replacements made in-house are project-owned
+    const armchair = items.find((a) => a.id === "armchair-modern")!;
+    expect(armchair.license).toMatch(/CC0/);
+    expect(armchair.attribution).toMatch(/Poly Haven/);
     const sofa = items.find((a) => a.id === "sofa-modern")!;
-    expect(sofa.license).toMatch(/CC0/);
-    expect(sofa.attribution).toMatch(/Poly Haven/);
+    expect(sofa.license).toBe("Project-owned");
     const sign = items.find((a) => a.id === "sign-nexxus")!;
     expect(sign.placement).toBe("wall");
   });

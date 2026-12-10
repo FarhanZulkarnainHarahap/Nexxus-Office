@@ -8,6 +8,7 @@ import { Card, ErrorNote, Label, Select } from "@/components/ui/form";
 import { api, logout } from "@/lib/api";
 import { useAuth } from "@/stores/auth";
 import { useUI, type GraphicsPreset, type WallMode } from "@/stores/ui";
+import { SecurityCard } from "@/components/settings/security-card";
 
 export default function SettingsPage() {
   const user = useAuth((s) => s.user);
@@ -30,6 +31,7 @@ export default function SettingsPage() {
           {msg && <p className="mt-2 text-[12px] text-success">{msg}</p>}
           <ErrorNote error={err} />
         </Card>
+        <div className="xl:col-span-2"><SecurityCard /></div>
         <Card title="3D office">
           <div className="grid gap-3 sm:grid-cols-2">
             <Label hint="Low disables shadows, AO and downlights">Graphics preset<Select value={graphics} onChange={(e) => setGraphics(e.target.value as GraphicsPreset)}>{["low", "medium", "high", "ultra"].map((g) => <option key={g} value={g}>{g}</option>)}</Select></Label>

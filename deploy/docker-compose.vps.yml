@@ -24,6 +24,14 @@ x-api-env: &api-env
   STORAGE_DRIVER: local
   STORAGE_LOCAL_DIR: /app/uploads
   PUBLIC_VIEW_COMPANY_ID: ${PUBLIC_VIEW_COMPANY_ID:-}
+  # Outgoing mail for password reset links (unset SMTP_HOST = reset emails are not sent)
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  MAIL_FROM: ${MAIL_FROM:-}
+  PASSWORD_RESET_TTL_MIN: ${PASSWORD_RESET_TTL_MIN:-30}
 
 services:
   migrate:

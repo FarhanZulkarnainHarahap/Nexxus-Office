@@ -37,8 +37,23 @@ model User {
   approvals     TaskApproval[]
   interactionSubmissions InteractionRequest[]
   interactionRevisions InteractionResponseRevision[]
+  passwordResets PasswordResetToken[]
 
   @@index([companyId])
+}
+
+/// Single-use password reset link (only a SHA-256 hash of the token is stored).
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  ip        String?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
 
 /// One row per refresh-token family. The token itself is never stored, only its SHA-256 hash.

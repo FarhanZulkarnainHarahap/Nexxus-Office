@@ -6,6 +6,7 @@ import { authLimiter } from "../../middleware/rateLimit.js";
 import { env, isProd, corsOrigins } from "../../config/env.js";
 import { forbidden, unauthorized } from "../../utils/errors.js";
 import * as auth from "./auth.service.js";
+import * as pw from "./password.service.js";
 
 export const REFRESH_COOKIE = "nexxus_rt";
 
@@ -82,6 +83,35 @@ authRouter.post("/logout-all", requireAuth, async (req, res) => {
   await prisma.auditLog.create({ data: { userId: sub, action: "auth.logout_all", data: { sessions: r.count } } });
   res.clearCookie(REFRESH_COOKIE, { path: "/api/v1/auth" });
   res.json({ revoked: r.count });
+});
+
+// ── password reset by email, in-app password / email change ──
+const forgotBody = z.object({ email: z.email().max(200) });
+const resetBody = z.object({ token: z.string().min(20).max(200), password });
+const changePasswordBody = z.object({ currentPassword: z.string().min(1).max(200), newPassword: password });
+const changeEmailBody = z.object({ currentPassword: z.string().min(1).max(200), email: z.email().max(200) });
+
+/** Always 202 with the same body, whether or not the email has an account (no account enumeration). */
+authRouter.post("/forgot-password", authLimiter, validate({ body: forgotBody }), async (req, res) => {
+  const { mail } = await pw.requestPasswordReset(req.body.email, meta(req));
+  void mail; // sent in the background so the response time doesn't reveal whether the account exists
+  res.status(202).json({ ok: true, message: "If an account exists for that email, a reset link is on its way." });
+});
+
+authRouter.post("/reset-password", authLimiter, validate({ body: resetBody }), async (req, res) => {
+  await pw.resetPassword(req.body.token, req.body.password, meta(req));
+  res.status(204).end();
+});
+
+/** Changes the password and signs out every other session; the caller receives a fresh session. */
+authRouter.post("/change-password", authLimiter, requireAuth, validate({ body: changePasswordBody }), async (req, res) => {
+  const user = await pw.changePassword(authOf(req).sub, req.body.currentPassword, req.body.newPassword, meta(req));
+  sendSession(res, { user: auth.publicUser(user), ...(await auth.issueSession(user, meta(req))) });
+});
+
+authRouter.post("/change-email", authLimiter, requireAuth, validate({ body: changeEmailBody }), async (req, res) => {
+  const user = await pw.changeEmail(authOf(req).sub, req.body.currentPassword, req.body.email, meta(req));
+  res.json({ user: auth.publicUser(user) });
 });
 
 authRouter.get("/me", requireAuth, async (req, res) => {
