@@ -1,9 +1,13 @@
 /**
- * Adds two departments to "Nexxus HQ" on L4: **Developers** ("Ship code faster, from scaffold to QA")
- * and **Design** ("UI that never looks templated"), six AI employees each.
+ * Adds three departments on a new L4: **Developers** ("Ship code faster, from scaffold to QA"),
+ * **Design** ("UI that never looks templated") and **Social & Content** ("Feed the algorithm on
+ * autopilot"), six AI employees each, plus a shared Sprint Room.
+ *
+ * Office: --office "<name>", else "Nexxus HQ", else the company's only office. Company: the only
+ * company in the database, else the one of SEED_USER_EMAIL (dev@nexxus.local).
  *
  * ADDITIVE + IDEMPOTENT:
- *   • uses the existing level-4 floor (creates a 24 × 16 m L4 only if the office has none);
+ *   • uses the existing level-4 floor (creates L4 with L3's footprint, one storey up, only if missing);
  *     existing rooms/objects on that floor are never moved or deleted; aborts if a new room
  *     would overlap one,
  *   • rooms/furniture are added once (keyed "l4-dev-hub" …) and recorded as a new layout version
@@ -29,7 +33,7 @@ const DRY = process.argv.includes("--dry-run");
 const AVATARS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../web/public/avatars");
 
 type Door = { edge: "north" | "south" | "east" | "west"; at: number; width: number };
-type RoomDef = { key: string; name: string; kind: string; x0: number; x1: number; z0: number; z1: number; floorMaterial: string; walls?: "glass" | "solid"; doors: Door[] };
+type RoomDef = { key: string; name: string; kind: string; x0: number; x1: number; z0: number; z1: number; floorMaterial: string; walls?: string; doors: Door[] };
 type Obj = { key: string; room: string; assetId: string; x: number; y: number; z: number; rotationY: number };
 
 const rooms: RoomDef[] = [];
@@ -46,75 +50,68 @@ function room(r: RoomDef) {
   return { put, hw, hd };
 }
 
-/** Same workstation recipe as create-hq.ts: desk, screen(s) on top, chair on the user side (+z at rot 0). */
-function workstation(put: ReturnType<typeof room>["put"], lx: number, lz: number, rot: number, key: string, setup = "computer-setup", extras = false) {
+// ═══════════════ L4 plan ═══════════════
+// Same grid as the floors below it (24 × 16 m, four 11.5 × 7.5 m quadrant rooms around a 1 m cross
+// corridor, open doorways, plaster walls) and only catalog assets every office has, so L4 matches the
+// building it sits on. Room-local workstation recipe copied from the L1 Programmer Department.
+const devDesks: string[] = [];
+const designDesks: string[] = [];
+const socialDesks: string[] = [];
+const Q = { w: 11.5, d: 7.5, cx: 6.25, cz: 4.25 };
+const quadrant = (key: string, name: string, kind: string, sx: -1 | 1, sz: -1 | 1, floorMaterial = "wood-oak") =>
+  room({ key, name, kind, x0: sx * Q.cx - Q.w / 2, x1: sx * Q.cx + Q.w / 2, z0: sz * Q.cz - Q.d / 2, z1: sz * Q.cz + Q.d / 2, floorMaterial, walls: "wall-plaster", doors: [] });
+
+/** Desk + screen + chair; the person sits on the +z side at rot 0 (as on L1). */
+function workstation(put: ReturnType<typeof room>["put"], lx: number, lz: number, rot: number, key: string) {
   const c = Math.cos(rot), s = Math.sin(rot);
   const local = (dx: number, dz: number): [number, number] => [lx + dx * c + dz * s, lz - dx * s + dz * c];
   put("desk-standard", lx, lz, rot, 0, key);
-  put(setup, ...local(0, -0.1), rot, 0.75);
-  put("chair-office", ...local(0, 0.72), rot + PI);
-  if (extras) {
-    put("plant-succulent", ...local(-0.62, -0.18), rot, 0.75);
-    put("notepads", ...local(0.55, 0.12), rot + 0.3, 0.75);
-  }
+  put("computer-setup", ...local(0, -0.12), rot, 0.75);
+  put("chair-office", ...local(0, 0.75), rot + PI);
   return key;
 }
-
-// ═══════════════ L4 plan (24 × 16 m: x −12…12, z −8…8; corridor z −1.5…0) ═══════════════
-const devDesks: string[] = [];
-const designDesks: string[] = [];
-{
-  const { put, hw, hd } = room({ key: "l4-dev-hub", name: "Developers Hub", kind: "programmer", x0: -8, x1: 4, z0: -8, z1: -1.5, floorMaterial: "wood-oak", doors: [{ edge: "south", at: 4, width: 1.2 }] });
-  [-2.2, 0, 2.2].forEach((x, i) => devDesks.push(workstation(put, x, -1.35, 0, `l4-dev-desk-${i + 1}`, i === 1 ? "computer-dual" : "computer-triple", i === 0)));
-  [-2.2, 0, 2.2].forEach((x, i) => devDesks.push(workstation(put, x, 1.55, PI, `l4-dev-desk-${i + 4}`, "computer-dual")));
-  put("whiteboard", 0, -hd + 0.14, 0, 0.85);
-  put("bookshelf", -hw + 0.25, 0.3, PI / 2);
-  put("plant-floor-large", hw - 0.5, -hd + 0.5);
-  put("plant-floor-medium", -hw + 0.5, hd - 0.5);
-  put("headphones", 2.05, -1.05, 0.4, 0.75);
-  put("desktop-pc", -2.95, -1.3);
+/** Two rows of three desks facing each other across the room, like the L1 departments. */
+function sixDesks(put: ReturnType<typeof room>["put"], prefix: string, into: string[]) {
+  [-2.4, 0, 2.4].forEach((x, i) => into.push(workstation(put, x, -1.35, 0, `${prefix}-${i + 1}`)));
+  [-2.4, 0, 2.4].forEach((x, i) => into.push(workstation(put, x, 2.05, PI, `${prefix}-${i + 4}`)));
 }
 {
-  const { put, hd } = room({ key: "l4-core", name: "Elevator & Stairs", kind: "core", x0: 4, x1: 8, z0: -8, z1: -1.5, floorMaterial: "concrete", walls: "solid", doors: [{ edge: "south", at: -0.8, width: 1.6 }] });
-  put("elevator", -0.8, -hd + 0.28, 0);
+  const { put, hw, hd } = quadrant("l4-developers", "Developers Hub", "programmer", -1, -1);
+  sixDesks(put, "l4-dev-desk", devDesks);
+  put("whiteboard", 0, -hd + 0.35, 0);
+  put("bookshelf", -hw + 0.35, 0.4, PI / 2);
+  put("plant-floor", -hw + 0.55, -hd + 0.55);
+  put("plant-floor", hw - 0.55, -hd + 0.55);
 }
 {
-  const { put, hw, hd } = room({ key: "l4-pantry", name: "Dev Pantry", kind: "pantry", x0: 8, x1: 12, z0: -8, z1: -1.5, floorMaterial: "tile-terrazzo", doors: [{ edge: "south", at: 0, width: 1.1 }] });
-  put("coffee-cart", 0, -hd + 0.45, 0);
-  put("table-coffee-round", 0, 0.6);
-  put("armchair-modern", -1.1, 0.6, PI / 2);
-  put("armchair-modern", 1.1, 0.6, -PI / 2);
-  put("plant-floor-medium", hw - 0.5, hd - 0.5);
+  const { put, hw, hd } = quadrant("l4-design", "Design Studio", "design", 1, -1);
+  sixDesks(put, "l4-design-desk", designDesks);
+  put("whiteboard", 0, -hd + 0.35, 0);
+  put("cabinet-low", hw - 0.35, 0.4, -PI / 2);
+  put("lamp-floor", hw - 0.5, -hd + 0.5);
+  put("plant-floor", -hw + 0.55, -hd + 0.55);
 }
 {
-  const { put, hw, hd } = room({ key: "l4-design-studio", name: "Design Studio", kind: "design", x0: -12, x1: 0, z0: 0, z1: 8, floorMaterial: "parquet", doors: [{ edge: "north", at: 3, width: 1.2 }] });
-  [-2.4, 0, 2.4].forEach((x, i) => designDesks.push(workstation(put, x, -1.9, 0, `l4-design-desk-${i + 1}`, i === 1 ? "computer-dual" : "computer-triple", i === 2)));
-  [-2.4, 0, 2.4].forEach((x, i) => designDesks.push(workstation(put, x, 1.0, PI, `l4-design-desk-${i + 4}`, "computer-dual")));
-  put("lamp-desk", -1.85, -2.05, 0, 0.75);
-  put("lamp-desk", 0.55, 1.15, PI, 0.75);
-  put("shelves-display", -hw + 0.4, -1.4, PI / 2);
-  put("whiteboard", hw - 0.14, 0.2, -PI / 2, 0.85);
-  put("armchair-midcentury", hw - 1.0, 3.0, PI);
-  put("table-side", hw - 1.9, 3.3);
-  put("plant-floor-large", -hw + 0.5, hd - 0.5);
-  put("plant-floor-medium", hw - 0.5, -hd + 0.5);
+  const { put, hw, hd } = quadrant("l4-social", "Social & Content Studio", "office", -1, 1);
+  sixDesks(put, "l4-social-desk", socialDesks);
+  put("whiteboard", 0, hd - 0.35, PI);
+  put("bookshelf", -hw + 0.35, 0.4, PI / 2);
+  put("lamp-floor", -hw + 0.5, hd - 0.5);
+  put("plant-floor", hw - 0.55, hd - 0.55);
 }
 {
-  const { put, hw, hd } = room({ key: "l4-sprint-room", name: "Sprint Room", kind: "breakout", x0: 0, x1: 12, z0: 0, z1: 8, floorMaterial: "wood-walnut", doors: [{ edge: "north", at: 1, width: 2.0 }] });
-  put("table-meeting", -2.5, -0.6);
+  const { put, hw, hd } = quadrant("l4-sprint", "Sprint Room", "meeting", 1, 1, "wood-walnut");
+  put("table-meeting", -1.6, -0.6);
   for (const x of [-1.1, 0, 1.1]) {
-    put("chair-conference", -2.5 + x, -1.5, 0);
-    put("chair-conference", -2.5 + x, 0.3, PI);
+    put("chair-office", -1.6 + x, -1.6, 0);
+    put("chair-office", -1.6 + x, 0.4, PI);
   }
-  put("display-presentation", -2.5, -hd + 0.15, 0, 0.75);
-  put("rug-lounge", 3.2, 1.8);
-  put("sofa-modern", 3.2, 3.2, PI);
-  put("table-coffee-round", 3.2, 1.6);
-  put("armchair-modern", 1.6, 1.6, PI / 2);
-  put("armchair-modern", 4.8, 1.6, -PI / 2);
-  put("lamp-floor-arc", -hw + 0.6, 3.3, PI / 2);
-  put("plant-floor-large", hw - 0.5, -hd + 0.5);
-  put("plant-floor-medium", -hw + 0.5, -hd + 0.5);
+  put("whiteboard", -1.6, -hd + 0.35, 0);
+  put("sofa-3seat", 3.3, hd - 0.75, PI);
+  put("table-coffee", 3.3, hd - 2.0);
+  put("lamp-floor", hw - 0.5, hd - 0.5);
+  put("plant-floor", hw - 0.55, -hd + 0.55);
+  put("plant-floor", -hw + 0.55, hd - 0.55);
 }
 
 // ═══════════════ People ═══════════════
@@ -173,25 +170,70 @@ const designers: Hire[] = [
   },
 ];
 
+const NO_PUBLISH = "You cannot post, schedule or send anything (no social accounts, email service or video tools are connected): deliver drafts as documents the user publishes themselves.";
+const social: Hire[] = [
+  {
+    name: "Rina Maharani", role: "researcher", model: "executive-assistant", color: "#E1306C", personality: "Platform-native; writes in each network's voice.", skills: ["Social posts", "Instagram", "TikTok", "X", "YouTube"],
+    instructions: `social: turn one idea into ready-to-post drafts for every platform (Instagram, TikTok, X, YouTube, LinkedIn) with captions, hooks, hashtags and length limits respected. ${NO_PUBLISH} ${NO_NET}`,
+  },
+  {
+    name: "Andi Saputra", role: "researcher", model: "polo-man", color: "#0EA5E9", personality: "Sharp editor; every word earns its place.", skills: ["Copywriting", "Landing pages", "Headlines", "Tone of voice"],
+    instructions: `copywriting: rewrite any page or message for clarity and conversion — headline options, body, calls to action — and explain the changes. ${NO_PUBLISH} ${NO_NET}`,
+  },
+  {
+    name: "Maya Anggraini", role: "project-manager", model: "project-manager", color: "#8B5CF6", personality: "Big-picture planner; maps topics before writing.", skills: ["Content strategy", "Topic maps", "Editorial calendar", "Audience research"],
+    instructions: `content-strategy: plan the topic map, audiences, pillars and an editorial calendar, and hand pieces to the right teammate. ${NO_PUBLISH} ${NO_NET}`,
+  },
+  {
+    name: "Bayu Firmansyah", role: "designer", model: "hoodie-man", color: "#EF4444", personality: "Storyteller with a director's eye.", skills: ["Video scripts", "Storyboards", "Shot lists", "Short-form video"],
+    instructions: `video: write video scripts, shot lists and storyboard wireframes (scenes, timing, on-screen text). This office can't record or edit video — say so and deliver the plan for the user's editor. ${NO_NET}`,
+  },
+  {
+    name: "Intan Permata", role: "researcher", model: "sweater-woman", color: "#F59E0B", personality: "Thorough and structured; builds authority pages.", skills: ["Pillar content", "SEO outlines", "Long-form articles", "Internal linking"],
+    instructions: `pillar-content: write hub-and-cluster content — a long pillar page plus cluster article outlines with internal links — from the material you are given. ${NO_PUBLISH} ${NO_NET}`,
+  },
+  {
+    name: "Galih Ramadhan", role: "admin", model: "data-entry", color: "#10B981", personality: "Lifecycle thinker; every email has a job.", skills: ["Email sequences", "Onboarding flows", "Newsletters", "Segmentation"],
+    instructions: `email-sequences: design lifecycle email flows (welcome, onboarding, win-back) — triggers, timing, subject lines and full copy for each email. ${NO_PUBLISH} ${NO_NET}`,
+  },
+];
+
 const GROUPS = [
   { key: "dept-developers", name: "Developers", description: "Ship code faster, from scaffold to QA", people: developers, desks: devDesks },
   { key: "dept-design", name: "Design", description: "UI that never looks templated", people: designers, desks: designDesks },
+  { key: "dept-social", name: "Social & Content", description: "Feed the algorithm on autopilot", people: social, desks: socialDesks },
 ];
+
+function arg(name: string) {
+  const i = process.argv.indexOf(`--${name}`);
+  return i > 0 ? process.argv[i + 1] : undefined;
+}
 
 // ═══════════════ apply ═══════════════
 async function main() {
-  const user = await prisma.user.findUniqueOrThrow({ where: { email: process.env.SEED_USER_EMAIL ?? "dev@nexxus.local" } });
-  const companyId = user.companyId;
-  const office = await prisma.office.findFirst({ where: { companyId, name: "Nexxus HQ" } });
-  if (!office) throw new Error("Nexxus HQ not found — run npm run layout:hq first");
+  const companies = await prisma.company.findMany({ select: { id: true, name: true } });
+  const companyId = companies.length === 1
+    ? companies[0]!.id
+    : (await prisma.user.findUniqueOrThrow({ where: { email: process.env.SEED_USER_EMAIL ?? "dev@nexxus.local" } })).companyId;
+  const user = await prisma.user.findFirstOrThrow({ where: { companyId, role: "OWNER" }, orderBy: { createdAt: "asc" } });
+  const offices = await prisma.office.findMany({ where: { companyId } });
+  const wanted = arg("office");
+  const office = wanted ? offices.find((o) => o.name === wanted) : offices.find((o) => o.name === "Nexxus HQ") ?? (offices.length === 1 ? offices[0] : undefined);
+  if (!office) throw new Error(`Office not found (${wanted ?? "Nexxus HQ / only office"}); offices: ${offices.map((o) => o.name).join(", ") || "none"}`);
+  console.log(`Company ${companies.find((c) => c.id === companyId)?.name ?? companyId}, office "${office.name}"`);
 
   const assets = new Set((await prisma.furnitureAsset.findMany({ select: { id: true } })).map((a) => a.id));
   const missing = [...new Set(objects.filter((o) => !assets.has(o.assetId)).map((o) => o.assetId))];
   if (missing.length) throw new Error(`Unknown assets: ${missing.join(", ")} — run scripts/sync-assets.ts first`);
 
-  let floor = await prisma.floor.findFirst({ where: { officeId: office.id, level: 4 }, include: { rooms: true } });
-  if (floor && (floor.width < 24 || floor.depth < 16)) throw new Error(`L4 is ${floor.width}×${floor.depth} m; this plan needs at least 24×16`);
-  const already = floor?.rooms.some((r) => r.key === "l4-dev-hub");
+  const floor = await prisma.floor.findFirst({ where: { officeId: office.id, level: 4 }, include: { rooms: true } });
+  const below = await prisma.floor.findFirst({ where: { officeId: office.id, level: { lt: 4 } }, orderBy: { level: "desc" } });
+  const size = floor ?? below ?? { width: 24, depth: 16 };
+  if (size.width < 24 || size.depth < 16) throw new Error(`Floor is ${size.width}×${size.depth} m; this plan needs at least 24×16`);
+  // "l4-dev-hub" = the earlier two-department plan (local dev HQ): keep it, add only people/groups.
+  const legacy = floor?.rooms.some((r) => r.key === "l4-dev-hub");
+  if (legacy) socialDesks.length = 0;
+  const already = legacy || floor?.rooms.some((r) => r.key === "l4-developers");
   if (!already) {
     const clash = (floor?.rooms ?? []).flatMap((o) => rooms.filter((r) => Math.min(r.x1, o.x + o.width / 2) - Math.max(r.x0, o.x - o.width / 2) > 0.05 && Math.min(r.z1, o.z + o.depth / 2) - Math.max(r.z0, o.z - o.depth / 2) > 0.05).map((r) => `${r.name} ↔ ${o.name}`));
     if (clash.length) throw new Error(`New rooms would overlap existing ones (nothing changed): ${clash.join(", ")}`);
@@ -204,7 +246,7 @@ async function main() {
 
   if (!already) {
     await prisma.$transaction(async (tx) => {
-      const f = floor ?? (await tx.floor.create({ data: { officeId: office.id, level: 4, name: "L4", elevation: 3 * 3.6, width: 24, depth: 16 }, include: { rooms: true } }));
+      const f = floor ?? (await tx.floor.create({ data: { officeId: office.id, level: 4, name: "L4", elevation: below ? below.elevation + 3.6 : 3 * 3.6, width: size.width, depth: size.depth }, include: { rooms: true } }));
       const ids = new Map<string, string>();
       for (const r of rooms) {
         const created = await tx.room.create({
@@ -220,7 +262,7 @@ async function main() {
       });
       const floors = await tx.floor.findMany({ where: { officeId: office.id }, include: { rooms: true, objects: true } });
       const latest = await tx.officeLayoutVersion.findFirst({ where: { officeId: office.id }, orderBy: { version: "desc" }, select: { version: true } });
-      await tx.officeLayoutVersion.create({ data: { officeId: office.id, version: (latest?.version ?? 0) + 1, note: "L4: Developers Hub + Design Studio departments", snapshot: JSON.parse(JSON.stringify(floors)), createdById: user.id } });
+      await tx.officeLayoutVersion.create({ data: { officeId: office.id, version: (latest?.version ?? 0) + 1, note: "L4: Developers, Design and Social & Content departments + Sprint Room", snapshot: JSON.parse(JSON.stringify(floors)), createdById: user.id } });
     });
     console.log("✓ L4 rooms and furniture added (new layout version)");
   }
