@@ -114,6 +114,19 @@ Because wheels are not separate meshes, **wheel rotation is not possible** with 
   exiting and respawning, and sustained flow. Measured in that run: 307 spawned / 278 exited, mean speed 4.0 m/s
   including signal waits.
 
+### Vehicle lights (2026-12-10, `cityTraffic.ts` turnSignal / createBrakeTracker, `City.tsx` Traffic)
+
+- **Lamps:** headlights, tail lights and turn indicators are placed from each vehicle model's bounding box (models
+  drive along +Z, right = −X). All lamps across all vehicles are one instanced mesh, and the night road pools under
+  the headlights are another, so 2 draw calls in total.
+- **Headlights:** bright at night with an additive light pool on the road ahead; dim lens colour by day.
+- **Brake lights:** on when decelerating faster than 0.8 m/s² or standing at a light, held 0.5 s so they don't flicker.
+- **Indicators:** blink at 1.5 Hz on the side of the turn, from 30 m before the junction through the turn. The side
+  comes from the turn's approach and exit directions.
+- Tests: `vehicle-signals.test.ts` (4). The turn side is checked against the geometry for every turn piece. The brake
+  tracker is checked step by step and against a live 20 s simulation.
+- Browser: 60 lamps and 14 road pools at night; 56 lamps and 0 pools by day; no shader errors.
+
 ## Phase 6 — Characters: finger rigs, new roster, daily outfits (2026-12-09)
 
 **Blender is now connected** (5.2.1 via the MCP addon; addon protocol 16, current 19 — `look` fails, so checks are
@@ -331,4 +344,4 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 ## Not started / open
 
 - Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades.
-- Vehicle headlights/indicators, parking manoeuvres (parked cars are static), pedestrians crossing at zebras.
+- Parking manoeuvres (parked cars are static), pedestrians crossing at zebras.

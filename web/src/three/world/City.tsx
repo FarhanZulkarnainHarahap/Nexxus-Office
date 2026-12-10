@@ -13,7 +13,7 @@ import { dequantize } from "../furniture/GlbModel";
 import { animateMaterial } from "../systems/ambient";
 import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, type CityPlan } from "./cityPlan";
 import { FACADE, GeoBuilder, buildBuildings, buildGround, buildHQGrounds, buildProps, facadeTextures, signalPoles } from "./cityGeometry";
-import { createTrafficSim, signalState, stepTrafficSim, vehiclePose, type VehicleKind } from "./cityTraffic";
+import { createBrakeTracker, createTrafficSim, signalState, stepTrafficSim, turnSignal, vehiclePose, type VehicleKind } from "./cityTraffic";
 import { routePose } from "./simulation";
 
 const VEHICLE_FILE: Record<VehicleKind | "monorail", string> = { 0: "suv", 1: "cargo-truck", 2: "bus", monorail: "monorail" };
@@ -187,18 +187,80 @@ function useVehicleMesh(url: string) {
   }, [scene]);
 }
 
+// Vehicle lamps: [x across width (fraction of half-width), height fraction, front(1)/rear(-1), size]
+const HEAD_Y: Record<VehicleKind, number> = { 0: 0.38, 1: 0.25, 2: 0.2 };
+type LampSlot = "head" | "tail" | "indFront" | "indRear";
+/** Local lamp matrices per vehicle kind from the model's bounding box (models drive along +Z, right = −X). */
+function lampLayout(geometry: THREE.BufferGeometry, kind: VehicleKind) {
+  geometry.computeBoundingBox();
+  const b = geometry.boundingBox!;
+  const w = b.max.x - b.min.x, h = b.max.y - b.min.y, cx = (b.max.x + b.min.x) / 2;
+  const y = b.min.y + h * HEAD_Y[kind];
+  const at = (x: number, yy: number, z: number, sx: number, sy: number) => new THREE.Matrix4().compose(new THREE.Vector3(x, yy, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, 0.04));
+  const side = (s: number, f: number) => cx + s * f * w * 0.5;
+  return {
+    head: [-1, 1].map((s) => at(side(s, 0.72), y, b.max.z + 0.01, 0.24, 0.1)),
+    tail: [-1, 1].map((s) => at(side(s, 0.74), y + h * 0.05, b.min.z - 0.01, 0.2, 0.09)),
+    // index 0 = right side (−X), 1 = left side (+X)
+    indFront: [-1, 1].map((s) => at(side(s, 0.92), y, b.max.z - 0.02, 0.08, 0.07)),
+    indRear: [-1, 1].map((s) => at(side(s, 0.92), y + h * 0.05, b.min.z - 0.02, 0.08, 0.07)),
+    pool: new THREE.Matrix4().compose(new THREE.Vector3(cx, 0.04, b.max.z + 3.4), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2), new THREE.Vector3(Math.max(2.4, w * 1.1), 6, 1)),
+  } satisfies Record<LampSlot, THREE.Matrix4[]> & { pool: THREE.Matrix4 };
+}
+
+const LAMP = {
+  headNight: new THREE.Color(3.2, 3.0, 2.6), headDay: new THREE.Color(0.95, 0.95, 0.9),
+  tailNight: new THREE.Color(1.5, 0.06, 0.05), tailDay: new THREE.Color(0.55, 0.04, 0.05), brake: new THREE.Color(4.2, 0.2, 0.12),
+  indicator: new THREE.Color(3.6, 1.5, 0.08),
+};
+
+/** Soft radial light pool texture for headlight beams on the road (additive, night only). */
+function poolTexture() {
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 128;
+  const g = c.getContext("2d")!;
+  const grad = g.createRadialGradient(32, 112, 4, 32, 70, 70);
+  grad.addColorStop(0, "rgba(255,240,210,0.9)");
+  grad.addColorStop(0.55, "rgba(255,230,190,0.25)");
+  grad.addColorStop(1, "rgba(255,230,190,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const lampM = new THREE.Matrix4();
+
 function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock: { current: number } }) {
   const lod = useVehicleLod();
   const suv = useVehicleMesh(vehicleUrl(0, lod)), truck = useVehicleMesh(vehicleUrl(1, lod)), bus = useVehicleMesh(vehicleUrl(2, lod));
   const refs = [useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null)];
+  const lampRef = useRef<THREE.InstancedMesh>(null), poolRef = useRef<THREE.InstancedMesh>(null);
   const sim = useMemo(() => createTrafficSim(plan, count), [plan, count]);
+  const brakes = useMemo(() => createBrakeTracker(), []);
   const acc = useRef(0);
   const cap = Math.max(4, count + 8);
+  const meshes = [suv, truck, bus];
+  const layouts = useMemo(() => meshes.map((m, k) => (m ? lampLayout(m.geometry, k as VehicleKind) : null)), [suv, truck, bus]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lamp = useMemo(() => ({ geo: new THREE.BoxGeometry(1, 1, 1), mat: new THREE.MeshBasicMaterial({ toneMapped: false }) }), []);
+  const pool = useMemo(() => ({ geo: new THREE.PlaneGeometry(1, 1), mat: new THREE.MeshBasicMaterial({ map: poolTexture(), transparent: true, opacity: 0.32, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }) }), []);
+  useEffect(() => () => { lamp.geo.dispose(); lamp.mat.dispose(); pool.geo.dispose(); pool.mat.map?.dispose(); pool.mat.dispose(); }, [lamp, pool]);
   useFrame((_, dt) => {
+    const t0 = sim.t;
     acc.current += Math.min(dt, 0.25);
     while (acc.current >= 0.05) { stepTrafficSim(sim, 0.05); acc.current -= 0.05; }
     clock.current = sim.t;
+    brakes.update(sim, sim.t - t0);
+    const night = useUI.getState().night;
+    const lamps = lampRef.current, pools = poolRef.current;
     const n = [0, 0, 0];
+    let nl = 0, np = 0;
+    const put = (m: THREE.Matrix4, color: THREE.Color) => {
+      if (!lamps || nl >= lamps.instanceMatrix.count) return;
+      lamps.setMatrixAt(nl, lampM.multiplyMatrices(m4, m));
+      lamps.setColorAt(nl++, color);
+    };
     for (const v of sim.vehicles) {
       const mesh = refs[v.kind]!.current;
       if (!mesh || n[v.kind]! >= cap) continue;
@@ -207,6 +269,18 @@ function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock:
       const i = n[v.kind]!++;
       mesh.setMatrixAt(i, m4);
       if (v.kind !== 2) mesh.setColorAt(i, c3.set((v.kind === 1 ? TRUCK_PAINT : PAINT)[v.id % (v.kind === 1 ? TRUCK_PAINT.length : PAINT.length)]!));
+      const L = layouts[v.kind];
+      if (!L) continue;
+      for (const m of L.head) put(m, night ? LAMP.headNight : LAMP.headDay);
+      const tail = brakes.braking(sim, v) ? LAMP.brake : night ? LAMP.tailNight : LAMP.tailDay;
+      for (const m of L.tail) put(m, tail);
+      const ind = turnSignal(sim, v);
+      if (ind !== 0 && Math.floor(sim.t * 3 + (v.id % 5) * 0.2) % 2 === 0) {
+        const k = ind === 1 ? 0 : 1;
+        put(L.indFront[k]!, LAMP.indicator);
+        put(L.indRear[k]!, LAMP.indicator);
+      }
+      if (night && pools && np < pools.instanceMatrix.count) pools.setMatrixAt(np++, lampM.multiplyMatrices(m4, L.pool));
     }
     refs.forEach((r, k) => {
       const mesh = r.current;
@@ -215,8 +289,16 @@ function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock:
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     });
+    if (lamps) {
+      lamps.count = nl;
+      lamps.instanceMatrix.needsUpdate = true;
+      if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
+    }
+    if (pools) {
+      pools.count = np;
+      pools.instanceMatrix.needsUpdate = true;
+    }
   });
-  const meshes = [suv, truck, bus];
   return (
     <group name="city-traffic">
       {meshes.map((m, k) => m && (
@@ -224,6 +306,10 @@ function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock:
           {k !== 2 && <instancedBufferAttribute attach="instanceColor" args={[new Float32Array(cap * 3).fill(1), 3]} />}
         </instancedMesh>
       ))}
+      <instancedMesh name="vehicle-lamps" ref={lampRef} args={[lamp.geo, lamp.mat, cap * 8]} frustumCulled={false}>
+        <instancedBufferAttribute attach="instanceColor" args={[new Float32Array(cap * 8 * 3).fill(1), 3]} />
+      </instancedMesh>
+      <instancedMesh name="headlight-pools" ref={poolRef} args={[pool.geo, pool.mat, cap]} frustumCulled={false} renderOrder={1} />
     </group>
   );
 }

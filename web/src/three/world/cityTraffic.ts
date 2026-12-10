@@ -308,3 +308,45 @@ export function vehiclePose(sim: TrafficSim, v: CityVehicle) {
 }
 
 export const ROAD_HALF = ROAD_W / 2;
+
+// ───────────────────────── vehicle signals (lights) ─────────────────────────
+
+/**
+ * Turn indicator: +1 right, −1 left, 0 off. On from `warn` metres before a turning junction and
+ * through the turn. Right/left from the turn's approach → exit directions (y-up: right of heading
+ * (fx, fz) is (−fz, fx), i.e. vehicle-local −X since models drive along +Z).
+ */
+export function turnSignal(sim: TrafficSim, v: CityVehicle, warn = 30): -1 | 0 | 1 {
+  const p = sim.pieces[v.piece]!;
+  let turn: Piece | undefined;
+  if (p.kind === "turn") turn = p;
+  else if (p.junction >= 0 && v.plan.length && p.length - v.s < warn) turn = sim.pieces[v.plan[0]!];
+  if (!turn || turn.kind !== "turn" || turn.movement === "straight" || !turn.approachDir) return 0;
+  const [fx, fz] = turn.approachDir, [dx, dz] = turn.dir;
+  const cross = fx * dz - fz * dx;
+  return cross > 0.3 ? 1 : cross < -0.3 ? -1 : 0;
+}
+
+/**
+ * Brake-light state per vehicle: on while decelerating harder than `decel` m/s² or standing
+ * (waiting at a light / in a queue), held for `hold` s so lights don't flicker between frames.
+ */
+export function createBrakeTracker(decel = 0.8, hold = 0.5) {
+  const last = new Map<number, { speed: number; until: number }>();
+  let pruneAt = 0;
+  return {
+    update(sim: TrafficSim, dt: number) {
+      for (const v of sim.vehicles) {
+        const prev = last.get(v.id);
+        const braking = v.speed < 0.2 || (prev != null && dt > 0 && (prev.speed - v.speed) / dt > decel);
+        last.set(v.id, { speed: v.speed, until: braking ? sim.t + hold : prev?.until ?? -1 });
+      }
+      if (sim.t > pruneAt) {
+        const alive = new Set(sim.vehicles.map((v) => v.id));
+        for (const id of last.keys()) if (!alive.has(id)) last.delete(id);
+        pruneAt = sim.t + 5;
+      }
+    },
+    braking: (sim: TrafficSim, v: CityVehicle) => (last.get(v.id)?.until ?? -1) >= sim.t,
+  };
+}
