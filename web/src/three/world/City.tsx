@@ -11,9 +11,10 @@ import * as THREE from "three";
 import { useUI } from "@/stores/ui";
 import { dequantize } from "../furniture/GlbModel";
 import { animateMaterial } from "../systems/ambient";
-import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, type CityPlan } from "./cityPlan";
+import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, rng, type CityPlan } from "./cityPlan";
 import { FACADE, GeoBuilder, buildBuildings, buildGround, buildHQGrounds, buildProps, facadeTextures, signalPoles } from "./cityGeometry";
-import { createBrakeTracker, createTrafficSim, signalState, stepTrafficSim, turnSignal, vehiclePose, type TrafficSim, type VehicleKind } from "./cityTraffic";
+import { addVehicle, createBrakeTracker, createTrafficSim, signalState, stepTrafficSim, turnSignal, vehiclePose, type CityVehicle, type TrafficSim, type VehicleKind } from "./cityTraffic";
+import { arrivalPath, canArrive, canDepart, departurePath, parkingLot, pullOutPath, segPose, type Seg } from "./parking";
 import { routePose, type Point, type Route } from "./simulation";
 import { buildCrossings, mayCross, onRoad, passedOnLoop, type Crossing } from "./crossings";
 
@@ -268,7 +269,7 @@ function Traffic({ sim, count, clock }: { sim: TrafficSim; count: number; clock:
       m4.compose(v3.set(p.x, 0, p.z), q.setFromAxisAngle(up, p.yaw), s3.set(1, 1, 1));
       const i = n[v.kind]!++;
       mesh.setMatrixAt(i, m4);
-      if (v.kind !== 2) mesh.setColorAt(i, c3.set((v.kind === 1 ? TRUCK_PAINT : PAINT)[v.id % (v.kind === 1 ? TRUCK_PAINT.length : PAINT.length)]!));
+      if (v.kind !== 2) mesh.setColorAt(i, c3.set((v.kind === 1 ? TRUCK_PAINT : PAINT)[(v.paint ?? v.id) % (v.kind === 1 ? TRUCK_PAINT.length : PAINT.length)]!));
       const L = layouts[v.kind];
       if (!L) continue;
       for (const m of L.head) put(m, night ? LAMP.headNight : LAMP.headDay);
@@ -314,25 +315,126 @@ function Traffic({ sim, count, clock }: { sim: TrafficSim; count: number; clock:
   );
 }
 
-function ParkedCars({ plan }: { plan: CityPlan }) {
+type Mover = { kind: "depart" | "arrive"; stall: number; paint: number; segs: Seg[]; si: number; d: number; pause: number; speed: number; atKerb: boolean; /** lane s where a departing car joins traffic */ handoff?: number };
+
+/** The +x street lane in front of the car park (hand-off to / take-over from traffic). */
+function lotLane(sim: TrafficSim, laneZ: number, x: number) {
+  return sim.pieces.find((p) => p.kind === "lane" && p.dir[0] === 1 && Math.abs(p.a[1] - laneZ) < 0.6 && p.a[0] <= x && p.b[0] >= x);
+}
+
+/**
+ * HQ car park: parked SUVs plus the occasional car leaving (reverse out → aisle → driveway → waits for
+ * a gap → joins traffic) or arriving (taken over from traffic on the near lane → parks nose-in).
+ */
+function ParkedCars({ plan, sim }: { plan: CityPlan; sim: TrafficSim }) {
   const lod = useVehicleLod();
   const suv = useVehicleMesh(vehicleUrl(0, lod));
   const ref = useRef<THREE.InstancedMesh>(null);
-  const stalls = plan.parking.filter((s) => s.occupied);
-  useLayoutEffect(() => {
+  const lot = useMemo(() => parkingLot(plan), [plan]);
+  // mutable per-frame state lives in a ref (re-created when the plan changes)
+  const stateRef = useRef<{ plan: CityPlan; stalls: { occupied: boolean; reserved: boolean; paint: number }[]; movers: Mover[]; next: number; rand: () => number } | null>(null);
+  const cap = plan.parking.length + 4;
+  useFrame((_, dtRaw) => {
     const mesh = ref.current;
-    if (!mesh) return;
-    stalls.forEach((s, i) => {
-      m4.compose(v3.set(s.x, CURB_H + 0.15, s.z), q.setFromAxisAngle(up, s.yaw), s3.set(1, 1, 1));
-      mesh.setMatrixAt(i, m4);
-      mesh.setColorAt(i, c3.set(PAINT[Math.floor(s.tint * PAINT.length)]!));
+    if (!mesh || !lot) return;
+    const dt = Math.min(dtRaw, 0.25);
+    if (stateRef.current?.plan !== plan) {
+      stateRef.current = { plan, stalls: plan.parking.map((x) => ({ occupied: x.occupied, reserved: false, paint: Math.floor(x.tint * PAINT.length) % PAINT.length })), movers: [], next: sim.t + 25, rand: rng(plan.seed ^ 0x9a4c) };
+    }
+    const st = stateRef.current;
+    // ── schedule a manoeuvre every 20–45 s of simulated time ──
+    if (sim.t >= st.next) {
+      st.next = sim.t + 5; // retry soon if nothing was possible
+      const occupied = st.stalls.filter((x) => x.occupied).length / Math.max(1, st.stalls.length);
+      const tryArrive = occupied < 0.85 && (occupied < 0.35 || st.rand() < 0.5);
+      if (tryArrive) {
+        const free = st.stalls.map((x, i) => i).filter((i) => !st.stalls[i]!.occupied && !st.stalls[i]!.reserved && canArrive(lot, plan.parking[i]!.x));
+        const lane = lotLane(sim, lot.laneZ, lot.dwX - 10);
+        const cand = lane && sim.vehicles.find((v: CityVehicle) => {
+          if (v.kind !== 0 || v.piece !== lane.id) return false;
+          const x = lane.a[0] + v.s;
+          if (x < lot.dwX - 35 || x > lot.dwX - 8) return false;
+          // nobody close behind (they would not see the slower turning car)
+          return !sim.vehicles.some((o) => o !== v && o.piece === lane.id && o.s < v.s && v.s - o.s < 25);
+        });
+        if (free.length && lane && cand) {
+          const i = free[Math.floor(st.rand() * free.length)]!;
+          sim.vehicles.splice(sim.vehicles.indexOf(cand), 1);
+          st.stalls[i]!.reserved = true;
+          st.movers.push({ kind: "arrive", stall: i, paint: (cand.paint ?? cand.id) % PAINT.length, segs: arrivalPath(lot, lane.a[0] + cand.s, plan.parking[i]!.x), si: 0, d: 0, pause: 0, speed: Math.max(2.6, cand.speed), atKerb: false });
+          st.next = sim.t + 20 + st.rand() * 25;
+        }
+      } else {
+        const busy = st.movers.length > 1;
+        const occ = st.stalls.map((x, i) => i).filter((i) => st.stalls[i]!.occupied && !st.stalls[i]!.reserved && canDepart(lot, plan.parking[i]!.x));
+        if (!busy && occ.length) {
+          const i = occ[Math.floor(st.rand() * occ.length)]!;
+          st.stalls[i]!.occupied = false;
+          st.movers.push({ kind: "depart", stall: i, paint: st.stalls[i]!.paint, segs: departurePath(lot, plan.parking[i]!.x), si: 0, d: 0, pause: 0.6, speed: 0, atKerb: false });
+          st.next = sim.t + 20 + st.rand() * 25;
+        }
+      }
+    }
+    // ── advance movers ──
+    let n = 0;
+    const keep: Mover[] = [];
+    for (const m of st.movers) {
+      let done = false;
+      if (m.pause > 0) m.pause -= dt;
+      else if (m.atKerb) {
+        const { seg, handoffX } = pullOutPath(lot);
+        const lane = lotLane(sim, lot.laneZ, handoffX);
+        const clear = lane && !sim.vehicles.some((o) => o.piece === lane.id && Math.abs(lane.a[0] + o.s - handoffX + 11) < 19);
+        if (lane && clear) { m.segs = [seg]; m.si = 0; m.d = 0; m.atKerb = false; m.speed = 2; m.handoff = handoffX - lane.a[0]; }
+      } else {
+        const s = m.segs[m.si]!;
+        const target = s.rev ? 1.3 : m.kind === "arrive" && m.si === 0 && m.segs.length > 5 ? Math.max(2.6, m.speed - 3 * dt) : 2.6;
+        m.speed = m.speed < target ? Math.min(target, m.speed + 1.5 * dt) : target;
+        m.d += m.speed * dt;
+        if (m.d >= s.length) {
+          m.si++;
+          m.d = 0;
+          const nx = m.segs[m.si];
+          if (nx && nx.rev !== s.rev) { m.pause = 0.8; m.speed = 0; }
+          if (!nx) {
+            const handoff = m.handoff;
+            if (m.kind === "arrive") { const x = st.stalls[m.stall]!; x.occupied = true; x.reserved = false; x.paint = m.paint; done = true; }
+            else if (handoff != null) {
+              const lane = lotLane(sim, lot.laneZ, lot.dwX + 5)!;
+              const v = addVehicle(sim, lane.id, handoff, 0, m.paint);
+              v.speed = 2;
+              done = true;
+            } else { m.atKerb = true; m.si = m.segs.length - 1; m.d = m.segs[m.si]!.length; }
+          }
+        }
+      }
+      if (done) continue;
+      keep.push(m);
+      const s = m.segs[Math.min(m.si, m.segs.length - 1)]!;
+      const p = segPose(s, m.d, lot);
+      m4.compose(v3.set(p.x, p.y, p.z), q.setFromAxisAngle(up, p.yaw), s3.set(1, 1, 1));
+      mesh.setMatrixAt(n, m4);
+      mesh.setColorAt(n++, c3.set(PAINT[m.paint]!));
+    }
+    st.movers = keep;
+    plan.parking.forEach((stall, i) => {
+      const x = st.stalls[i]!;
+      if (!x.occupied || n >= cap) return;
+      m4.compose(v3.set(stall.x, CURB_H + 0.15, stall.z), q.setFromAxisAngle(up, stall.yaw), s3.set(1, 1, 1));
+      mesh.setMatrixAt(n, m4);
+      mesh.setColorAt(n++, c3.set(PAINT[x.paint]!));
     });
+    mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [stalls, suv]);
-  if (!suv || !stalls.length) return null;
-  return <instancedMesh key={String(lod)} ref={ref} args={[suv.geometry, suv.material, stalls.length]} castShadow />;
+    mesh.userData.parking = st; // diagnostics (QA scripts)
+  });
+  if (!suv || !plan.parking.length) return null;
+  return (
+    <instancedMesh name="car-park" key={String(lod)} ref={ref} args={[suv.geometry, suv.material, cap]} castShadow frustumCulled={false}>
+      <instancedBufferAttribute attach="instanceColor" args={[new Float32Array(cap * 3).fill(1), 3]} />
+    </instancedMesh>
+  );
 }
 
 function Monorail({ plan }: { plan: CityPlan }) {
@@ -529,7 +631,7 @@ export function City({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: num
       <Pedestrians plan={plan} count={walkers} sim={sim} />
       <Suspense fallback={null}>
         <Traffic sim={sim} count={vehicles} clock={clock} />
-        <ParkedCars plan={plan} />
+        <ParkedCars plan={plan} sim={sim} />
         <Monorail plan={plan} />
       </Suspense>
     </group>

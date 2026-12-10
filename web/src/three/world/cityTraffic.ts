@@ -38,6 +38,8 @@ export type CityVehicle = {
   box: number; // junction id occupied (−1 none)
   turn: number; // turn piece taken through `box`
   hold: boolean; // must stop at the current stop line this step
+  /** Body paint index (kept when a parked car joins traffic); default derives from id. */
+  paint?: number;
 };
 export type TrafficSim = {
   t: number; pieces: Piece[]; vehicles: CityVehicle[]; nextId: number; spawnClock: number; target: number; rand: () => number; junctions: CityPlan["junctions"]; exited: number; spawned: number;
@@ -167,11 +169,13 @@ function pickKind(r: () => number): VehicleKind {
   return x < 0.74 ? 0 : x < 0.9 ? 1 : 2;
 }
 
-function addVehicle(sim: TrafficSim, piece: number, s: number, kind: VehicleKind) {
-  const v: CityVehicle = { id: sim.nextId++, kind, length: VEHICLE_LENGTH[kind], piece, s, speed: 0, desired: kind === 2 ? 7 : kind === 1 ? 8 : 8.5 + sim.rand() * 3, plan: [], committed: false, box: -1, turn: -1, hold: false };
+/** Adds a vehicle at `s` on a lane (spawns and parking-lot hand-offs). Returns it. */
+export function addVehicle(sim: TrafficSim, piece: number, s: number, kind: VehicleKind, paint?: number) {
+  const v: CityVehicle = { paint, id: sim.nextId++, kind, length: VEHICLE_LENGTH[kind], piece, s, speed: 0, desired: kind === 2 ? 7 : kind === 1 ? 8 : 8.5 + sim.rand() * 3, plan: [], committed: false, box: -1, turn: -1, hold: false };
   planAhead(sim, v);
   sim.vehicles.push(v);
   sim.spawned++;
+  return v;
 }
 
 /** When on a lane that ends at a junction, choose the movement (60 % straight, 20 % each turn). */

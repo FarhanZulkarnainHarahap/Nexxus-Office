@@ -141,6 +141,20 @@ Because wheels are not separate meshes, **wheel rotation is not possible** with 
 - Browser (medium preset, about 1 fps headless): walkers waited, then crossed with position logged every 5 s. Zebra
   occupancy was released when they reached the far kerb. No page errors.
 
+### HQ car park manoeuvres (2026-12-10, `three/world/parking.ts`, `City.tsx` ParkedCars)
+
+- Every 20–45 s of simulated time one car leaves or arrives. Occupancy is kept between about 35% and 85%.
+- **Leaving:** the car reverses out in an arc (with a short stop before changing direction), drives along the aisle and
+  down the driveway, and waits at the kerb until the near lane is clear (nothing from 30 m behind to 8 m ahead). Then
+  it pulls out and joins the traffic simulation as a normal vehicle, keeping its paint colour.
+- **Arriving:** an SUV on the near lane before the driveway (with no car close behind it) is taken out of traffic. It
+  slows, turns into the driveway, drives along the aisle and parks nose-in like the others.
+- Stalls too close to the driveway for these fixed paths stay static.
+- Tests: `parking.test.ts` (4): lot geometry; every departure and arrival path is continuous with no heading snaps;
+  paths start and end at the parked pose, on the lane, and at road level after the kerb ramp.
+- Browser (low preset): one full departure (reverse → aisle → driveway → hand-off into traffic) and one full arrival
+  (lane → stall #10) were logged step by step. No page errors.
+
 ## Phase 6 — Characters: finger rigs, new roster, daily outfits (2026-12-09)
 
 **Blender is now connected** (5.2.1 via the MCP addon; addon protocol 16, current 19 — `look` fails, so checks are
@@ -358,4 +372,3 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 ## Not started / open
 
 - Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades.
-- Parking manoeuvres (parked cars are static).
