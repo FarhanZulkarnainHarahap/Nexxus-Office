@@ -14,6 +14,9 @@ import { cn, timeAgo } from "@/lib/utils";
 import { postGroupMessage, useCommands, useGroupMessages, useGroups, useWorldClock, type GroupMessage } from "@/services/commands";
 import { useMe } from "@/services/queries";
 import { useGroupRead } from "@/stores/group-read";
+import { Uploader } from "@/components/app/uploader";
+import { ArtifactCard } from "@/components/chat/artifact-card";
+import type { FileItem } from "@/services/queries";
 
 const SHIFT_LABEL = { "working-hours": "Working hours", "off-duty": "Off duty", overtime: "Overtime (recalled)", "ended-by-ceo": "Day ended by CEO" } as const;
 const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -36,6 +39,8 @@ export default function GroupChatPage() {
   const [replyTo, setReplyTo] = useState<GroupMessage | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<FileItem[]>([]);
+  const [showUploader, setShowUploader] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const byId = useMemo(() => new Map((messages ?? []).map((m) => [m.id, m])), [messages]);
@@ -49,13 +54,15 @@ export default function GroupChatPage() {
   }, [groupId, latest, markRead]);
 
   async function send() {
-    if (!groupId || !text.trim() || sending) return;
+    if (!groupId || (!text.trim() && !attachments.length) || sending) return;
     setSending(true);
     setError(null);
     try {
-      await postGroupMessage(groupId, text.trim(), replyTo?.id);
+      await postGroupMessage(groupId, text.trim(), replyTo?.id, attachments.map(file => file.id));
       setText("");
       setReplyTo(null);
+      setAttachments([]);
+      setShowUploader(false);
       await Promise.all([qc.invalidateQueries({ queryKey: ["group-messages", groupId] }), qc.invalidateQueries({ queryKey: ["commands"] }), qc.invalidateQueries({ queryKey: ["groups"] })]);
     } catch (e) { setError(e instanceof Error ? e.message : "Failed to send"); } finally { setSending(false); }
   }
@@ -139,6 +146,7 @@ export default function GroupChatPage() {
                       </div>
                       {reply && <p className="mt-0.5 truncate border-l-2 border-line pl-2 text-[11px] text-subtle">↪ {reply.content}</p>}
                       <p className="mt-0.5 text-[13px] whitespace-pre-wrap">{m.content}</p>
+                      {m.attachments?.map(attachment => <ArtifactCard key={attachment.id} file={attachment.file} />)}
                       {cmd && <div className="mt-1.5 max-w-md"><CommandCard command={cmd} /></div>}
                     </div>
                   </div>
@@ -153,10 +161,12 @@ export default function GroupChatPage() {
                 </div>
               )}
               <div className="flex items-center gap-1.5">
-                <button type="button" disabled title="Attachments are not available in group chat yet" className="flex size-7 items-center justify-center text-subtle opacity-40"><Paperclip className="size-3.5" /></button>
+                <button type="button" onClick={() => setShowUploader(value => !value)} title="Attach files" className="flex size-7 items-center justify-center text-subtle hover:text-fg"><Paperclip className="size-3.5" /></button>
                 <Input value={text} onChange={(e) => setText(e.target.value)} placeholder={`Message ${group?.name ?? ""} — commands like “Semua kembali ke meja kerja” are executed`} className="flex-1" aria-label="Message" />
-                <Button type="submit" variant="primary" size="icon-sm" disabled={!text.trim() || sending} aria-label="Send"><ArrowUp className="size-4" /></Button>
+                <Button type="submit" variant="primary" size="icon-sm" disabled={(!text.trim() && !attachments.length) || sending} aria-label="Send"><ArrowUp className="size-4" /></Button>
               </div>
+              {showUploader && <div className="mt-2"><Uploader compact onFiles={files => setAttachments(current => [...current, ...files].slice(0, 10))} /></div>}
+              {attachments.length > 0 && <div className="mt-2 flex flex-wrap gap-1">{attachments.map(file => <span key={file.id} className="inline-flex max-w-full items-center gap-1 rounded bg-surface px-2 py-1 text-[10px]"><span className="truncate">{file.name}</span><button type="button" aria-label={`Remove ${file.name}`} onClick={() => setAttachments(current => current.filter(item => item.id !== file.id))}><X className="size-3" /></button></span>)}</div>}
               {error && <p className="mt-1 text-[11px] text-danger">{error}</p>}
             </form>
           </section>

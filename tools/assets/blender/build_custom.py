@@ -51,6 +51,13 @@ def M():
         "concrete": mat("Concrete", tex="concrete_tiles_02", rough=0.8),
         "planter": mat("PlanterBlack", color="#1d1c22", rough=0.6),
         "soil": mat("Soil", color="#2e2219", rough=1.0),
+        # modern upholstery palette (office: warm grey, charcoal, teal, sage, mustard)
+        "fab_warm": mat("FabricWarmGrey", color="#a8a197", tex="fabric_pattern_05", normal_only=True, rough=0.93),
+        "fab_char": mat("FabricCharcoal", color="#3f4147", tex="fabric_pattern_05", normal_only=True, rough=0.93),
+        "fab_teal": mat("FabricTeal", color="#4f7a80", tex="fabric_pattern_05", normal_only=True, rough=0.93),
+        "fab_sage": mat("FabricSage", color="#8d9f88", tex="fabric_pattern_05", normal_only=True, rough=0.93),
+        "fab_mustard": mat("FabricMustard", color="#c39a43", tex="fabric_pattern_05", normal_only=True, rough=0.93),
+        "shell": mat("ShellMatte", color="#ebe5db", rough=0.55),
     }
 
 
@@ -740,6 +747,277 @@ def art_frame(variant=1):
     return [ob, cv]
 
 
+# ───────────────────────── modern seating & tables (replace the classic Poly Haven pieces) ─────────────────────────
+# Same asset ids so existing office layouts keep working; seat heights match the seat metadata (0.45 m sofas).
+# Blender space: front = -Y (exports as glTF +Z, the seats' facing 0).
+
+def _sofa(W, D, H, n, fabric, legs="oak"):
+    m = M()
+    g, up = MB(), MB()
+    lh, arm, back = 0.13, 0.15, 0.17
+    up.box2((-W / 2, -D / 2, lh), (W / 2, D / 2, 0.30), m[fabric], bev=0.02, seg=3)  # base
+    for s in (-1, 1):  # slim straight arms
+        up.box((s * (W / 2 - arm / 2), 0, (lh + 0.60) / 2), (arm, D, 0.60 - lh), m[fabric], bev=0.035, seg=4)
+    inner = W - 2 * arm
+    up.box((0, D / 2 - back / 2, (0.30 + H) / 2), (inner, back, H - 0.30), m[fabric], bev=0.04, seg=4)
+    cw = inner / n
+    for k in range(n):  # seat + back cushions
+        x = -inner / 2 + cw * (k + 0.5)
+        up.box((x, -0.02 - back / 2 + 0.02, 0.375), (cw - 0.012, D - back - 0.02, 0.15), m[fabric], bev=0.045, seg=4)
+        up.box((x, D / 2 - back - 0.055, 0.45 + (H - 0.52) / 2), (cw - 0.03, 0.12, H - 0.52), m[fabric], bev=0.05, seg=4, rot=(-0.14, 0, 0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            x, y = sx * (W / 2 - 0.07), sy * (D / 2 - 0.07)
+            if legs == "oak":
+                g.cyl((x, y, lh / 2), 0.022, lh, m["oak"], seg=16, r2=0.016)
+            else:
+                g.cyl((x, y, lh / 2), 0.012, lh, m["black_metal"], seg=12)
+    return [up.to_object("SofaUpholstery", uv_scale=0.5), g.to_object("SofaLegs")]
+
+
+def sofa_modern_2seat():
+    return _sofa(1.60, 0.70, 0.80, 2, "fab_warm", "oak")
+
+
+def sofa_modern_low():
+    return _sofa(1.80, 0.82, 0.74, 2, "fab_teal", "oak")
+
+
+def sofa_modular_3seat():
+    return _sofa(2.72, 0.92, 0.82, 3, "fab_char", "metal")
+
+
+def ottoman_block():
+    m = M()
+    up, g = MB(), MB()
+    up.box((0, 0, 0.25), (0.86, 0.60, 0.36), m["fab_mustard"], bev=0.06, seg=5)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            g.cyl((sx * 0.36, sy * 0.23, 0.035), 0.02, 0.07, m["oak"], seg=14, r2=0.016)
+    return [up.to_object("OttomanTop", uv_scale=0.5), g.to_object("OttomanLegs")]
+
+
+def lounge_armchair():
+    """Low modern lounge chair: oak side frames, teal cushions, gentle recline."""
+    m = M()
+    wood, up = MB(), MB()
+    W, D = 0.80, 0.76
+    for s in (-1, 1):
+        x = s * (W / 2 - 0.03)
+        wood.tube([(x, -D / 2 + 0.04, 0.0), (x, -D / 2 + 0.06, 0.58), (x, D / 2 - 0.10, 0.58)], 0.022, m["oak"], seg=12)
+        wood.tube([(x, D / 2 - 0.04, 0.0), (x, D / 2 - 0.08, 0.30)], 0.022, m["oak"], seg=12)
+        wood.tube([(x, -D / 2 + 0.05, 0.22), (x, D / 2 - 0.06, 0.22)], 0.018, m["oak"], seg=10)
+    up.box((0, -0.03, 0.34), (W - 0.12, D - 0.16, 0.14), m["fab_teal"], bev=0.045, seg=4)
+    up.box((0, D / 2 - 0.13, 0.66), (W - 0.12, 0.13, 0.62), m["fab_teal"], bev=0.05, seg=4, rot=(-0.22, 0, 0))
+    return [wood.to_object("ArmchairFrame"), up.to_object("ArmchairCushions", uv_scale=0.5)]
+
+
+def chair_shell():
+    """Modern upholstered dining chair: sage seat and back pad on a slim oak frame."""
+    m = M()
+    up, wood = MB(), MB()
+    for sx in (-1, 1):
+        wood.tube([(sx * 0.20, -0.20, 0.0), (sx * 0.19, -0.19, 0.42)], 0.016, m["oak"], seg=12)  # front legs
+        wood.tube([(sx * 0.20, 0.22, 0.0), (sx * 0.19, 0.19, 0.42), (sx * 0.19, 0.23, 0.84)], 0.016, m["oak"], seg=12)  # back legs → posts
+    wood.box((0, 0.225, 0.80), (0.40, 0.024, 0.07), m["oak"], bev=0.008, seg=2, rot=(-0.12, 0, 0))  # top rail
+    wood.box((0, 0.0, 0.405), (0.40, 0.40, 0.03), m["oak"], bev=0.006, seg=2)  # seat frame
+    up.box((0, -0.01, 0.445), (0.46, 0.44, 0.06), m["fab_sage"], bev=0.025, seg=4)  # seat pad (top 0.475)
+    up.box((0, 0.205, 0.64), (0.42, 0.05, 0.26), m["fab_sage"], bev=0.022, seg=4, rot=(-0.12, 0, 0))  # back pad
+    return [up.to_object("DiningChairPads", uv_scale=0.5), wood.to_object("DiningChairFrame", uv_scale=0.6)]
+
+
+def table_round_modern():
+    """Round dining table: oak top on a black tulip pedestal (seats four)."""
+    m = M()
+    top, base = MB(), MB()
+    top.cyl((0, 0, 0.742), 0.66, 0.036, m["oak"], seg=64)
+    base.cyl((0, 0, 0.012), 0.30, 0.024, m["black_metal"], seg=48)
+    base.cyl((0, 0, 0.36), 0.05, 0.68, m["black_metal"], seg=24, r2=0.035)
+    base.cyl((0, 0, 0.705), 0.16, 0.03, m["black_metal"], seg=32)
+    return [top.to_object("TableTop", uv_scale=0.7), base.to_object("TableBase")]
+
+
+def bar_stool_modern():
+    """Counter stool: round upholstered seat, black splayed legs, footrest ring."""
+    m = M()
+    up, met = MB(), MB()
+    up.cyl((0, 0, 0.735), 0.19, 0.05, m["fab_char"], seg=40)
+    met.cyl((0, 0, 0.70), 0.17, 0.02, m["black_metal"], seg=32)
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        met.tube([(math.cos(a) * 0.22, math.sin(a) * 0.22, 0.0), (math.cos(a) * 0.13, math.sin(a) * 0.13, 0.70)], 0.013, m["black_metal"], seg=10)
+    ring = [(math.cos(t) * 0.185, math.sin(t) * 0.185, 0.27) for t in (2 * math.pi * i / 32 for i in range(33))]
+    met.tube(ring, 0.009, m["black_metal"], seg=8)
+    return [up.to_object("StoolSeat", uv_scale=0.4), met.to_object("StoolFrame")]
+
+
+def books_modern():
+    """Row of contemporary hardcovers in the office palette with a black metal bookend."""
+    m = M()
+    cols = ["#1f3a5f", "#4f7a80", "#c39a43", "#b4553f", "#ebe5db", "#5b5f68", "#8d9f88", "#2b2f36"]
+    g = MB()
+    x, i = -0.26, 0
+    rnd = [0.21, 0.235, 0.19, 0.225, 0.2, 0.24, 0.215, 0.185, 0.23, 0.205, 0.22, 0.195]
+    thick = [0.03, 0.042, 0.026, 0.036, 0.03, 0.045, 0.028, 0.034, 0.038, 0.027, 0.032, 0.04]
+    for h, t in zip(rnd, thick):
+        c = cols[i % len(cols)]
+        g.box((x + t / 2, 0, h / 2), (t - 0.002, 0.15, h), mat(f"Book{i}", color=c, rough=0.6), bev=0.003, seg=1)
+        x += t; i += 1
+    g.box((x + 0.004, 0, 0.09), (0.008, 0.14, 0.18), m["black_metal"])
+    g.box((x + 0.045, 0, 0.003), (0.09, 0.14, 0.006), m["black_metal"])
+    return [g.to_object("Books")]
+
+
+# ───────────────────────── new modern pieces: phone booth, bean bag, pendant lamp ─────────────────────────
+
+def phone_booth():
+    """Single-person acoustic booth: charcoal felt shell, teal lining, glass door, oak shelf, LED ceiling panel, stool."""
+    m = M()
+    shell, lining, glass, frame, wood, led = MB(), MB(), MB(), MB(), MB(), MB()
+    W, D, H, t = 1.0, 1.0, 2.2, 0.06
+    shell.box((0, D / 2 - t / 2, H / 2), (W, t, H), m["fab_char"], bev=0.012, seg=2)  # back
+    for s in (-1, 1):
+        shell.box((s * (W / 2 - t / 2), 0, H / 2), (t, D, H), m["fab_char"], bev=0.012, seg=2)  # sides
+    shell.box((0, 0, H - 0.05), (W, D, 0.10), m["fab_char"], bev=0.015, seg=2)  # roof
+    frame.box((0, 0, 0.025), (W, D, 0.05), m["black_metal"])  # plinth
+    lining.box((0, D / 2 - t - 0.012, 1.15), (W - 2 * t - 0.02, 0.024, 1.9), m["fab_teal"], bev=0.006, seg=2)
+    for s in (-1, 1):
+        lining.box((s * (W / 2 - t - 0.012), 0.02, 1.15), (0.024, D - t - 0.06, 1.9), m["fab_teal"], bev=0.006, seg=2)
+    # glass door with black frame + vertical bar handle
+    glass.box((0, -D / 2 + 0.02, 1.1), (W - 2 * t - 0.02, 0.012, 2.0), m["glass"])
+    for z in (0.08, 2.11):
+        frame.box((0, -D / 2 + 0.02, z), (W - 2 * t, 0.04, 0.04), m["black_metal"])
+    for s in (-1, 1):
+        frame.box((s * (W / 2 - t - 0.01), -D / 2 + 0.02, 1.1), (0.03, 0.04, 2.06), m["black_metal"])
+    frame.cyl((W / 2 - t - 0.09, -D / 2 - 0.01, 1.05), 0.012, 0.55, m["black_metal"], seg=12)
+    wood.box((0, D / 2 - t - 0.16, 1.02), (W - 2 * t - 0.04, 0.30, 0.035), m["oak"], bev=0.008, seg=2)  # shelf desk
+    wood.cyl((0, -0.05, 0.24), 0.17, 0.05, m["oak"], seg=32)  # stool seat
+    frame.cyl((0, -0.05, 0.11), 0.025, 0.2, m["black_metal"], seg=12)
+    frame.cyl((0, -0.05, 0.06), 0.14, 0.012, m["black_metal"], seg=24)
+    led.box((0, 0.0, H - 0.105), (W - 2 * t - 0.12, D - t - 0.2, 0.012), m["led_white"])
+    return [shell.to_object("BoothShell", uv_scale=0.5), lining.to_object("BoothLining", uv_scale=0.5), glass.to_object("BoothGlass"),
+            frame.to_object("BoothFrame"), wood.to_object("BoothWood", uv_scale=0.6), led.to_object("BoothLight")]
+
+
+def bean_bag():
+    """Soft bean bag; colour via the BeanFabric material option (cream base, tinted per choice)."""
+    m = M()
+    fab = mat("BeanFabric", color="#efe9dc", tex="fabric_pattern_05", normal_only=True, rough=0.95)
+    g = MB()
+    g.sph((0, -0.02, 0.22), 0.43, fab, scale=(1.0, 1.06, 0.52), sub=4)  # seat
+    g.sph((0, 0.17, 0.38), 0.4, fab, scale=(0.98, 0.62, 0.92), sub=4)  # back, merged into the seat
+    g.sph((0, -0.05, 0.3), 0.3, fab, scale=(1.0, 0.9, 0.35), sub=3)  # sunken seat cushion
+    del m
+    return [g.to_object("BeanBag", uv_scale=0.4)]
+
+
+def lamp_pendant():
+    """Pendant: black dome shade with brass inside, warm bulb, cord and ceiling canopy (hangs 0.95 m)."""
+    m = M()
+    g, glow = MB(), MB()
+    g.cyl((0, 0, 0.94), 0.06, 0.02, m["black_metal"], seg=24)  # canopy
+    g.cyl((0, 0, 0.6), 0.004, 0.68, m["black_metal"], seg=8)  # cord
+    g.cyl((0, 0, 0.25), 0.035, 0.04, m["black_metal"], seg=16)  # socket cap
+    g.cyl((0, 0, 0.11), 0.24, 0.2, m["black_metal"], r2=0.05, seg=48, caps=False)  # dome (outside)
+    g.cyl((0, 0, 0.112), 0.236, 0.196, m["gold"], r2=0.047, seg=48, caps=False)  # brass lining
+    glow.sph((0, 0, 0.1), 0.055, m["shade"], sub=3)
+    return [g.to_object("PendantLamp"), glow.to_object("PendantBulb")]
+
+
+# ───────────────────────── modern replacements for the remaining vintage Poly Haven pieces ─────────────────────────
+
+def lounge_tub_chair():
+    """Tub lounge chair: cream boucle barrel shell wrapping a deep seat cushion, slim black legs (seat top 0.42)."""
+    m = M()
+    up, leg = MB(), MB()
+    R, n = 0.37, 13
+    for i in range(n):
+        th = math.radians(-112 + 224 * i / (n - 1))
+        x, y = R * math.sin(th), R * math.cos(th) + 0.02
+        h = 0.60 + 0.17 * max(0.0, math.cos(th)) ** 0.8  # taller at the back, lower arms
+        up.box((x, y, (0.2 + h) / 2), (2 * R * math.sin(math.radians(224 / (n - 1)) / 2) + 0.05, 0.12, h - 0.2), m["fab_warm"], bev=0.05, seg=4, rot=(0, 0, -th))
+    up.cyl((0, 0.0, 0.27), 0.36, 0.14, m["fab_warm"], seg=48)  # seat base
+    up.cyl((0, -0.03, 0.385), 0.31, 0.07, m["fab_warm"], seg=48)  # seat cushion (top ≈ 0.42)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            leg.cyl((sx * 0.24, sy * 0.24 + 0.01, 0.1), 0.014, 0.2, m["black_metal"], seg=12, r2=0.01)
+    return [up.to_object("TubChairUpholstery", uv_scale=0.5), leg.to_object("TubChairLegs")]
+
+
+def side_table_round():
+    """Round side table: oak top on a black steel pedestal with a disc foot."""
+    m = M()
+    top, base = MB(), MB()
+    top.cyl((0, 0, 0.515), 0.24, 0.03, m["oak"], seg=48)
+    base.cyl((0, 0, 0.26), 0.018, 0.5, m["black_metal"], seg=16)
+    base.cyl((0, 0, 0.008), 0.17, 0.016, m["black_metal"], seg=40)
+    base.cyl((0, 0, 0.492), 0.08, 0.016, m["black_metal"], seg=24)
+    return [top.to_object("SideTableTop", uv_scale=0.6), base.to_object("SideTableBase")]
+
+
+def coffee_table_marble_modern():
+    """Low square coffee table: bevelled white stone slab on a black steel sled frame with an oak lower shelf."""
+    m = M()
+    top, frame, wood = MB(), MB(), MB()
+    W, H = 1.05, 0.38
+    stone = mat("WhiteStone", color="#e9e6e0", rough=0.22, coat=0.35)
+    top.box((0, 0, H - 0.02), (W, W, 0.04), stone, bev=0.012, seg=3)
+    for s in (-1, 1):
+        x = s * (W / 2 - 0.06)
+        frame.tube([(x, -W / 2 + 0.06, 0.01), (x, W / 2 - 0.06, 0.01)], 0.012, m["black_metal"], seg=10)  # runners
+        for sy in (-1, 1):
+            frame.tube([(x, sy * (W / 2 - 0.06), 0.01), (x, sy * (W / 2 - 0.06), H - 0.04)], 0.012, m["black_metal"], seg=10)
+        frame.tube([(x, -W / 2 + 0.06, H - 0.04), (x, W / 2 - 0.06, H - 0.04)], 0.012, m["black_metal"], seg=10)
+    for sy in (-1, 1):
+        frame.tube([(-W / 2 + 0.06, sy * (W / 2 - 0.06), H - 0.04), (W / 2 - 0.06, sy * (W / 2 - 0.06), H - 0.04)], 0.012, m["black_metal"], seg=10)
+    wood.box((0, 0, 0.12), (W - 0.16, W - 0.2, 0.025), m["oak"], bev=0.006, seg=2)
+    for s in (-1, 1):
+        frame.tube([(s * (W / 2 - 0.06), 0, 0.12), (s * (W / 2 - 0.08), 0, 0.12)], 0.01, m["black_metal"], seg=8)
+    return [top.to_object("CoffeeTableTop", uv_scale=0.8), frame.to_object("CoffeeTableFrame"), wood.to_object("CoffeeTableShelf", uv_scale=0.6)]
+
+
+def coffee_station_cart():
+    """Mobile coffee station: white lacquer cabinet with oak worktop on black castors, espresso machine,
+    grinder, cup stack and a black back panel with a small menu screen. Baristas stand at the front (−Y)."""
+    m = M()
+    cab, wood, met, app, cer = MB(), MB(), MB(), MB(), MB()
+    W, D, H = 1.5, 0.6, 0.9
+    cab.box((0, 0, 0.09 + (H - 0.12) / 2), (W, D, H - 0.12), m["white"], bev=0.012, seg=2)
+    for x in (-W / 4, W / 4):  # door split + slim black pulls
+        cab.box((x + (0.01 if x < 0 else -0.01), -D / 2 - 0.001, 0.5), (0.004, 0.004, 0.62), m["grey"])
+        met.box((x - 0.06 if x < 0 else x + 0.06, -D / 2 - 0.012, 0.62), (0.012, 0.02, 0.2), m["black_metal"])
+    wood.box((0, 0, H - 0.015), (W + 0.04, D + 0.04, 0.03), m["oak"], bev=0.006, seg=2)
+    met.box((0, 0, 0.075), (W - 0.02, D - 0.02, 0.03), m["black_metal"])
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            met.cyl((sx * (W / 2 - 0.08), sy * (D / 2 - 0.08), 0.03), 0.03, 0.035, m["rubber"], seg=16)
+    # back panel with menu screen and a rail for cups
+    met.box((0, D / 2 - 0.02, H + 0.28), (W, 0.03, 0.56), m["black_metal"], bev=0.004, seg=1)
+    met.box((0.42, D / 2 - 0.04, H + 0.36), (0.5, 0.004, 0.28), screen("dash"))
+    met.cyl((-0.2, D / 2 - 0.08, H + 0.44), 0.008, 0.9, m["steel"], seg=8, rot=(0, PI / 2, 0))
+    # espresso machine
+    z0 = H
+    app.box((-0.3, 0.02, z0 + 0.2), (0.5, 0.4, 0.4), m["steel"], bev=0.025, seg=3)
+    app.box((-0.3, -0.18, z0 + 0.34), (0.44, 0.01, 0.08), m["plastic_black"])
+    for x in (-0.4, -0.2):
+        app.cyl((x, -0.12, z0 + 0.27), 0.04, 0.05, m["chrome"])
+        app.box((x, -0.22, z0 + 0.255), (0.025, 0.14, 0.02), m["plastic_black"], bev=0.008, seg=2)
+        cer.cyl((x, -0.13, z0 + 0.05), 0.035, 0.08, m["ceramic"], r2=0.042)
+    app.box((-0.3, -0.12, z0 + 0.01), (0.46, 0.2, 0.02), m["black_metal"])
+    # grinder
+    app.box((0.12, 0.05, z0 + 0.14), (0.16, 0.2, 0.28), m["plastic_black"], bev=0.02, seg=2)
+    app.cyl((0.12, 0.05, z0 + 0.36), 0.07, 0.16, m["glass_frost"], r2=0.05)
+    # cups and a small plant
+    for i in range(3):
+        for j in range(2):
+            cer.cyl((0.38 + i * 0.1, -0.12 + j * 0.1, z0 + 0.045), 0.04, 0.09, m["ceramic"], r2=0.034)
+    cer.cyl((0.62, 0.12, z0 + 0.07), 0.06, 0.14, m["planter"], seg=20)
+    g = MB()
+    g.sph((0.62, 0.12, z0 + 0.2), 0.08, mat("Leaf", color="#4f7f4a", rough=0.8), sub=2)
+    return [cab.to_object("CartCabinet", uv_scale=0.6), wood.to_object("CartTop", uv_scale=0.6), met.to_object("CartMetal"),
+            app.to_object("CartAppliances"), cer.to_object("CartCups"), g.to_object("CartPlant")]
+
+
 ASSETS = {
     # id: (builder, name, category)
     "desk-reception": (desk_reception, "Marble Reception Desk", "desks"),
@@ -785,6 +1063,24 @@ ASSETS = {
     "cabinet-low": (cabinet_low, "Walnut Credenza", "storage"),
     "art-abstract-1": (lambda: art_frame(1), "Framed Abstract Art (Portrait)", "decorations"),
     "art-abstract-2": (lambda: art_frame(2), "Framed Abstract Art (Landscape)", "decorations"),
+    # modern replacements for the former classic Poly Haven pieces (same ids → layouts unchanged)
+    "sofa-classic": (sofa_modern_2seat, "Fabric Sofa (2-seat)", "sofas"),
+    "sofa-modern": (sofa_modern_low, "Low Teal Sofa", "sofas"),
+    "sofa-lounge": (sofa_modular_3seat, "Modular Sofa (3-seat)", "sofas"),
+    "ottoman": (ottoman_block, "Upholstered Ottoman", "sofas"),
+    "armchair-classic": (lounge_armchair, "Oak Lounge Armchair", "chairs"),
+    "chair-dining": (chair_shell, "Upholstered Dining Chair", "chairs"),
+    "table-dining-round": (table_round_modern, "Round Oak Dining Table", "tables"),
+    "bar-stool": (bar_stool_modern, "Counter Stool", "chairs"),
+    "books-encyclopedia": (books_modern, "Book Set", "decorations"),
+    "phone-booth": (phone_booth, "Acoustic Phone Booth", "architecture"),
+    "bean-bag": (bean_bag, "Bean Bag", "sofas"),
+    "lamp-pendant": (lamp_pendant, "Pendant Lamp", "lighting"),
+    # second pass: the remaining vintage-looking Poly Haven pieces (same ids → layouts unchanged)
+    "armchair-midcentury": (lounge_tub_chair, "Boucle Tub Lounge Chair", "chairs"),
+    "table-side": (side_table_round, "Round Side Table", "tables"),
+    "table-coffee-marble": (coffee_table_marble_modern, "Stone-Top Coffee Table", "tables"),
+    "coffee-cart": (coffee_station_cart, "Coffee Station Cart", "kitchen"),
 }
 
 if __name__ == "__main__":

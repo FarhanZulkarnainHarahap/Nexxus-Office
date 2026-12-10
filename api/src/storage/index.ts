@@ -61,12 +61,15 @@ export const ALLOWED: Record<string, { mimes: string[]; magic?: number[] }> = {
   ".csv": { mimes: ["text/csv", "application/vnd.ms-excel", "text/plain"] },
   ".pdf": { mimes: ["application/pdf"], magic: [0x25, 0x50, 0x44, 0x46] },
   ".docx": { mimes: ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"], magic: [0x50, 0x4b] },
+  ".pptx": { mimes: ["application/vnd.openxmlformats-officedocument.presentationml.presentation"], magic: [0x50, 0x4b] },
   ".png": { mimes: ["image/png"], magic: [0x89, 0x50, 0x4e, 0x47] },
   ".jpg": { mimes: ["image/jpeg"], magic: [0xff, 0xd8] },
   ".jpeg": { mimes: ["image/jpeg"], magic: [0xff, 0xd8] },
   ".webp": { mimes: ["image/webp"] },
   ".zip": { mimes: ["application/zip", "application/x-zip-compressed"], magic: [0x50, 0x4b] },
   ".glb": { mimes: ["model/gltf-binary", "application/octet-stream"], magic: [0x67, 0x6c, 0x54, 0x46] },
+  ".fbx": { mimes: ["application/octet-stream", "model/vnd.fbx"] },
+  ".blend": { mimes: ["application/octet-stream", "application/x-blender"] },
   ".json": { mimes: ["application/json", "text/plain"] },
   ".md": { mimes: ["text/markdown", "text/plain"] },
   ".txt": { mimes: ["text/plain"] },
@@ -75,6 +78,10 @@ export const ALLOWED: Record<string, { mimes: string[]; magic?: number[] }> = {
   ".js": { mimes: ["text/javascript", "application/javascript", "text/plain"] },
   ".html": { mimes: ["text/html"] },
   ".css": { mimes: ["text/css"] },
+  ".py": { mimes: ["text/x-python", "text/plain", "application/octet-stream"] },
+  ".java": { mimes: ["text/x-java-source", "text/plain", "application/octet-stream"] },
+  ".go": { mimes: ["text/x-go", "text/plain", "application/octet-stream"] },
+  ".rs": { mimes: ["text/plain", "application/octet-stream"] },
   ".svg": { mimes: ["image/svg+xml"] },
   ".fig": { mimes: ["application/octet-stream"] },
 };
@@ -86,6 +93,9 @@ export function checkFile(name: string, mime: string, data: Buffer): string | nu
   if (!rule) return `File type ${ext || "(none)"} is not allowed`;
   if (!rule.mimes.includes(mime)) return `MIME type ${mime} does not match ${ext}`;
   if (rule.magic && !rule.magic.every((b, i) => data[i] === b)) return `File content does not look like ${ext}`;
+  if (ext === ".webp" && !(data.subarray(0, 4).toString("ascii") === "RIFF" && data.subarray(8, 12).toString("ascii") === "WEBP")) return "File content does not look like .webp";
+  if (ext === ".blend" && data.subarray(0, 7).toString("ascii") !== "BLENDER") return "File content does not look like .blend";
+  if (ext === ".fbx" && !(data.subarray(0, 18).toString("ascii") === "Kaydara FBX Binary" || data.subarray(0, 64).toString("utf8").includes("FBX"))) return "File content does not look like .fbx";
   if (data.length > MAX_BYTES) return "File too large";
   return null;
 }

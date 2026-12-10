@@ -132,7 +132,16 @@ export class OpenAICompatibleProvider implements AIProviderClient {
     const t0 = Date.now();
     try {
       const list = await this.client.models.list({ timeout: 8000 });
-      return { ok: true, latencyMs: Date.now() - t0, models: list.data.map((m) => m.id).slice(0, 50) };
+      const safeKeys = ["vision", "pdf", "audioInput", "videoInput", "imageOutput", "audioOutput", "videoOutput", "imageEditing", "tools", "reasoning", "contextWindow", "maxOutput"];
+      const advertisedModels = list.data.map((model) => {
+        const advertised = (model as unknown as { capabilities?: Record<string, unknown> }).capabilities;
+        const capabilities = Object.fromEntries(safeKeys.flatMap((key) => {
+          const value = advertised?.[key];
+          return typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value)) ? [[key, value]] : [];
+        })) as Record<string, boolean | number>;
+        return { id: model.id, capabilities, verification: "ADVERTISED_ONLY" as const };
+      });
+      return { ok: true, latencyMs: Date.now() - t0, models: list.data.map((m) => m.id), advertisedModels };
     } catch (err) {
       return { ok: false, latencyMs: Date.now() - t0, error: normalise(err).message };
     }

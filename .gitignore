@@ -25,3 +25,7 @@ dist/
 tools/assets/source/
 tools/assets/build/
 tools/screenshots/.clips.tmp.mjs
+
+# Raw/unoptimized model sources stay local (pipeline inputs; optimized copies are published next to them)
+web/public/models/characters/*/original/
+web/public/models/characters/asset3dtransportation/

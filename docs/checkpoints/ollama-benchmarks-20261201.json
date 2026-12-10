@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-12-01",
+  "host": "nexxus-production",
+  "runtime": {
+    "ollamaVersion": "0.40.19",
+    "cpuOnly": true,
+    "contextLimit": 4096,
+    "cpuLimit": 8,
+    "memoryLimitBytes": 12884901888
+  },
+  "models": {
+    "llama3.2:3b": {
+      "status": "VERIFIED_ACTIVE",
+      "sizeBytes": 2019393189,
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "parameters": "3.2B",
+      "quantization": "Q4_K_M",
+      "coldLoadSeconds": 18.539582023,
+      "coldTotalSeconds": 22.799514516,
+      "coldOutputTokens": 5,
+      "coldOutputTokensPerSecond": 2.3,
+      "structuredOutputTokensPerSecond": 1.51,
+      "streamingColdTtftSeconds": 16.129,
+      "streamingWallSeconds": 23.222,
+      "toolCallVerified": true,
+      "structuredOutputVerified": true,
+      "streamingVerified": true,
+      "unloadVerified": true
+    },
+    "qwen3:4b": {
+      "status": "VERIFIED_ACTIVE_WITH_LIMITATION",
+      "sizeBytes": 2497293931,
+      "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7",
+      "parameters": "4.0B",
+      "quantization": "Q4_K_M",
+      "reasoningOutputTokens": 40,
+      "reasoningOutputTokensPerSecond": 2.95,
+      "reasoningWallSeconds": 26.87,
+      "thinkingCharacters": 117,
+      "reasoningFinalAnswerVerified": true,
+      "nonThinkingInstructionFollowingVerified": false,
+      "limitation": "Two bounded non-thinking probes narrated the instruction instead of emitting the requested exact token. Use as a reasoning model and keep reasoning/output budgets bounded."
+    },
+    "gemma3:4b": {
+      "status": "VERIFIED_ACTIVE",
+      "sizeBytes": 3350272403,
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "parameters": "3.9B",
+      "quantization": "Q4_K_M",
+      "textColdLoadSeconds": 12.37,
+      "textWallSeconds": 14.34,
+      "textOutputTokensPerSecond": 5.59,
+      "visionWallSeconds": 47.2,
+      "visionOutputTokensPerSecond": 4.93,
+      "textVerified": true,
+      "visionVerified": true,
+      "unloadVerified": true
+    }
+  }
+}

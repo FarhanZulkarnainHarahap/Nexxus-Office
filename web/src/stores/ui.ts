@@ -1,8 +1,11 @@
 import { create } from "zustand";
+import { daylight, PINNED_HOUR } from "@/three/world/daylight";
 
 export type CameraMode = "isometric" | "free";
 export type GraphicsPreset = "low" | "medium" | "high" | "ultra";
 export type WallMode = "cutaway" | "up" | "down";
+/** Lighting follows the company clock (auto) or is pinned to day / night by the owner. */
+export type LightMode = "auto" | "day" | "night";
 
 /** One-shot camera commands issued by the top bar and consumed by the CameraRig. */
 export type CameraCommand = { id: number; kind: "rotate-left" | "rotate-right" | "zoom-in" | "zoom-out" | "reset" | "focus"; target?: [number, number, number]; zoom?: number };
@@ -24,6 +27,11 @@ type UIState = {
   cameraMode: CameraMode;
   cameraCommand: CameraCommand | null;
   night: boolean;
+  lightMode: LightMode;
+  /** Local hour (0–24) driving sun, sky and lamps; see three/world/daylight.ts. */
+  sunHour: number;
+  /** Company IANA timezone from the world clock (null until known → browser zone). */
+  timezone: string | null;
   graphics: GraphicsPreset;
   wallMode: WallMode;
   showStats: boolean;
@@ -32,6 +40,8 @@ type UIState = {
   ceilings: boolean;
   /** 0 = full detail, 1 = zoomed-out LOD (set by the camera rig). */
   lod: 0 | 1;
+  /** Zoomed out to the city: full HQ exterior shown, interior labels hidden (set by the camera rig). */
+  overview: boolean;
   selectedEmployeeId: string | null;
   selectedObjectId: string | null;
   hoveredObjectId: string | null;
@@ -51,6 +61,9 @@ type UIState = {
   setCameraMode: (m: CameraMode) => void;
   camera: (kind: CameraCommand["kind"], target?: CameraCommand["target"], zoom?: number) => void;
   toggleNight: () => void;
+  setLightMode: (m: LightMode) => void;
+  /** Clock tick from useDaylightClock; only applied in auto mode. */
+  setSunHour: (h: number) => void;
   setGraphics: (g: GraphicsPreset) => void;
   setWallMode: (m: WallMode) => void;
   toggleStats: () => void;
@@ -82,12 +95,16 @@ export const useUI = create<UIState>((set) => ({
   cameraMode: "isometric",
   cameraCommand: null,
   night: false,
+  lightMode: "auto",
+  sunHour: PINNED_HOUR.day,
+  timezone: null,
   graphics: "high",
   wallMode: "cutaway",
   showStats: false,
   characterLimit: null,
   ceilings: false,
   lod: 1,
+  overview: false,
   selectedEmployeeId: null,
   selectedObjectId: null,
   hoveredObjectId: null,
@@ -104,7 +121,10 @@ export const useUI = create<UIState>((set) => ({
   setFloor: (activeFloorLevel) => set({ activeFloorLevel, selectedObjectId: null }),
   setCameraMode: (cameraMode) => set({ cameraMode }),
   camera: (kind, target, zoom) => set({ cameraCommand: { id: ++cmdId, kind, target, zoom } }),
-  toggleNight: () => set((s) => ({ night: !s.night })),
+  toggleNight: () => set((s) => (s.night ? { lightMode: "day", night: false, sunHour: PINNED_HOUR.day } : { lightMode: "night", night: true, sunHour: PINNED_HOUR.night })),
+  setLightMode: (lightMode) =>
+    set(lightMode === "auto" ? { lightMode } : { lightMode, night: lightMode === "night", sunHour: PINNED_HOUR[lightMode] }),
+  setSunHour: (h) => set((s) => (s.lightMode === "auto" ? { sunHour: h, night: daylight(h).night } : {})),
   setGraphics: (graphics) => set({ graphics }),
   setWallMode: (wallMode) => set({ wallMode }),
   toggleStats: () => set((s) => ({ showStats: !s.showStats })),

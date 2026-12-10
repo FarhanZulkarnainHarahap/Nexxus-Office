@@ -116,7 +116,7 @@ export function useTaskAction() {
 export function useCreateTask() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { title: string; description?: string; assigneeId: string; kind?: string; autoStart?: boolean; idempotencyKey?: string }) =>
+    mutationFn: (body: { title: string; description?: string; assigneeId: string; kind?: string; fileIds?: string[]; autoStart?: boolean; idempotencyKey?: string }) =>
       api<Task>("/tasks", { method: "POST", body }),
     onSettled: () => void qc.invalidateQueries({ queryKey: ["tasks"] }),
   });
@@ -186,13 +186,14 @@ export const useTaskList = (f: TaskFilters) =>
   });
 
 export const useTask = (id: string | undefined) => useQuery({ queryKey: ["tasks", "one", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<Task & { input: unknown; result: { questions?: string[]; summary?: string } | null; parentId: string | null; scheduledFor: string | null }>(`/tasks/${id}`) });
+export const useTaskInteractions = (id: string | undefined) => useQuery({ queryKey: ["tasks", "interactions", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<List<import("@/types/api").InteractionRequest>>(`/tasks/${id}/interactions`).then(r => r.items) });
 export const useTaskLogs = (id: string | undefined) => useQuery({ queryKey: ["tasks", "logs", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<List<{ id: string; level: string; message: string; createdAt: string }>>(`/tasks/${id}/logs`).then((r) => r.items) });
 export const useTaskFiles = (id: string | undefined) => useQuery({ queryKey: ["tasks", "files", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<List<FileItem>>(`/tasks/${id}/deliverables`).then((r) => r.items) });
 export const useSubtasks = (id: string | undefined) => useQuery({ queryKey: ["tasks", "subtasks", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<List<Task & { dependsOn: { dependsOnId: string }[] }>>(`/tasks/${id}/subtasks`).then((r) => r.items) });
 export const useCommunications = (id: string | undefined) =>
   useQuery({ queryKey: ["tasks", "comms", id], enabled: useAuthed() && Boolean(id), queryFn: () => api<List<{ id: string; kind: string; content: string; createdAt: string; from: { name: string; accentColor: string }; to: { name: string; accentColor: string } }>>(`/tasks/${id}/communications`).then((r) => r.items) });
 
-export type FileItem = { id: string; name: string; mimeType: string; sizeBytes: number; kind: string; createdAt: string; taskId: string | null; projectId: string | null; task?: { id: string; title: string } | null };
+export type FileItem = { id: string; name: string; mimeType: string; sizeBytes: number; kind: string; version?: number; validationStatus?: string; employeeId?: string | null; createdAt: string; taskId: string | null; projectId: string | null; task?: { id: string; title: string } | null };
 export const useFiles = (f: { q?: string; kind?: string; projectId?: string; page: number }) =>
   useQuery({
     queryKey: ["files", f],
@@ -226,12 +227,16 @@ export async function downloadFile(f: { id: string; name: string }) {
 
 /** Multipart upload with real progress (XMLHttpRequest). */
 export function uploadFiles(files: File[], extra: Record<string, string>, onProgress: (pct: number) => void) {
-  return new Promise<{ items: FileItem[] }>(async (resolve, reject) => {
+  return uploadFilesCancelable(files, extra, onProgress).promise;
+}
+
+export function uploadFilesCancelable(files: File[], extra: Record<string, string>, onProgress: (pct: number) => void) {
+  const xhr = new XMLHttpRequest();
+  const promise = new Promise<{ items: FileItem[] }>(async (resolve, reject) => {
     const { API_URL } = await import("@/lib/env");
     const fd = new FormData();
     for (const f of files) fd.append("files", f);
     for (const [k, v] of Object.entries(extra)) fd.append(k, v);
-    const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API_URL}/files`);
     xhr.withCredentials = true;
     xhr.setRequestHeader("Authorization", `Bearer ${useAuth.getState().accessToken}`);
@@ -242,6 +247,8 @@ export function uploadFiles(files: File[], extra: Record<string, string>, onProg
       else reject(new Error(body?.error?.message + (body?.error?.details ? `: ${[].concat(body.error.details).join("; ")}` : "")));
     };
     xhr.onerror = () => reject(new Error("Network error"));
+    xhr.onabort = () => reject(new Error("Upload cancelled"));
     xhr.send(fd);
   });
+  return { promise, cancel: () => xhr.abort() };
 }

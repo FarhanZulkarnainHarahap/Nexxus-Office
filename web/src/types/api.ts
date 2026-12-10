@@ -72,6 +72,23 @@ export type ActivityItem = {
   employee: { id: string; name: string; accentColor: string; avatarUrl?: string | null } | null;
 };
 
+/** Durable, sanitized execution evidence delivered via Socket.IO and /events/replay. */
+export type ExecutionEvent = {
+  id: string;
+  companyId: string;
+  sequence: number;
+  type: string;
+  employeeId: string | null;
+  taskId: string | null;
+  executionId: string | null;
+  visibility: "company" | "private";
+  payload: Record<string, unknown>;
+  createdAt: string;
+};
+
+export type FormField = { id: string; label: string; kind: string; required: boolean; description?: string; placeholder?: string; defaultValue?: unknown; options?: { value: string; label: string }[]; min?: number; max?: number; visibleWhen?: { field: string; equals: string | number | boolean | null } };
+export type InteractionRequest = { id: string; taskId: string; kind: string; version: number; status: "PENDING" | "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "CANCELLED" | "EXPIRED"; schema: { id: string; version: 1; title: string; description?: string; fields: FormField[] }; draft: Record<string, unknown> | null; response: Record<string, unknown> | null; createdAt: string };
+
 export type Room = { id: string; key: string; name: string; kind: string; x: number; z: number; width: number; depth: number; floorMaterial: string; wallMaterial: string; doors?: { edge: "north" | "south" | "east" | "west"; at: number; width: number }[] };
 export type OfficeObject = {
   id: string;
@@ -123,7 +140,8 @@ export type FurnitureAsset = {
 export type Notification = { id: string; kind: string; title: string; body: string; readAt: string | null; createdAt: string };
 
 export type Conversation = { id: string; employeeId: string | null; title: string; updatedAt: string };
-export type Message = { id: string; conversationId: string; role: "user" | "assistant" | "system"; content: string; createdAt: string };
+export type ChatFile = { id: string; name: string; mimeType: string; sizeBytes: number; kind: string; version: number; validationStatus: string; employeeId?: string | null; projectId: string | null; taskId: string | null; createdAt: string };
+export type Message = { id: string; conversationId: string; role: "user" | "assistant" | "system"; content: string; taskId?: string | null; replyToId?: string | null; replyTo?: { id: string; content: string; role: string } | null; attachments?: { id: string; file: ChatFile }[]; interaction?: InteractionRequest | null; createdAt: string };
 
 export type ProviderInfo = { id: string; name: string; configured: boolean; defaultModel: string | null; health: { ok: boolean; error?: string; latencyMs?: number } };
 

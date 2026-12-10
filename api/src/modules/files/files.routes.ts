@@ -70,6 +70,17 @@ filesRouter.get("/:id/download", validate({ params: idParam }), async (req, res)
   res.send(data);
 });
 
+/** Authorized inline bytes for sandboxed browser previews. */
+filesRouter.get("/:id/content", validate({ params: idParam }), async (req, res) => {
+  const { cid } = authOf(req);
+  const f = await owned(cid, String(req.params.id));
+  res.setHeader("Content-Type", f.mimeType);
+  res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(f.name)}`);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Security-Policy", "sandbox; default-src 'none'");
+  res.send(await getObject(f.storageKey));
+});
+
 /** Inline text preview for small text-like files (never executes content). */
 filesRouter.get("/:id/preview", validate({ params: idParam }), async (req, res) => {
   const { cid } = authOf(req);

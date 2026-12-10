@@ -16,7 +16,7 @@ _Last updated: 2026-11-27. Each item is a verified limitation of the current cod
 - Hair and skirt spring bones are not simulated on cloned characters.
 - No foot IK: feet may slide slightly when turning, and stair clips are not linked to step geometry.
 - `door_open` is not triggered when a path crosses a doorway.
-- Leaving a floor makes the character disappear. Only arriving from the elevator is animated.
+- Floor changes are walked both ways: departing characters walk to the elevator (or out of the L1 entrance when going home) before they are removed, and arrivals from home enter through the L1 entrance. The departure is only animated while someone is viewing that floor; there is no elevator door or cab animation.
 - Facial animation is limited to blinking and the talking mouth.
 - Paths are computed when the target changes. A character does not re-plan mid-walk if another character later stands in its way. Characters may brush past each other, though never through walls or furniture.
 
@@ -61,7 +61,7 @@ _Last updated: 2026-11-27. Each item is a verified limitation of the current cod
 
 ## Group chat, commands, schedule (phases 95–117)
 
-- **Commuting is not implemented.** The Living World city is not built. Recalled or arriving employees appear at their floor's elevator and walk to the target; they are not teleported to the desk. The COMMUTING attendance state does not exist.
+- **Commuting is not implemented.** Employees are not simulated walking through the city to the HQ. Recalled or arriving employees appear at the L1 entrance (ground floor) or their floor's elevator and walk to the target; they are not teleported to the desk. The COMMUTING attendance state does not exist.
 - **Arrival confirmation needs a viewer.** Command runs complete only when a browser rendering that floor reports the character's arrival. Destinations on floors nobody is viewing stay NAVIGATING until viewed. The server never assumes arrival.
 - **Schedules are company-wide.** There are no employee-specific or flexible schedules, effective dates or configurable lunch/extra breaks; breaks are placed inside the shift automatically. The schedule lives in `Company.settings` (history comes from the audit log), not in separate schedule tables.
 - **Attendance is partial.** There is no leave management (ON_LEAVE), and break start/end are not recorded as attendance events. Attendance state is derived from presence and the CEO override, not stored as an enum.

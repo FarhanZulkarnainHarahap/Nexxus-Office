@@ -10,6 +10,7 @@ import { processChat } from "./chat.processor.js";
 import { processGroupReply } from "./group.processor.js";
 import { Queue } from "bullmq";
 import { simulationTick } from "../simulation/routine.js";
+import { recoverInterruptedOperations } from "../ai/runtime/operation-graph.js";
 
 /** Repeatable daily-life simulation tick (BullMQ scheduler; one per cluster thanks to the jobId). */
 const SIM_QUEUE = "nexxus-simulation";
@@ -30,6 +31,8 @@ for (const w of [taskWorker, chatWorker, simWorker]) {
  * BullMQ's stalled-job detection covers jobs that still exist.
  */
 async function recover() {
+  const operations = await recoverInterruptedOperations();
+  if (operations.safe || operations.reconcileRequired) logger.info({ operations }, "recovered interrupted operations");
   const orphans = await prisma.task.findMany({ where: { status: { in: ["QUEUED", "RUNNING", "PLANNING"] } }, select: { id: true, input: true, executions: { orderBy: { attempt: "desc" }, take: 1 } } });
   for (const t of orphans) {
     if ((t.input as { phase?: string } | null)?.phase === "monitoring") continue; // waiting for its subtasks, not a lost job

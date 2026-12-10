@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Bell, Box, ChevronDown, LogOut, MapPin, Moon, Move3d, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, RotateCw, Sun, ZoomIn, ZoomOut } from "lucide-react";
+import { Bell, Box, ChevronDown, LogOut, MapPin, Moon, Move3d, PanelLeftClose, PanelLeftOpen, Plus, RotateCcw, RotateCw, Sun, SunMoon, ZoomIn, ZoomOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar, OWNER_AVATAR, StatusDot } from "@/components/ui/misc";
@@ -137,7 +137,8 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
   const cameraMode = useUI((s) => s.cameraMode);
   const setCameraMode = useUI((s) => s.setCameraMode);
   const night = useUI((s) => s.night);
-  const toggleNight = useUI((s) => s.toggleNight);
+  const lightMode = useUI((s) => s.lightMode);
+  const setLightMode = useUI((s) => s.setLightMode);
   const addFloor = useAddFloor(officeId ?? undefined);
   const sidebarCollapsed = useUI((s) => s.sidebarCollapsed);
   const toggleSidebar = useUI((s) => s.toggleSidebar);
@@ -214,8 +215,13 @@ export function TopBar({ realtime, compact = false }: { realtime: RealtimeStatus
         <Button variant="ghost" size="icon" title="Zoom out" onClick={() => camera("zoom-out")}>
           <ZoomOut className="size-[17px]" />
         </Button>
-        <Button variant="ghost" size="icon" title={night ? "Day mode" : "Night mode"} onClick={toggleNight}>
-          {night ? <Moon className="size-[17px]" /> : <Sun className="size-[17px]" />}
+        <Button
+          variant="ghost"
+          size="icon"
+          title={lightMode === "auto" ? `Lighting follows the office clock (${night ? "night" : "day"}) — click to pin day` : lightMode === "day" ? "Pinned to day — click to pin night" : "Pinned to night — click to follow the clock"}
+          onClick={() => setLightMode(lightMode === "auto" ? "day" : lightMode === "day" ? "night" : "auto")}
+        >
+          {lightMode === "auto" ? <SunMoon className="size-[17px]" /> : night ? <Moon className="size-[17px]" /> : <Sun className="size-[17px]" />}
         </Button>
         </>}
         {sep}

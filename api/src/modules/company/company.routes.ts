@@ -19,7 +19,7 @@ export const settingsSchema = z
     workingDays: z.array(z.number().int().min(0).max(6)).max(7).optional(),
     holidays: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).max(100).optional(),
     simulation: z.object({ enabled: z.boolean(), speed: z.number().min(0.25).max(20), prayerEmployeeIds: z.array(z.string().min(1).max(64)).max(100), maxBreaks: z.number().int().min(0).max(20), maxCoffee: z.number().int().min(0).max(20), maxDining: z.number().int().min(0).max(20), maxBilliards: z.number().int().min(0).max(2) }).partial().strict().optional(),
-    ai: z.object({ maxDelegationDepth: z.number().int().min(0).max(5), maxSubtasksPerPlan: z.number().int().min(1).max(30), dailyTokenBudget: z.number().int().min(0) }).partial().optional(),
+    ai: z.object({ maxDelegationDepth: z.number().int().min(0).max(5), maxSubtasksPerPlan: z.number().int().min(1).max(30), dailyTokenBudget: z.number().int().min(0), maxOutputTokensPerCall: z.number().int().min(1).max(32768) }).partial().optional(),
   })
   .strict();
 

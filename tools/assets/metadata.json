@@ -69,8 +69,8 @@
   "seats": [
    {
     "x": 0,
-    "y": 0.47,
-    "z": 0.0,
+    "y": 0.475,
+    "z": 0.01,
     "facing": 0
    }
   ]
@@ -79,8 +79,8 @@
   "seats": [
    {
     "x": 0,
-    "y": 0.75,
-    "z": 0.0,
+    "y": 0.76,
+    "z": 0,
     "facing": 0
    }
   ]
@@ -109,7 +109,7 @@
   "seats": [
    {
     "x": 0,
-    "y": 0.42,
+    "y": 0.41,
     "z": 0.05,
     "facing": 0
    }
@@ -119,8 +119,8 @@
   "seats": [
    {
     "x": 0,
-    "y": 0.45,
-    "z": 0.0,
+    "y": 0.43,
+    "z": 0,
     "facing": 0
    }
   ]
@@ -128,13 +128,13 @@
  "sofa-modern": {
   "seats": [
    {
-    "x": -0.5,
+    "x": -0.375,
     "y": 0.45,
     "z": 0.08,
     "facing": 0
    },
    {
-    "x": 0.5,
+    "x": 0.375,
     "y": 0.45,
     "z": 0.08,
     "facing": 0
@@ -144,7 +144,7 @@
  "sofa-lounge": {
   "seats": [
    {
-    "x": -0.85,
+    "x": -0.807,
     "y": 0.45,
     "z": 0.1,
     "facing": 0
@@ -156,7 +156,7 @@
     "facing": 0
    },
    {
-    "x": 0.85,
+    "x": 0.807,
     "y": 0.45,
     "z": 0.1,
     "facing": 0
@@ -166,13 +166,13 @@
  "sofa-classic": {
   "seats": [
    {
-    "x": -0.4,
+    "x": -0.325,
     "y": 0.45,
     "z": 0.05,
     "facing": 0
    },
    {
-    "x": 0.4,
+    "x": 0.325,
     "y": 0.45,
     "z": 0.05,
     "facing": 0
@@ -674,5 +674,48 @@
  "art-abstract-2": {
   "placement": "wall",
   "mountHeight": 1.25
- }
+ },
+ "bean-bag": {
+  "seats": [
+   {
+    "x": 0,
+    "y": 0.34,
+    "z": -0.05,
+    "facing": 0
+   }
+  ],
+  "materialOptions": [
+   {
+    "slot": "BeanFabric",
+    "label": "Fabric",
+    "choices": [
+     {
+      "id": "cream",
+      "tint": "#ffffff"
+     },
+     {
+      "id": "mustard",
+      "tint": "#d4a547"
+     },
+     {
+      "id": "teal",
+      "tint": "#5a8a91"
+     },
+     {
+      "id": "terracotta",
+      "tint": "#c4664d"
+     },
+     {
+      "id": "sage",
+      "tint": "#9aae95"
+     }
+    ]
+   }
+  ]
+ },
+ "lamp-pendant": {
+  "placement": "ceiling",
+  "mountHeight": 1.86
+ },
+ "phone-booth": {}
 }

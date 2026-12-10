@@ -2,67 +2,11 @@
   "_doc": "Source of truth for Nexxus 3D assets. source = polyhaven:<id> (CC0, processed by blender/process_polyhaven.py) or custom (blender/build_custom.py). rotZ in degrees (Blender) so the usable front faces -Y (= +Z in three.js).",
   "assets": [
     {
-      "id": "sofa-modern",
-      "name": "Modern Sofa",
-      "category": "sofas",
-      "source": "polyhaven:sofa_02",
-      "rotZ": 0
-    },
-    {
-      "id": "sofa-lounge",
-      "name": "Lounge Sofa",
-      "category": "sofas",
-      "source": "polyhaven:sofa_03",
-      "rotZ": 0
-    },
-    {
-      "id": "sofa-classic",
-      "name": "Classic Sofa",
-      "category": "sofas",
-      "source": "polyhaven:Sofa_01",
-      "rotZ": 0
-    },
-    {
       "id": "armchair-modern",
       "name": "Modern Armchair",
       "category": "chairs",
       "source": "polyhaven:modern_arm_chair_01",
       "rotZ": 0
-    },
-    {
-      "id": "armchair-midcentury",
-      "name": "Mid-Century Lounge Chair",
-      "category": "chairs",
-      "source": "polyhaven:mid_century_lounge_chair",
-      "rotZ": 0
-    },
-    {
-      "id": "armchair-classic",
-      "name": "Armchair",
-      "category": "chairs",
-      "source": "polyhaven:ArmChair_01",
-      "rotZ": 0
-    },
-    {
-      "id": "ottoman",
-      "name": "Ottoman",
-      "category": "sofas",
-      "source": "polyhaven:Ottoman_01",
-      "rotZ": 0
-    },
-    {
-      "id": "bar-stool",
-      "name": "Bar Stool",
-      "category": "chairs",
-      "source": "polyhaven:bar_chair_round_01",
-      "rotZ": 0
-    },
-    {
-      "id": "chair-dining",
-      "name": "Dining Chair",
-      "category": "chairs",
-      "source": "polyhaven:dining_chair_02",
-      "rotZ": 90
     },
     {
       "id": "table-coffee-modern",
@@ -72,31 +16,10 @@
       "rotZ": 90
     },
     {
-      "id": "table-coffee-marble",
-      "name": "Marble Coffee Table",
-      "category": "tables",
-      "source": "polyhaven:modern_coffee_table_02",
-      "rotZ": 0
-    },
-    {
       "id": "table-coffee-round",
       "name": "Round Coffee Table",
       "category": "tables",
       "source": "polyhaven:coffee_table_round_01",
-      "rotZ": 0
-    },
-    {
-      "id": "table-side",
-      "name": "Side Table",
-      "category": "tables",
-      "source": "polyhaven:side_table_01",
-      "rotZ": 0
-    },
-    {
-      "id": "table-dining-round",
-      "name": "Round Dining Table",
-      "category": "tables",
-      "source": "polyhaven:round_wooden_table_01",
       "rotZ": 0
     },
     {
@@ -184,13 +107,6 @@
       "rotZ": 0
     },
     {
-      "id": "books-encyclopedia",
-      "name": "Book Set",
-      "category": "decorations",
-      "source": "polyhaven:book_encyclopedia_set_01",
-      "rotZ": 0
-    },
-    {
       "id": "vase-ceramic-1",
       "name": "Ceramic Vase",
       "category": "decorations",
@@ -226,13 +142,6 @@
       "keepMeshes": [
         "a4_stack"
       ]
-    },
-    {
-      "id": "coffee-cart",
-      "name": "Coffee Cart",
-      "category": "kitchen",
-      "source": "polyhaven:CoffeeCart_01",
-      "rotZ": 0
     }
   ]
 }

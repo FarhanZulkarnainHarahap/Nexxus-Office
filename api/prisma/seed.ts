@@ -6,7 +6,7 @@
  * with PENDING tasks. It deliberately creates NO activity log entries, NO task executions,
  * NO deliverables and NO progress — those only come from real AI execution.
  *
- * Re-running is safe: the dev company is deleted and recreated.
+ * Re-running for an existing owner is a no-op: preserve company data and employee identities.
  */
 import argon2 from "argon2";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -187,9 +187,12 @@ const employees = [
 ];
 
 async function main() {
-  // Reset only the dev company (cascades to everything it owns).
+  // Never reset an existing company. In particular, preserve employee IDs, settings and assets.
   const existing = await prisma.user.findUnique({ where: { email: DEV_EMAIL } });
-  if (existing) await prisma.company.delete({ where: { id: existing.companyId } });
+  if (existing) {
+    console.log("Seed skipped: owner already exists; company data was preserved.");
+    return;
+  }
 
   for (const a of catalog) await prisma.furnitureAsset.upsert({ where: { id: a.id }, create: a, update: a });
 
@@ -254,7 +257,7 @@ async function main() {
   await prisma.task.create({ data: { companyId: company.id, projectId: p1.id, assigneeId: empIds.get("qa"), title: "Write QA checklist for the landing page", kind: "test", priority: "LOW" } });
   await prisma.task.create({ data: { companyId: company.id, projectId: p2.id, assigneeId: empIds.get("researcher"), title: "Outline research questions for Q4 market study", kind: "research" } });
 
-  console.log(`Seeded dev company "${company.name}". Sign in with ${DEV_EMAIL} / ${DEV_PASSWORD}`);
+  console.log(`Seeded dev company "${company.name}". Sign in using the configured seed credentials.`);
 }
 
 main()

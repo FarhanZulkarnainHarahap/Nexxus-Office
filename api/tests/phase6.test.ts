@@ -124,8 +124,11 @@ describe("tools (real output)", () => {
     const tools = await import("../src/ai/tools/index.js");
     const { storeFile } = await import("../src/storage/index.js");
     const f = await storeFile({ companyId, name: "leads.csv", mimeType: "text/csv", data: Buffer.from("Name,Email,Amount\n alice ,ALICE@X.IO,1 000\nalice,alice@x.io,1000\nBob,bad-email,abc\n,,\n"), kind: "upload" });
-    const task = await prisma.task.create({ data: { companyId, title: "clean" } });
-    const ctx = { companyId, taskId: task.id, projectId: null, employeeId: "e", roleKey: "data-entry", log: async () => undefined };
+    const role = await prisma.employeeRole.create({ data: { companyId, key: "data-entry", title: "Data Entry Specialist" } });
+    const employee = await prisma.employee.create({ data: { companyId, roleId: role.id, name: "Test data worker" } });
+    const task = await prisma.task.create({ data: { companyId, title: "clean", assigneeId: employee.id } });
+    await prisma.fileObject.update({ where: { id: f.id }, data: { taskId: task.id } });
+    const ctx = { companyId, taskId: task.id, projectId: null, employeeId: employee.id, roleKey: "data-entry", log: async () => undefined };
     const { header, rows, profile } = await tools.profileTable(ctx, f);
     expect(profile.rows).toBe(4);
     const out = await tools.cleanTable(ctx, f, header, rows, { normalize: [{ column: "Email", as: "email" }, { column: "Name", as: "titlecase" }, { column: "Amount", as: "number" }], dedupeKeys: ["Email"] });

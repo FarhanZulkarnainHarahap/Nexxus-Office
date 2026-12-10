@@ -17,6 +17,7 @@ import { interiorRouter } from "../modules/interior/interior.routes.js";
 import { commandsRouter, worldRouter } from "../modules/commands/commands.routes.js";
 import { groupsRouter } from "../modules/groups/groups.routes.js";
 import { publicRouter } from "../modules/public/public.routes.js";
+import { eventsRouter } from "../modules/events/events.routes.js";
 
 export const apiRouter = Router();
 
@@ -34,6 +35,7 @@ apiRouter.use("/furniture", furnitureRouter);
 apiRouter.use("/office-objects", officeObjectsRouter);
 apiRouter.use("/conversations", conversationsRouter);
 apiRouter.use("/activity", activityRouter);
+apiRouter.use("/events", eventsRouter);
 apiRouter.use("/notifications", notificationsRouter);
 apiRouter.use("/ai", aiRouter);
 apiRouter.use("/company", companyRouter);

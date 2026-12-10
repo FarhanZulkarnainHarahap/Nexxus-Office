@@ -4,11 +4,14 @@
  * without one (or whose model fails to load) falls back to the base model tinted with its palette.
  */
 import { loadVrmTemplate, type Palette, type VrmTemplate } from "./vrm";
+import type { Outfit } from "./outfits";
 
 export type RoleSlot = { model: string | null; height: number; palette: Palette };
-export type ModelEntry = { url: string; gender?: string; height: number; summary?: string };
+export type ModelEntry = { url: string; gender?: string; height: number; summary?: string; outfits?: Outfit[] };
 export type Manifest = { base: { url: string }; roles: Record<string, RoleSlot>; models?: Record<string, ModelEntry>; owner?: { modelId: string; model: string; height: number } };
-export type RoleTemplate = { template: VrmTemplate; palette: Palette; height: number; custom: boolean };
+export type RoleTemplate = { template: VrmTemplate; palette: Palette; height: number; custom: boolean; outfits?: Outfit[] };
+
+const outfitsOf = (m: Manifest, url: string) => Object.values(m.models ?? {}).find((x) => x.url === url)?.outfits;
 
 const DEFAULT_SLOT: RoleSlot = { model: null, height: 1.6, palette: {} };
 
@@ -27,7 +30,7 @@ export function getCast() {
       Object.entries(m.roles).map(async ([key, slot]) => {
         if (slot.model) {
           try {
-            roles.set(key, { template: await loadVrmTemplate(slot.model), palette: {}, height: slot.height, custom: true });
+            roles.set(key, { template: await loadVrmTemplate(slot.model), palette: {}, height: slot.height, custom: true, outfits: outfitsOf(m, slot.model) });
             return;
           } catch (err) {
             console.warn(`[characters] ${key}: could not load ${slot.model}, using base model`, err);
@@ -59,7 +62,7 @@ export function getEmployeeTemplate(modelUrl: string | null | undefined, roleKey
       const m = await getManifest();
       const entry = Object.values(m.models ?? {}).find((x) => x.url === modelUrl);
       try {
-        return { template: await loadVrmTemplate(modelUrl), palette: {}, height: entry?.height ?? fallback.height, custom: true };
+        return { template: await loadVrmTemplate(modelUrl), palette: {}, height: entry?.height ?? fallback.height, custom: true, outfits: entry?.outfits };
       } catch (err) {
         console.warn(`[characters] could not load ${modelUrl}, using the role default`, err);
         return fallback;

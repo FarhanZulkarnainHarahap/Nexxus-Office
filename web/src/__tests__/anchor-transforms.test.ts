@@ -12,6 +12,20 @@ describe('furniture anchor transforms',()=>{
   expect(a.seat[0]).toBeCloseTo(expected[0]);expect(a.seat[1]).toBeCloseTo(expected[1]);
   expect(a.leftHand[1]).toBeCloseTo(1.725);
  });
+ it('seats the receptionist on the staff side (work point at local -Z), at the inner desk height, towards the chair',()=>{
+  const recAsset={width:2.86,height:1.08,depth:0.97,interactionPoints:[{x:0,y:0,z:-0.85,kind:'work',facing:0},{x:0,y:0,z:0.85,kind:'visitor',facing:Math.PI}]} as unknown as FurnitureAsset;
+  const desk=obj({x:-1,z:-6.5});
+  const a=deskAnchors(desk,recAsset,{o:obj({x:-0.65,y:0.76,z:-6.75,rotationY:Math.PI}),a:asset(1,0.4,0.4)},obj({x:-0.65,z:-7.7}));
+  expect(a.seat[1]).toBeLessThan(-6.5-0.485);           // behind the counter, not on the visitor side
+  expect(a.seat[1]).toBeGreaterThan(-7.7);              // between the counter and the chair centre
+  expect(a.seat[0]).toBeCloseTo(-0.65);                 // in front of the computer
+  expect(a.facing).toBeCloseTo(0);                      // facing +Z, towards the counter
+  expect(a.leftHand[1]).toBeCloseTo(0.785);             // inner desk surface, not the 1.08 m transaction top
+  expect(a.rightHand[0]).toBeLessThan(a.leftHand[0]);   // facing +Z, the right hand is towards -X
+  // an ordinary desk is unchanged: chair side +Z, facing -Z
+  const std=deskAnchors(obj(),{width:1.6,height:0.75,depth:0.8,interactionPoints:[{x:0,y:0,z:0.8,kind:'work',facing:Math.PI}]} as unknown as FurnitureAsset);
+  expect(std.seat[1]).toBeCloseTo(0.6);expect(std.facing).toBeCloseTo(Math.PI);expect(std.rightHand[0]).toBeGreaterThan(std.leftHand[0]);
+ });
  it('translates coffee targets with the appliance elevation',()=>{
   const a=counterApplianceAnchors(obj({y:1}),asset(0.4,0.6,0.4),null,null,null);
   const b=counterApplianceAnchors(obj({y:2}),asset(0.4,0.6,0.4),null,null,null);

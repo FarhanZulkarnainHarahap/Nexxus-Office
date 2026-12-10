@@ -121,6 +121,17 @@ tasksRouter.get("/:id", validate({ params: idParam }), async (req, res) => {
   res.json(await svc.getTaskOrThrow(authOf(req).cid, String(req.params.id)));
 });
 
+tasksRouter.get("/:id/operations", validate({ params: idParam }), async (req, res) => {
+  const { cid } = authOf(req);
+  const task = await svc.getTaskOrThrow(cid, String(req.params.id));
+  const items = await prisma.executionOperation.findMany({
+    where: { companyId: cid, taskId: task.id },
+    orderBy: { createdAt: "asc" },
+    select: { id: true, key: true, kind: true, status: true, effect: true, attempt: true, maxAttempts: true, error: true, completedAt: true, updatedAt: true, dependencies: { select: { dependsOnId: true } } },
+  });
+  res.json({ items });
+});
+
 const patchBody = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   description: z.string().max(20_000).optional(),
@@ -167,6 +178,24 @@ const inputBody = z.object({ answer: z.string().trim().min(1).max(8000) });
 tasksRouter.post("/:id/input", validate({ params: idParam, body: inputBody }), async (req, res) => {
   const { cid, sub } = authOf(req);
   res.json(await svc.provideInput(cid, String(req.params.id), sub, req.body.answer));
+});
+
+const interactionParam = idParam.extend({ interactionId: z.string().min(1).max(64) });
+const interactionValues = z.object({ values: z.record(z.string(), z.unknown()), version: z.number().int().positive() }).strict();
+tasksRouter.get("/:id/interactions", validate({ params: idParam }), async (req, res) => {
+  res.json({ items: await svc.listInteractions(authOf(req).cid, String(req.params.id)) });
+});
+tasksRouter.put("/:id/interactions/:interactionId/draft", validate({ params: interactionParam, body: interactionValues }), async (req, res) => {
+  const { cid } = authOf(req);
+  res.json(await svc.saveInteractionDraft(cid, String(req.params.id), String(req.params.interactionId), req.body.values, req.body.version));
+});
+tasksRouter.post("/:id/interactions/:interactionId/submit", validate({ params: interactionParam, body: interactionValues }), async (req, res) => {
+  const { cid, sub } = authOf(req);
+  res.json(await svc.submitInteraction(cid, String(req.params.id), String(req.params.interactionId), sub, req.body.values, req.body.version));
+});
+tasksRouter.post("/:id/interactions/:interactionId/cancel", validate({ params: interactionParam }), async (req, res) => {
+  const { cid, sub } = authOf(req);
+  res.json(await svc.cancelInteraction(cid, String(req.params.id), String(req.params.interactionId), sub));
 });
 
 tasksRouter.get("/:id/subtasks", validate({ params: idParam }), async (req, res) => {

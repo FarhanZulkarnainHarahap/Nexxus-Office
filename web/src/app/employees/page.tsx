@@ -8,6 +8,7 @@ import { Avatar, Badge, Empty, Skeleton } from "@/components/ui/misc";
 import { Input, Select } from "@/components/ui/form";
 import { useEmployees } from "@/services/queries";
 import { employeeStatusMeta } from "@/lib/status";
+import { HireButton } from "@/components/employees/hire-dialog";
 
 const CharacterStage = dynamic(() => import("@/three/characters/CharacterStage"), { ssr: false });
 
@@ -17,7 +18,7 @@ export default function EmployeesPage() {
   const [status, setStatus] = useState("");
   const list = useMemo(() => (data ?? []).filter((e) => (!status || e.state?.status === status) && (e.name + e.role.title).toLowerCase().includes(q.toLowerCase())), [data, q, status]);
   return (
-    <AppShell title="Employees" subtitle="Your AI team — real task state and simulated daily life are shown separately.">
+    <AppShell title="Employees" subtitle="Your AI team — real task state and simulated daily life are shown separately." actions={<HireButton />}>
       <div className="mb-4 h-[300px] overflow-hidden rounded-xl border border-line bg-gradient-to-b from-[#2a2147] to-[#151225]" aria-label="Character lineup">
         {data && <CharacterStage roles={data.map((e) => e.role.key)} models={data.map((e) => e.modelUrl)} clip="idle" camera={[0, 1.05, 5.2]} target={[0, 0.82, 0]} />}
       </div>

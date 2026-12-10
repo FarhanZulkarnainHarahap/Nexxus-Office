@@ -1,0 +1,38 @@
+name: nexxus-9router
+
+services:
+  gateway:
+    image: decolua/9router@sha256:8c0c9644f3707810f616fecc527d50e73ce7e7698126d993a73aa594171c27a6
+    restart: unless-stopped
+    env_file: [.env]
+    environment:
+      DATA_DIR: /app/data
+      PORT: "20128"
+      HOSTNAME: "0.0.0.0"
+      NODE_ENV: production
+      BASE_URL: https://router.nexxusstudio.my.id
+      NEXT_PUBLIC_BASE_URL: https://router.nexxusstudio.my.id
+      AUTH_COOKIE_SECURE: "true"
+      REQUIRE_API_KEY: "true"
+      ENABLE_REQUEST_LOGS: "false"
+      OBSERVABILITY_ENABLED: "true"
+    ports: ["127.0.0.1:20128:20128"]
+    volumes: ["./data:/app/data"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    # The upstream entrypoint fixes bind-mount ownership, then uses su-exec to
+    # permanently drop to the unprivileged node user.
+    cap_add: ["CHOWN", "DAC_OVERRIDE", "SETGID", "SETUID"]
+    pids_limit: 512
+    cpus: 4
+    mem_limit: 4g
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:20128/api/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+    logging:
+      driver: local
+      options: { max-size: "20m", max-file: "5" }
+

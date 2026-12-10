@@ -1,0 +1,634 @@
+{
+  "checkedAt": "2026-11-30T03:22:47.542Z",
+  "source": "configured gateway /models",
+  "modelCount": 42,
+  "models": [
+    {
+      "id": "claude-code",
+      "provider": "combo",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": true,
+        "videoInput": true,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": false,
+        "contextWindow": 200000,
+        "maxOutput": 131072
+      }
+    },
+    {
+      "id": "cx/gpt-6.2-sol",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1050000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6.2-sol[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1050000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6.2-astra",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1050000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6.2-astra[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1050000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6.1-sol",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6.1-terra",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 500000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-astra",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-astra[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-sol",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-sol[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-luna",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-6-luna[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-sol",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 372000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-sol[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-sol-review",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 372000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-terra",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-terra[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-terra-review",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-luna",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-luna[1m]",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 872000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-5.6-luna-review",
+      "provider": "cx",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 272000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cx/gpt-reserve",
+      "provider": "cx",
+      "advertised": {
+        "vision": false,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": false,
+        "contextWindow": 200000,
+        "maxOutput": 64000
+      }
+    },
+    {
+      "id": "cx/codex-auto-review",
+      "provider": "cx",
+      "advertised": {
+        "vision": false,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": false,
+        "contextWindow": 200000,
+        "maxOutput": 64000
+      }
+    },
+    {
+      "id": "cc/claude-opus-5-5",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1000000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cc/claude-opus-5",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1000000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cc/claude-sonnet-5-5",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1000000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cc/claude-sonnet-5",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1000000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cc/claude-haiku-5-5",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1000000,
+        "maxOutput": 128000
+      }
+    },
+    {
+      "id": "cc/claude-haiku-4-5-20251001",
+      "provider": "cc",
+      "advertised": {
+        "vision": true,
+        "pdf": true,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 200000,
+        "maxOutput": 64000
+      }
+    },
+    {
+      "id": "mmf/mimo-auto",
+      "provider": "mmf",
+      "advertised": {
+        "vision": true,
+        "pdf": false,
+        "audioInput": false,
+        "videoInput": false,
+        "imageOutput": false,
+        "audioOutput": false,
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 262144,
+        "maxOutput": 131072
+      }
+    },
+    {
+      "id": "oc/big-pickle",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 200000,
+        "maxOutput": 32000
+      }
+    },
+    {
+      "id": "oc/mimo-v2.6-flash-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 200000,
+        "maxOutput": 32000
+      }
+    },
+    {
+      "id": "oc/deepseek-v4.1-flash-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 200000,
+        "maxOutput": 32000
+      }
+    },
+    {
+      "id": "oc/iceman-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 262144,
+        "maxOutput": 131072
+      }
+    },
+    {
+      "id": "oc/beam-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1048576,
+        "maxOutput": 131072
+      }
+    },
+    {
+      "id": "oc/flint-40b-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 262144,
+        "maxOutput": 65536
+      }
+    },
+    {
+      "id": "oc/nemotron-3.5-super-vl-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1048576,
+        "maxOutput": 131072
+      }
+    },
+    {
+      "id": "oc/jev-1.13-free",
+      "provider": "oc",
+      "advertised": {
+        "contextWindow": 64000
+      }
+    },
+    {
+      "id": "oc/nemotron-3.5-lightning-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 262144,
+        "maxOutput": 262144
+      }
+    },
+    {
+      "id": "oc/hy4-flash-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1048576,
+        "maxOutput": 65536
+      }
+    },
+    {
+      "id": "oc/seaglass-alpha-free",
+      "provider": "oc",
+      "advertised": {
+        "tools": true,
+        "reasoning": true,
+        "contextWindow": 1048576,
+        "maxOutput": 131072
+      }
+    }
+  ],
+  "endpointDiscovery": [
+    {
+      "path": "images/generations",
+      "method": "OPTIONS",
+      "status": 200,
+      "allow": null,
+      "generationVerified": false
+    },
+    {
+      "path": "images/edits",
+      "method": "OPTIONS",
+      "status": 404,
+      "allow": null,
+      "generationVerified": false
+    },
+    {
+      "path": "videos",
+      "method": "OPTIONS",
+      "status": 404,
+      "allow": null,
+      "generationVerified": false
+    }
+  ],
+  "note": "Advertised metadata and OPTIONS are not successful generation evidence. No media generation request was sent."
+}

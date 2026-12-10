@@ -26,7 +26,7 @@ const partsCache = new WeakMap<THREE.Object3D, Part[]>();
  * Meshopt/KHR_mesh_quantization GLBs store normalized integer attributes. Baking transforms into
  * them or merging mixed types corrupts geometry, so convert every attribute to Float32 first.
  */
-function dequantize(src: THREE.BufferGeometry) {
+export function dequantize(src: THREE.BufferGeometry) {
   const g = new THREE.BufferGeometry();
   for (const [name, attr] of Object.entries(src.attributes)) {
     const a = attr as THREE.BufferAttribute | THREE.InterleavedBufferAttribute;

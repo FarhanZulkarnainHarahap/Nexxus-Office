@@ -9,6 +9,7 @@ import { useUI } from "@/stores/ui";
 import { useGuest, useMe } from "@/services/queries";
 import { Progress, Skeleton } from "@/components/ui/misc";
 import { HQIllustration } from "./hq-illustration";
+import { BrandInline } from "@/components/ui/brand";
 
 type NavItem = { id: string; label: string; icon: React.ComponentType<{ className?: string }>; href: string };
 
@@ -49,9 +50,8 @@ export function Sidebar() {
       className="relative z-20 flex h-full shrink-0 flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-sidebar/95"
     >
       <div className={cn("flex items-center px-4 pt-5 pb-4", collapsed ? "justify-center" : "justify-between")}>
-        <div className="flex min-w-0 flex-col">
-          <span className="bg-gradient-to-r from-[#c4b5fd] to-primary bg-clip-text text-[22px] leading-none font-extrabold tracking-[0.06em] text-transparent">{collapsed ? "N" : "NEXXUS"}</span>
-          {!collapsed && <span className="mt-1 text-[10.5px] font-medium tracking-wide text-subtle">Virtual AI Office</span>}
+        <div className="flex min-w-0 items-center gap-2">
+          <BrandInline collapsed={collapsed} markSize={collapsed ? 38 : 36} textClassName="text-[17px]" />
         </div>
       </div>
 

@@ -12,7 +12,10 @@ import { useEmployees, useFurniture, useLayout } from "@/services/queries";
 import { useBuildActions } from "@/hooks/useBuildActions";
 import type { Employee, Floor, FurnitureAsset, OfficeLayout, OfficeObject } from "@/types/api";
 import { OverlayContext, OverlayHtml } from "../systems/overlay";
-import { District } from "../world/District";
+import { World } from "../world/World";
+import { RoomDressing } from "./RoomDressing";
+import { daylight } from "../world/daylight";
+import { useDaylightClock } from "@/hooks/useDaylightClock";
 import { FloorShell } from "./Architecture";
 import { AssetModel, InstancedGlb, preloadAssets, resolveTints, useLodUrl } from "../furniture/GlbModel";
 import { CharacterLayer } from "../characters/CharacterLayer";
@@ -32,14 +35,16 @@ const INSTANCE_MIN = 2;
 
 // ───────────────────────── Lighting ─────────────────────────
 
-function Lighting({ night, shadowMap, shadows }: { night: boolean; shadowMap: number; shadows: boolean }) {
+function Lighting({ night, hour, shadowMap, shadows }: { night: boolean; hour: number; shadowMap: number; shadows: boolean }) {
+  // Sun, sky light and colour follow the day–night model (pinned day/night use fixed hours).
+  const d = daylight(hour);
   return (
     <>
-      <hemisphereLight args={[night ? "#3d3470" : "#f4f0ff", night ? "#1a1430" : "#6b5f80", night ? 0.35 : 1.15]} />
+      <hemisphereLight args={[d.hemiSky, d.hemiGround, d.hemiIntensity]} />
       <directionalLight
-        position={night ? [-14, 22, 10] : [16, 24, 10]}
-        intensity={night ? 0.25 : 2.3}
-        color={night ? "#8ea6ff" : "#fff0dc"}
+        position={d.sunPosition}
+        intensity={d.sunIntensity}
+        color={d.sunColor}
         castShadow={shadows}
         shadow-mapSize={[shadowMap, shadowMap]}
         shadow-bias={-0.0003}
@@ -141,7 +146,9 @@ function SingleObject({ obj, asset, onSelect, onHover }: { obj: OfficeObject; as
   const tints = useMemo(() => resolveTints(asset, obj.materials), [asset, obj.materials]);
   const ref = useRef<THREE.Group>(null);
   useWallDecorVisibility(ref, obj, asset?.placement === "wall" && asset.id !== "elevator");
-  useCeilingVisibility(ref, asset?.placement === "ceiling");
+  // Flush ceiling fixtures only show inside rooms with ceilings on; hanging pendants (mounted low) are part of the
+  // room's look from every camera.
+  useCeilingVisibility(ref, asset?.placement === "ceiling" && (asset.placementRules?.mountHeight ?? 2.8) >= 2.2);
   return (
     <group
       ref={ref}
@@ -431,6 +438,8 @@ export default function OfficeScene() {
   const officeId = useUI((s) => s.officeId);
   const level = useUI((s) => s.activeFloorLevel);
   const night = useUI((s) => s.night);
+  const sunHour = useUI((s) => s.sunHour);
+  useDaylightClock();
   const graphics = useUI((s) => s.graphics);
   const buildMode = useUI((s) => s.buildMode);
   const characterLimit = useUI((s) => s.characterLimit);
@@ -446,6 +455,7 @@ export default function OfficeScene() {
   const setSelectedRoom = useUI((s) => s.selectRoom);
   const preview = useUI((s) => s.previewObjects);
   const ceilings = useUI((s) => s.ceilings);
+  const overview = useUI((s) => s.overview);
   const overlayRef = useRef<HTMLDivElement>(null);
   const [degraded, setDegraded] = useState(false);
 
@@ -498,10 +508,10 @@ export default function OfficeScene() {
         <AdaptiveDpr pixelated={false} />
         <PerfProbe />
         <CameraRig floorY={0} span={floor ? floor.width + floor.depth : 40} />
-        <Lighting night={night} shadowMap={profile.shadowMap} shadows={profile.shadows} />
+        <Lighting night={night} hour={sunHour} shadowMap={profile.shadowMap} shadows={profile.shadows} />
         {officeId && <KeyboardShortcuts officeId={officeId} floor={floor} />}
 
-        {floor && <District officeWidth={floor.width} officeDepth={floor.depth} />}
+        {floor && layout && <World floors={layout.floors} active={floor} />}
         <Suspense fallback={null}>
           {floor && (
             <FloorTransition floorKey={floor.id}>
@@ -514,12 +524,13 @@ export default function OfficeScene() {
                     const r = floor.rooms.find((x) => x.id === id);
                     if (r) camera("focus", [r.x, 0, r.z], Math.min(110, 700 / Math.max(r.width, r.depth)));
                   }}
-                  showLabels
+                  showLabels={!overview}
                   night={night}
                   downlights={profile.downlights}
                   ceilings={ceilings}
                 />
                 <ObjectLayer objects={floor.objects} assets={assets} hiddenId={movingId} instancing={profile.instancing} onSelect={onSelectObject} onHover={hoverObject} />
+                <RoomDressing floor={floor} assets={assets} objects={floor.objects} />
                 {hovered && hovered.id !== selectedObjectId && assets.get(hovered.assetId) && <SelectionBox obj={hovered} asset={assets.get(hovered.assetId)!} color="#6d5bb0" />}
                 {selected && assets.get(selected.assetId) && (
                   <>

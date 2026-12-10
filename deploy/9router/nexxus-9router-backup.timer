@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily encrypted 9Router backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00 Asia/Jakarta
+RandomizedDelaySec=15m
+Persistent=true
+Unit=nexxus-9router-backup.service
+
+[Install]
+WantedBy=timers.target
+

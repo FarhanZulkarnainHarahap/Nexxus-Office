@@ -60,6 +60,8 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
       const near = iso ? c.camera.zoom > 75 : c.distance < 16;
       const lod = near ? 0 : 1;
       if (useUI.getState().lod !== lod) useUI.setState({ lod });
+      const overview = iso ? c.camera.zoom < 11 : c.distance > 95;
+      if (useUI.getState().overview !== overview) useUI.setState({ overview });
     };
     update();
     c.addEventListener("update", update);
@@ -70,6 +72,10 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
   const characterDrag = useCharacters((st) => st.dragging);
   const characterPress = useCharacters((st) => st.pressing);
   useEffect(() => setControlsEnabled(controls, !characterDrag && !characterPress), [controls, characterDrag, characterPress]);
+  // Diagnostics: deterministic camera poses for screenshot comparisons (tools/screenshots/world-shots.mjs).
+  useEffect(() => {
+    if (typeof window !== "undefined") (window as unknown as { __nexxusCam?: CameraControlsImpl | null }).__nexxusCam = controls;
+  }, [controls]);
 
   // Follow floor changes vertically.
   useEffect(() => {
@@ -123,9 +129,9 @@ export function CameraRig({ floorY, span = 40 }: { floorY: number; span?: number
   return (
     <>
       {iso ? (
-        <OrthographicCamera makeDefault position={[30, 30, 30]} zoom={30} near={-200} far={400} />
+        <OrthographicCamera makeDefault position={[30, 30, 30]} zoom={30} near={-500} far={900} />
       ) : (
-        <PerspectiveCamera makeDefault position={[16, 13, 18]} fov={42} near={0.1} far={300} />
+        <PerspectiveCamera makeDefault position={[16, 13, 18]} fov={42} near={0.1} far={1200} />
       )}
       <CameraControls
         key={mode}

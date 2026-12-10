@@ -5,8 +5,8 @@ import { ProviderError, type AIProviderClient, type ChatMessage } from "./types.
  * Structured output: asks for JSON (response_format when supported, otherwise prompt-enforced),
  * extracts the first JSON object and validates it with zod. One repair attempt on invalid output.
  */
-export async function chatJSON<T>(provider: AIProviderClient, messages: ChatMessage[], schema: z.ZodType<T>, opts: { model?: string; signal?: AbortSignal } = {}) {
-  const ask = async (msgs: ChatMessage[]) => provider.chat({ messages: msgs, json: true, model: opts.model, signal: opts.signal, temperature: 0.2 });
+export async function chatJSON<T>(provider: AIProviderClient, messages: ChatMessage[], schema: z.ZodType<T>, opts: { model?: string; signal?: AbortSignal; maxTokens?: number } = {}) {
+  const ask = async (msgs: ChatMessage[]) => provider.chat({ messages: msgs, json: true, model: opts.model, signal: opts.signal, maxTokens: opts.maxTokens, temperature: 0.2 });
   const sys: ChatMessage = { role: "system", content: "Respond with ONE valid JSON object only — no prose, no code fences." };
   let res = await ask([sys, ...messages]);
   let parsed = tryParse(res.content, schema);

@@ -13,6 +13,8 @@ import { api } from "@/lib/api";
 import { timeAgo } from "@/lib/utils";
 import { taskStatusMeta } from "@/lib/status";
 import { downloadFile, useCommunications, useSubtasks, useTask, useTaskFiles, useTaskLogs } from "@/services/queries";
+import { useTaskInteractions } from "@/services/queries";
+import { DynamicInteractionForm } from "@/components/task/dynamic-interaction-form";
 
 export default function TaskDetail() {
   const { id } = useParams<{ id: string }>();
@@ -21,8 +23,10 @@ export default function TaskDetail() {
   const { data: files } = useTaskFiles(id);
   const { data: subs } = useSubtasks(id);
   const { data: comms } = useCommunications(id);
+  const { data: interactions } = useTaskInteractions(id);
   const qc = useQueryClient();
   const [answer, setAnswer] = useState("");
+  const [approvalNote, setApprovalNote] = useState("");
   const [err, setErr] = useState<unknown>(null);
   const [busy, setBusy] = useState(false);
   if (isLoading || !t) return <AppShell title="Task">{isLoading ? <Skeleton className="h-40" /> : <Empty>Not found.</Empty>}</AppShell>;
@@ -52,15 +56,13 @@ export default function TaskDetail() {
               {["QUEUED", "RUNNING", "PLANNING"].includes(s) && <Button size="sm" disabled={busy} onClick={() => act("pause")}>Pause</Button>}
               {s === "PAUSED" && <Button size="sm" variant="primary" disabled={busy} onClick={() => act("resume")}>Resume</Button>}
               {!["COMPLETED", "CANCELLED", "FAILED"].includes(s) && <Button size="sm" disabled={busy} onClick={() => act("cancel")}>Cancel</Button>}
-              {s === "WAITING_APPROVAL" && <><Button size="sm" variant="primary" disabled={busy} onClick={() => act("approve", { approved: true })}>Approve</Button><Button size="sm" disabled={busy} onClick={() => act("approve", { approved: false })}>Reject</Button></>}
             </div>
             <div className="mt-2"><ErrorNote error={err} /></div>
           </Card>
+          {s === "WAITING_APPROVAL" && <Card title="Review and approval"><Textarea rows={3} value={approvalNote} onChange={event => setApprovalNote(event.target.value)} placeholder="Review note or required changes…" /><div className="mt-2 flex flex-col gap-2 sm:flex-row"><Button size="sm" variant="primary" disabled={busy} onClick={() => act("approve", { approved: true, note: approvalNote || undefined })}>Approve deliverable</Button><Button size="sm" disabled={busy} onClick={() => act("approve", { approved: false, note: approvalNote || undefined })}>Reject with feedback</Button></div></Card>}
           {s === "WAITING_INPUT" && (
             <Card title="The employee needs your input">
-              {t.result?.questions?.length ? <ol className="mb-2 list-decimal space-y-1 pl-5 text-[13px]">{t.result.questions.map((q, i) => <li key={i}>{q}</li>)}</ol> : <p className="mb-2 text-[13px] text-muted">{t.error}</p>}
-              <Textarea rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Your answers…" />
-              <Button className="mt-2" size="sm" variant="primary" disabled={!answer.trim() || busy} onClick={() => act("input", { answer }).then(() => setAnswer(""))}>Send & continue</Button>
+              {interactions?.find(item => item.status === "PENDING" || item.status === "DRAFT") ? <DynamicInteractionForm request={interactions.find(item => item.status === "PENDING" || item.status === "DRAFT")!} onSubmitted={async () => { await qc.invalidateQueries({ queryKey: ["tasks"] }); }} /> : <><Textarea rows={4} value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Your answers…" /><Button className="mt-2" size="sm" variant="primary" disabled={!answer.trim() || busy} onClick={() => act("input", { answer }).then(() => setAnswer(""))}>Send & continue</Button></>}
             </Card>
           )}
           {subs && subs.length > 0 && (

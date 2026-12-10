@@ -7,5 +7,7 @@ if (existsSync(".env")) process.loadEnvFile(".env");
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: { path: "prisma/migrations", seed: "tsx --env-file=.env prisma/seed.ts" },
-  datasource: { url: env("DATABASE_URL") },
+  // CLI migrations use the direct Prisma Postgres endpoint. The application uses the
+  // pooled DATABASE_URL through @prisma/adapter-pg.
+  datasource: { url: process.env.DIRECT_URL || env("DATABASE_URL") },
 });

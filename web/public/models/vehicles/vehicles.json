@@ -1,0 +1,78 @@
+{
+  "generatedBy": "tools/assets/optimize/vehicles.mjs",
+  "license": "Owner-supplied Meshy AI generations",
+  "vehicles": [
+    {
+      "id": "suv",
+      "source": "Meshy_AI_Modern_Electric_SUV_20261130_generate.glb",
+      "trianglesBefore": 1644290,
+      "trianglesAfter": 9000,
+      "lengthM": 4.7,
+      "bytes": 66320,
+      "textured": false
+    },
+    {
+      "id": "suv-lod1",
+      "source": "Meshy_AI_Modern_Electric_SUV_20261130_generate.glb",
+      "trianglesBefore": 1644290,
+      "trianglesAfter": 1200,
+      "lengthM": 4.7,
+      "bytes": 11252,
+      "textured": false
+    },
+    {
+      "id": "cargo-truck",
+      "source": "Meshy_AI_Electric_Cargo_Truck_20261130_generate.glb",
+      "trianglesBefore": 1631320,
+      "trianglesAfter": 9000,
+      "lengthM": 6.6,
+      "bytes": 65764,
+      "textured": false
+    },
+    {
+      "id": "cargo-truck-lod1",
+      "source": "Meshy_AI_Electric_Cargo_Truck_20261130_generate.glb",
+      "trianglesBefore": 1631320,
+      "trianglesAfter": 1170,
+      "lengthM": 6.6,
+      "bytes": 11200,
+      "textured": false
+    },
+    {
+      "id": "bus",
+      "source": "Meshy_AI_Modern_Luxury_Bus_20261130_image-to-3d-texture_remesh_tri.glb",
+      "trianglesBefore": 29580,
+      "trianglesAfter": 29580,
+      "lengthM": 11.5,
+      "bytes": 784928,
+      "textured": true
+    },
+    {
+      "id": "bus-lod1",
+      "source": "Meshy_AI_Modern_Luxury_Bus_20261130_image-to-3d-texture_remesh_tri.glb",
+      "trianglesBefore": 29580,
+      "trianglesAfter": 8575,
+      "lengthM": 11.5,
+      "bytes": 243032,
+      "textured": true
+    },
+    {
+      "id": "monorail",
+      "source": "Meshy_AI_Futuristic_Monorail_Train_20261130_generate.glb",
+      "trianglesBefore": 670904,
+      "trianglesAfter": 9000,
+      "lengthM": 16,
+      "bytes": 63896,
+      "textured": false
+    },
+    {
+      "id": "monorail-lod1",
+      "source": "Meshy_AI_Futuristic_Monorail_Train_20261130_generate.glb",
+      "trianglesBefore": 670904,
+      "trianglesAfter": 1500,
+      "lengthM": 16,
+      "bytes": 13248,
+      "textured": false
+    }
+  ]
+}

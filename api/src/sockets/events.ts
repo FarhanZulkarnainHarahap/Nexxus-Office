@@ -27,7 +27,8 @@ export type EventName =
   | "office:layout-updated"
   | "notification:created"
   | "activity:created"
-  | "provider:status";
+  | "provider:status"
+  | "agent:execution";
 
 export type EventEnvelope = {
   id: string;

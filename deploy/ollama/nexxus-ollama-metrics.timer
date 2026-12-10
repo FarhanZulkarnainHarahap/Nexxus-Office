@@ -1,0 +1,13 @@
+[Unit]
+Description=Collect Nexxus Ollama metrics every minute
+
+[Timer]
+OnBootSec=2m
+OnUnitActiveSec=1m
+AccuracySec=10s
+Persistent=true
+Unit=nexxus-ollama-metrics.service
+
+[Install]
+WantedBy=timers.target
+

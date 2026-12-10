@@ -10,7 +10,7 @@ import { motion } from "motion/react";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { login } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { HQIllustration } from "@/components/dashboard/hq-illustration";
+import { BrandLockup } from "@/components/ui/brand";
 
 const schema = z.object({
   email: z.email("Enter a valid email"),
@@ -43,10 +43,10 @@ export default function LoginPage() {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-sm overflow-hidden rounded-2xl border border-line bg-card/80 shadow-2xl backdrop-blur-xl"
       >
-        <HQIllustration className="h-28 w-full" />
+        <BrandLockup className="h-44 w-full" />
         <form onSubmit={onSubmit} className="space-y-4 p-6" noValidate>
           <div>
-            <h1 className="bg-gradient-to-r from-[#c4b5fd] to-primary bg-clip-text text-2xl font-extrabold tracking-[0.08em] text-transparent">NEXXUS</h1>
+            <h1 className="sr-only">Nexxus Office</h1>
             <p className="mt-1 text-xs text-muted">Sign in to your virtual AI office</p>
           </div>
           <div className="space-y-1.5">

@@ -1,0 +1,13 @@
+[Unit]
+Description=Collect bounded Nexxus Ollama metrics
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nexxus/scripts/collect-ollama-metrics.py
+User=root
+Group=nexxusadmin
+UMask=0027
+Nice=10
+

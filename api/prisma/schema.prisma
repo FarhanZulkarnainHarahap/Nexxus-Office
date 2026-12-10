@@ -35,6 +35,8 @@ model User {
   auditLogs     AuditLog[]
   createdTasks  Task[]         @relation("TaskCreatedBy")
   approvals     TaskApproval[]
+  interactionSubmissions InteractionRequest[]
+  interactionRevisions InteractionResponseRevision[]
 
   @@index([companyId])
 }
@@ -69,6 +71,7 @@ model Company {
   files           FileObject[]
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
+  eventSequence   Int          @default(0)
 
   users         User[]
   chatGroups    ChatGroup[]
@@ -81,6 +84,9 @@ model Company {
   activity      ActivityLog[]
   conversations Conversation[]
   aiProviders   AIProvider[]
+  executionEvents AgentExecutionEvent[]
+  interactionRequests InteractionRequest[]
+  executionOperations ExecutionOperation[]
 }
 
 // ───────────────────────────── Employees ─────────────────────────────
@@ -143,6 +149,7 @@ model Employee {
   sentMessages     AgentCommunication[]       @relation("AgentFrom")
   recvMessages     AgentCommunication[]       @relation("AgentTo")
   activity         ActivityLog[]
+  interactionRequests InteractionRequest[]
 
   @@index([companyId])
 }
@@ -205,6 +212,7 @@ enum ProjectStatus {
   ON_HOLD
   COMPLETED
   CANCELLED
+  EXPIRED
 }
 
 model Project {
@@ -287,6 +295,8 @@ model Task {
   logs         TaskLog[]
   deliverables TaskDeliverable[]
   approvals    TaskApproval[]
+  interactions InteractionRequest[]
+  operations   ExecutionOperation[]
   files        FileObject[]
   /// Delegation depth (0 = created by a user); bounded to prevent delegation loops
   depth        Int               @default(0)
@@ -324,8 +334,73 @@ model TaskExecution {
   error        String?
   startedAt    DateTime   @default(now())
   finishedAt   DateTime?
+  operations   ExecutionOperation[]
 
   @@index([taskId])
+}
+
+enum OperationStatus {
+  PENDING
+  RUNNING
+  WAITING_INPUT
+  WAITING_APPROVAL
+  SUCCEEDED
+  FAILED
+  PAUSED
+  CANCELLED
+  RECONCILE_REQUIRED
+}
+
+enum OperationEffect {
+  NONE
+  IDEMPOTENT
+  EXTERNAL
+}
+
+/// A stable, task-scoped operation survives worker attempts and TaskExecution rows.
+model ExecutionOperation {
+  id              String          @id
+  companyId       String
+  company         Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  taskId          String
+  task            Task            @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  executionId     String?
+  execution       TaskExecution?  @relation(fields: [executionId], references: [id], onDelete: SetNull)
+  key             String
+  kind            String
+  status          OperationStatus @default(PENDING)
+  effect          OperationEffect @default(NONE)
+  idempotencyKey  String
+  input           Json            @default("{}")
+  result          Json?
+  attempt         Int             @default(0)
+  maxAttempts     Int             @default(3)
+  timeoutMs       Int?
+  leaseOwner      String?
+  leaseUntil      DateTime?
+  timeoutAt       DateTime?
+  error           String?
+  completedAt     DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  dependencies    OperationDependency[] @relation("OperationDependencies")
+  dependents      OperationDependency[] @relation("OperationDependents")
+  interactionRequests InteractionRequest[]
+
+  @@unique([taskId, key])
+  @@unique([companyId, idempotencyKey])
+  @@index([companyId, status, leaseUntil])
+  @@index([taskId, status])
+}
+
+model OperationDependency {
+  operationId String
+  operation   ExecutionOperation @relation("OperationDependencies", fields: [operationId], references: [id], onDelete: Cascade)
+  dependsOnId String
+  dependsOn   ExecutionOperation @relation("OperationDependents", fields: [dependsOnId], references: [id], onDelete: Cascade)
+
+  @@id([operationId, dependsOnId])
+  @@index([dependsOnId])
 }
 
 model TaskLog {
@@ -375,6 +450,61 @@ model TaskApproval {
   @@index([taskId])
 }
 
+enum InteractionStatus {
+  PENDING
+  DRAFT
+  SUBMITTED
+  APPROVED
+  REJECTED
+  CANCELLED
+  EXPIRED
+}
+
+/// Versioned human input request. Schema and values are data only; no generated code is executed.
+model InteractionRequest {
+  id          String            @id @default(cuid())
+  companyId   String
+  company     Company           @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  taskId      String
+  task        Task              @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  operationId String?
+  operation   ExecutionOperation? @relation(fields: [operationId], references: [id], onDelete: SetNull)
+  employeeId  String?
+  employee    Employee?         @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  kind        String
+  version     Int               @default(1)
+  status      InteractionStatus @default(PENDING)
+  schema      Json
+  draft       Json?
+  response    Json?
+  submittedById String?
+  submittedBy User?             @relation(fields: [submittedById], references: [id], onDelete: SetNull)
+  submittedAt DateTime?
+  expiresAt   DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  revisions   InteractionResponseRevision[]
+
+  @@index([companyId, status])
+  @@index([companyId, expiresAt])
+  @@index([taskId, status])
+  @@index([operationId, status])
+}
+
+model InteractionResponseRevision {
+  id            String             @id @default(cuid())
+  requestId     String
+  request       InteractionRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  version       Int
+  response      Json
+  submittedById String
+  submittedBy   User               @relation(fields: [submittedById], references: [id], onDelete: Restrict)
+  createdAt     DateTime            @default(now())
+
+  @@unique([requestId, version])
+  @@index([requestId, createdAt])
+}
+
 // ───────────────────────────── Chat & Agents ─────────────────────────────
 
 model Conversation {
@@ -399,9 +529,14 @@ model Message {
   role           String
   content        String
   taskId         String?
+  replyToId      String?
+  replyTo        Message?      @relation("MessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies        Message[]     @relation("MessageReplies")
   createdAt      DateTime     @default(now())
+  attachments    ChatAttachment[]
 
   @@index([conversationId, createdAt])
+  @@index([replyToId])
 }
 
 model AgentCommunication {
@@ -594,6 +729,27 @@ model ActivityLog {
   @@index([companyId, createdAt])
 }
 
+/// Ordered, tenant-scoped execution evidence for reconnect and audit. Payloads are sanitized before storage.
+model AgentExecutionEvent {
+  id          String   @id @default(cuid())
+  companyId   String
+  company     Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  sequence    Int
+  type        String
+  employeeId  String?
+  taskId      String?
+  executionId String?
+  dedupKey    String?
+  visibility  String   @default("company")
+  payload     Json     @default("{}")
+  createdAt   DateTime @default(now())
+
+  @@unique([companyId, sequence])
+  @@unique([companyId, dedupKey])
+  @@index([companyId, sequence])
+  @@index([taskId, createdAt])
+}
+
 model AIProvider {
   id        String   @id @default(cuid())
   companyId String
@@ -621,6 +777,8 @@ model AIModel {
   provider    AIProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
   name        String
   contextSize Int?
+  /// Observed probe result only; absence is unverified, never inferred capability support.
+  verification Json @default("{}")
 
   @@unique([providerId, name])
 }
@@ -671,7 +829,11 @@ model FileObject {
   sizeBytes    Int
   sha256       String
   storageKey   String   @unique
+  version      Int      @default(1)
+  provenance   Json     @default("{}")
+  validationStatus String @default("UNVERIFIED")
   createdAt    DateTime @default(now())
+  chatAttachments ChatAttachment[]
 
   @@index([companyId, createdAt])
   @@index([taskId])
@@ -724,12 +886,31 @@ model GroupMessage {
   /// Structured mentions: { everyone?: true, employeeIds: [], roles: [] }
   mentions   Json?
   replyToId  String?
+  replyTo    GroupMessage?  @relation("GroupMessageReplies", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies    GroupMessage[] @relation("GroupMessageReplies")
   commandId  String?
   automated  Boolean   @default(false)
   pinned     Boolean   @default(false)
   createdAt  DateTime  @default(now())
+  attachments ChatAttachment[]
 
   @@index([groupId, createdAt])
+  @@index([replyToId])
+}
+
+model ChatAttachment {
+  id             String        @id @default(cuid())
+  fileId         String
+  file           FileObject    @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  messageId      String?
+  message        Message?      @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  groupMessageId String?
+  groupMessage   GroupMessage? @relation(fields: [groupMessageId], references: [id], onDelete: Cascade)
+  createdAt      DateTime      @default(now())
+
+  @@unique([messageId, fileId])
+  @@unique([groupMessageId, fileId])
+  @@index([fileId])
 }
 
 /// A CEO command (from group chat, AI Command or quick actions) translated into structured actions.

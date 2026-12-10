@@ -7,7 +7,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Nexxus — Virtual AI Office",
+  title: "Nexxus Office — Virtual AI Office",
   description: "An interactive virtual company where AI employees do real work.",
 };
 

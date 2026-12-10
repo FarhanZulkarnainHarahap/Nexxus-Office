@@ -1,0 +1,379 @@
+"use client";
+/**
+ * The living city around the HQ: generated layout (cityPlan), batched static geometry (cityGeometry),
+ * instanced trees / signals / pedestrians, road-following traffic using the owner's vehicle GLBs (cityTraffic)
+ * and an elevated monorail. Decorative only — never issues AI jobs or writes employee state.
+ */
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useGLTF } from "@react-three/drei";
+import * as THREE from "three";
+import { useUI } from "@/stores/ui";
+import { dequantize } from "../furniture/GlbModel";
+import { MONORAIL_Y, CURB_H, ROAD_W, STOP_OFFSET, type CityPlan } from "./cityPlan";
+import { FACADE, GeoBuilder, buildBuildings, buildGround, buildHQGrounds, buildProps, facadeTextures, signalPoles } from "./cityGeometry";
+import { createTrafficSim, signalState, stepTrafficSim, vehiclePose, type VehicleKind } from "./cityTraffic";
+import { routePose } from "./simulation";
+
+const VEHICLE_FILE: Record<VehicleKind | "monorail", string> = { 0: "suv", 1: "cargo-truck", 2: "bus", monorail: "monorail" };
+/** Full-detail GLB near the office, the ~1.2k-triangle LOD1 in the city overview (see tools/assets/optimize/vehicles.mjs). */
+const vehicleUrl = (kind: VehicleKind | "monorail", lod: boolean) => `/models/vehicles/${VEHICLE_FILE[kind]}${lod ? "-lod1" : ""}.glb`;
+for (const k of [0, 1, 2, "monorail"] as const) for (const lod of [false, true]) useGLTF.preload(vehicleUrl(k, lod));
+/** LOD1 in the city overview; on low/medium presets also everywhere except close-ups (camera lod 0). */
+const useVehicleLod = () => useUI((s) => s.overview || ((s.graphics === "low" || s.graphics === "medium") && s.lod === 1));
+const PAINT = ["#f2f2ef", "#2b2f36", "#b8bec6", "#b8392d", "#2f5d8a", "#e0b43c", "#3f6e4e", "#8a8f96", "#e9e4da"];
+const TRUCK_PAINT = ["#f2f2ef", "#e37b2c", "#2f5d8a", "#d8d2c4"];
+const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), c3 = new THREE.Color();
+
+function useNight() {
+  return useUI((s) => s.night);
+}
+
+// ───────────────────────── static city ─────────────────────────
+
+function Buildings({ plan }: { plan: CityPlan }) {
+  const night = useNight();
+  const { walls, roofs } = useMemo(() => buildBuildings(plan), [plan]);
+  const geos = useMemo(() => Object.entries(walls).filter(([, b]) => !b.empty).map(([style, b]) => [style as keyof typeof FACADE, b.build()] as const), [walls]);
+  const roofGeo = useMemo(() => roofs.build(), [roofs]);
+  const mats = useMemo(() => Object.fromEntries(geos.map(([style]) => {
+    const [map, emissiveMap] = facadeTextures(style);
+    return [style, new THREE.MeshStandardMaterial({ map, emissiveMap, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0, vertexColors: true, roughness: style === "glass" ? 0.35 : 0.85, metalness: style === "glass" ? 0.25 : 0 })];
+  })), [geos]);
+  const roofMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, flatShading: true }), []);
+  useEffect(() => () => { geos.forEach(([, g]) => g.dispose()); roofGeo.dispose(); Object.values(mats).forEach((m) => { m.map?.dispose(); m.emissiveMap?.dispose(); m.dispose(); }); roofMat.dispose(); }, [geos, roofGeo, mats, roofMat]);
+  return (
+    <group name="city-buildings">
+      {geos.map(([style, g]) => <mesh key={style} geometry={g} material={mats[style]} material-emissiveIntensity={night ? 1.1 : 0} receiveShadow />)}
+      <mesh geometry={roofGeo} material={roofMat} receiveShadow />
+    </group>
+  );
+}
+
+function Ground({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: number }) {
+  const ground = useMemo(() => buildGround(plan), [plan]);
+  const hq = useMemo(() => buildHQGrounds(plan, hqW, hqD), [plan, hqW, hqD]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), []);
+  useEffect(() => () => { ground.dispose(); hq.dispose(); mat.dispose(); }, [ground, hq, mat]);
+  return (
+    <group name="city-ground">
+      <mesh geometry={ground} material={mat} receiveShadow />
+      <mesh geometry={hq} material={mat} receiveShadow />
+    </group>
+  );
+}
+
+function Props({ plan }: { plan: CityPlan }) {
+  const night = useNight();
+  const { props, heads } = useMemo(() => buildProps(plan), [plan]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.1 }), []);
+  const headMat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, emissive: new THREE.Color("#ffd9a0"), emissiveIntensity: 0, toneMapped: false }), []);
+  useEffect(() => () => { props.dispose(); heads.dispose(); mat.dispose(); headMat.dispose(); }, [props, heads, mat, headMat]);
+  return (
+    <group name="city-props">
+      <mesh geometry={props} material={mat} castShadow receiveShadow />
+      <mesh geometry={heads} material={headMat} material-emissiveIntensity={night ? 2.2 : 0} />
+    </group>
+  );
+}
+
+function Trees({ plan }: { plan: CityPlan }) {
+  const trunk = useRef<THREE.InstancedMesh>(null), round = useRef<THREE.InstancedMesh>(null), cone = useRef<THREE.InstancedMesh>(null);
+  const geos = useMemo(() => {
+    const crown = new THREE.IcosahedronGeometry(1.9, 1);
+    crown.scale(1, 0.9, 1);
+    const c1 = new THREE.ConeGeometry(1.7, 2.6, 7), c2 = new THREE.ConeGeometry(1.25, 2.1, 7);
+    c1.translate(0, 1.3, 0); c2.translate(0, 2.6, 0);
+    const coneG = new THREE.BufferGeometry();
+    const merged = [c1, c2].map((g) => g.toNonIndexed());
+    const pos = new Float32Array(merged.reduce((n, g) => n + g.attributes.position!.array.length, 0));
+    let o = 0;
+    for (const g of merged) { pos.set(g.attributes.position!.array as Float32Array, o); o += g.attributes.position!.array.length; }
+    coneG.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    coneG.computeVertexNormals();
+    const t = new THREE.CylinderGeometry(0.16, 0.24, 2.2, 6);
+    t.translate(0, 1.1, 0);
+    return { crown, cone: coneG, trunk: t };
+  }, []);
+  const mat = useMemo(() => ({ leaf: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.85, flatShading: true }), bark: new THREE.MeshStandardMaterial({ color: "#6e5440", roughness: 0.9 }) }), []);
+  const { rounds, cones } = useMemo(() => ({ rounds: plan.trees.filter((t) => t.kind === "round"), cones: plan.trees.filter((t) => t.kind === "cone") }), [plan]);
+  useLayoutEffect(() => {
+    const base = CURB_H;
+    plan.trees.forEach((t, i) => {
+      m4.compose(v3.set(t.x, base, t.z), q.identity(), s3.setScalar(t.scale));
+      trunk.current?.setMatrixAt(i, m4);
+    });
+    const leaf = ["#4f8a4a", "#5f9a4d", "#6fa851", "#3f7a48", "#7cad5a"];
+    rounds.forEach((t, i) => {
+      m4.compose(v3.set(t.x, base + 2.2 * t.scale + 1.2 * t.scale, t.z), q.setFromAxisAngle(up, t.tint * 6), s3.setScalar(t.scale));
+      round.current?.setMatrixAt(i, m4);
+      round.current?.setColorAt(i, c3.set(leaf[Math.floor(t.tint * leaf.length) % leaf.length]!));
+    });
+    cones.forEach((t, i) => {
+      m4.compose(v3.set(t.x, base + 1.4 * t.scale, t.z), q.setFromAxisAngle(up, t.tint * 6), s3.setScalar(t.scale));
+      cone.current?.setMatrixAt(i, m4);
+      cone.current?.setColorAt(i, c3.set(t.tint < 0.5 ? "#3d6e45" : "#4a7d4c"));
+    });
+    for (const r of [trunk, round, cone]) {
+      if (!r.current) continue;
+      r.current.instanceMatrix.needsUpdate = true;
+      if (r.current.instanceColor) r.current.instanceColor.needsUpdate = true;
+      r.current.computeBoundingSphere();
+    }
+  }, [plan, rounds, cones]);
+  useEffect(() => () => { Object.values(geos).forEach((g) => g.dispose()); mat.leaf.dispose(); mat.bark.dispose(); }, [geos, mat]);
+  return (
+    <group name="city-trees">
+      <instancedMesh ref={trunk} args={[geos.trunk, mat.bark, plan.trees.length]} castShadow />
+      <instancedMesh ref={round} args={[geos.crown, mat.leaf, Math.max(1, rounds.length)]} count={rounds.length} castShadow />
+      <instancedMesh ref={cone} args={[geos.cone, mat.leaf, Math.max(1, cones.length)]} count={cones.length} castShadow />
+    </group>
+  );
+}
+
+// ───────────────────────── signals ─────────────────────────
+
+function Signals({ plan, clock }: { plan: CityPlan; clock: { current: number } }) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const heads = useMemo(() => plan.junctions.flatMap((j) => signalPoles(j).map((p) => ({ j, p }))), [plan]);
+  const geo = useMemo(() => new THREE.SphereGeometry(0.13, 10, 8), []);
+  const mat = useMemo(() => new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), []);
+  const last = useRef<string[]>([]);
+  useLayoutEffect(() => {
+    heads.forEach(({ p }, i) => {
+      for (let k = 0; k < 3; k++) {
+        // Lights face the approaching traffic: offset against the travel direction.
+        m4.makeTranslation(p.hx - p.dir[0] * 0.24, CURB_H + 3.2 + 1.0 - k * 0.36, p.hz - p.dir[1] * 0.24);
+        ref.current?.setMatrixAt(i * 3 + k, m4);
+        ref.current?.setColorAt(i * 3 + k, c3.set("#1b1d20"));
+      }
+    });
+    if (ref.current) { ref.current.instanceMatrix.needsUpdate = true; ref.current.computeBoundingSphere(); }
+  }, [heads]);
+  useFrame(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    let dirty = false;
+    heads.forEach(({ j, p }, i) => {
+      const st = signalState(j, p.axis, clock.current);
+      if (last.current[i] === st) return;
+      last.current[i] = st;
+      dirty = true;
+      mesh.setColorAt(i * 3, c3.set(st === "red" ? "#ff3b30" : "#3a1512"));
+      mesh.setColorAt(i * 3 + 1, c3.set(st === "yellow" ? "#ffc21a" : "#3a2e10"));
+      mesh.setColorAt(i * 3 + 2, c3.set(st === "green" ? "#33e07a" : "#0f2a1a"));
+    });
+    if (dirty && mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+  });
+  useEffect(() => () => { geo.dispose(); mat.dispose(); }, [geo, mat]);
+  return <instancedMesh ref={ref} args={[geo, mat, heads.length * 3]} />;
+}
+
+// ───────────────────────── vehicles ─────────────────────────
+
+/** A vehicle GLB as a single float geometry (node transforms baked) + its material. */
+function useVehicleMesh(url: string) {
+  const { scene } = useGLTF(url);
+  return useMemo(() => {
+    scene.updateMatrixWorld(true);
+    let found: THREE.Mesh | undefined;
+    scene.traverse((o) => { if (!found && (o as THREE.Mesh).isMesh) found = o as THREE.Mesh; });
+    if (!found) return null;
+    const geometry = dequantize(found.geometry).applyMatrix4(found.matrixWorld);
+    geometry.computeBoundingSphere();
+    const material = (found.material as THREE.MeshStandardMaterial).clone();
+    return { geometry, material };
+  }, [scene]);
+}
+
+function Traffic({ plan, count, clock }: { plan: CityPlan; count: number; clock: { current: number } }) {
+  const lod = useVehicleLod();
+  const suv = useVehicleMesh(vehicleUrl(0, lod)), truck = useVehicleMesh(vehicleUrl(1, lod)), bus = useVehicleMesh(vehicleUrl(2, lod));
+  const refs = [useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null), useRef<THREE.InstancedMesh>(null)];
+  const sim = useMemo(() => createTrafficSim(plan, count), [plan, count]);
+  const acc = useRef(0);
+  const cap = Math.max(4, count + 8);
+  useFrame((_, dt) => {
+    acc.current += Math.min(dt, 0.25);
+    while (acc.current >= 0.05) { stepTrafficSim(sim, 0.05); acc.current -= 0.05; }
+    clock.current = sim.t;
+    const n = [0, 0, 0];
+    for (const v of sim.vehicles) {
+      const mesh = refs[v.kind]!.current;
+      if (!mesh || n[v.kind]! >= cap) continue;
+      const p = vehiclePose(sim, v);
+      m4.compose(v3.set(p.x, 0, p.z), q.setFromAxisAngle(up, p.yaw), s3.set(1, 1, 1));
+      const i = n[v.kind]!++;
+      mesh.setMatrixAt(i, m4);
+      if (v.kind !== 2) mesh.setColorAt(i, c3.set((v.kind === 1 ? TRUCK_PAINT : PAINT)[v.id % (v.kind === 1 ? TRUCK_PAINT.length : PAINT.length)]!));
+    }
+    refs.forEach((r, k) => {
+      const mesh = r.current;
+      if (!mesh) return;
+      mesh.count = n[k]!;
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
+  });
+  const meshes = [suv, truck, bus];
+  return (
+    <group name="city-traffic">
+      {meshes.map((m, k) => m && (
+        <instancedMesh key={`${k}${lod}`} ref={refs[k]} args={[m.geometry, m.material, cap]} frustumCulled={false}>
+          {k !== 2 && <instancedBufferAttribute attach="instanceColor" args={[new Float32Array(cap * 3).fill(1), 3]} />}
+        </instancedMesh>
+      ))}
+    </group>
+  );
+}
+
+function ParkedCars({ plan }: { plan: CityPlan }) {
+  const lod = useVehicleLod();
+  const suv = useVehicleMesh(vehicleUrl(0, lod));
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const stalls = plan.parking.filter((s) => s.occupied);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    stalls.forEach((s, i) => {
+      m4.compose(v3.set(s.x, CURB_H + 0.15, s.z), q.setFromAxisAngle(up, s.yaw), s3.set(1, 1, 1));
+      mesh.setMatrixAt(i, m4);
+      mesh.setColorAt(i, c3.set(PAINT[Math.floor(s.tint * PAINT.length)]!));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [stalls, suv]);
+  if (!suv || !stalls.length) return null;
+  return <instancedMesh key={String(lod)} ref={ref} args={[suv.geometry, suv.material, stalls.length]} castShadow />;
+}
+
+function Monorail({ plan }: { plan: CityPlan }) {
+  const lod = useVehicleLod();
+  const train = useVehicleMesh(vehicleUrl("monorail", lod));
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const route = plan.monorail;
+  const track = useMemo(() => {
+    const g = new GeoBuilder();
+    const { points } = route;
+    for (let i = 0; i < points.length; i++) {
+      const a = points[i]!, b = points[(i + 1) % points.length]!;
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < 1e-3) continue;
+      g.box((a[0] + b[0]) / 2, MONORAIL_Y - 1, (a[1] + b[1]) / 2, 1.1, 0.9, len + 0.6, "#c9cdd2", Math.atan2(b[0] - a[0], b[1] - a[1]), "#9ea4ab");
+    }
+    // Pillars every ~22 m, kept out of junction boxes.
+    const nearJ = (x: number, z: number) => plan.junctions.some((j) => Math.abs(j.x - x) < STOP_OFFSET + 1 && Math.abs(j.z - z) < STOP_OFFSET + 1);
+    for (let d = 0; d < route.length; d += 22) {
+      const p = routePose(route, d);
+      if (nearJ(p.x, p.z)) continue;
+      g.box(p.x, 0, p.z, 0.8, MONORAIL_Y - 1, 0.8, "#b7bcc2");
+      g.box(p.x, MONORAIL_Y - 1.6, p.z, 1.6, 0.6, 1.6, "#b7bcc2");
+    }
+    return g.build();
+  }, [route, plan]);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6 }), []);
+  const dist = useRef(0);
+  const CAR = 16.6, CARS = 2;
+  useFrame((_, dt) => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    dist.current = (dist.current + Math.min(dt, 0.25) * 11) % route.length;
+    let i = 0;
+    for (const offset of [0, route.length / 2]) for (let k = 0; k < CARS; k++) {
+      const d = dist.current + offset - k * CAR;
+      const a = routePose(route, d + CAR / 2 - 1), b = routePose(route, d - CAR / 2 + 1), c = routePose(route, d);
+      m4.compose(v3.set(c.x, MONORAIL_Y - 0.1, c.z), q.setFromAxisAngle(up, Math.atan2(a.x - b.x, a.z - b.z)), s3.set(1, 1, 1));
+      mesh.setMatrixAt(i++, m4);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+  });
+  useEffect(() => () => { track.dispose(); mat.dispose(); }, [track, mat]);
+  return (
+    <group name="city-monorail">
+      <mesh geometry={track} material={mat} receiveShadow />
+      {train && <instancedMesh key={String(lod)} ref={ref} args={[train.geometry, train.material, 2 * CARS]} frustumCulled={false} />}
+    </group>
+  );
+}
+
+// ───────────────────────── pedestrians ─────────────────────────
+
+function Pedestrians({ plan, count }: { plan: CityPlan; count: number }) {
+  const body = useRef<THREE.InstancedMesh>(null), rest = useRef<THREE.InstancedMesh>(null);
+  const geos = useMemo(() => {
+    const shirt = new GeoBuilder();
+    shirt.box(0, 0.82, 0, 0.42, 0.62, 0.24, "#ffffff");
+    shirt.box(-0.27, 0.9, 0, 0.1, 0.5, 0.12, "#ffffff");
+    shirt.box(0.27, 0.9, 0, 0.1, 0.5, 0.12, "#ffffff");
+    const other = new GeoBuilder();
+    other.box(-0.11, 0, 0, 0.15, 0.82, 0.18, "#2c3442");
+    other.box(0.11, 0, 0, 0.15, 0.82, 0.18, "#2c3442");
+    other.box(0, 1.46, 0, 0.26, 0.28, 0.26, "#e0b896", 0, "#3a2a22");
+    other.box(0, 1.7, -0.02, 0.28, 0.08, 0.28, "#3a2a22");
+    return { shirt: shirt.build(), other: other.build() };
+  }, []);
+  const mats = useMemo(() => ({ shirt: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.8, vertexColors: true }), other: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }) }), []);
+  const walkers = useMemo(() => {
+    const loops = plan.walkLoops;
+    if (!loops.length) return [];
+    return Array.from({ length: count }, (_, i) => {
+      const loop = loops[i % loops.length]!;
+      return { loop, d: ((i * 37.7) % loop.length), speed: 1.1 + ((i * 13) % 7) * 0.08, lane: ((i % 3) - 1) * 0.55, phase: i * 1.7, color: ["#c94f45", "#3d6fa8", "#e7c55a", "#4f9a7a", "#ede6da", "#7b5ea7", "#2f3a46", "#e58a4e"][i % 8]! };
+    });
+  }, [plan, count]);
+  useLayoutEffect(() => {
+    walkers.forEach((w, i) => body.current?.setColorAt(i, c3.set(w.color)));
+    if (body.current?.instanceColor) body.current.instanceColor.needsUpdate = true;
+  }, [walkers]);
+  useFrame((state, dt) => {
+    if (!body.current || !rest.current) return;
+    const t = state.clock.elapsedTime;
+    walkers.forEach((w, i) => {
+      w.d = (w.d + w.speed * Math.min(dt, 0.25)) % w.loop.length;
+      const p = routePose(w.loop, w.d);
+      const nx = Math.cos(p.yaw), nz = -Math.sin(p.yaw);
+      const bob = Math.abs(Math.sin(t * 6 * w.speed + w.phase)) * 0.05;
+      m4.compose(v3.set(p.x + nx * w.lane, CURB_H + bob, p.z + nz * w.lane), q.setFromAxisAngle(up, p.yaw), s3.set(1, 1, 1));
+      body.current!.setMatrixAt(i, m4);
+      rest.current!.setMatrixAt(i, m4);
+    });
+    body.current.instanceMatrix.needsUpdate = true;
+    rest.current.instanceMatrix.needsUpdate = true;
+  });
+  useEffect(() => () => { geos.shirt.dispose(); geos.other.dispose(); mats.shirt.dispose(); mats.other.dispose(); }, [geos, mats]);
+  if (!walkers.length) return null;
+  return (
+    <group name="city-pedestrians">
+      <instancedMesh ref={body} args={[geos.shirt, mats.shirt, walkers.length]} frustumCulled={false} />
+      <instancedMesh ref={rest} args={[geos.other, mats.other, walkers.length]} frustumCulled={false} />
+    </group>
+  );
+}
+
+// ───────────────────────── composition ─────────────────────────
+
+export function City({ plan, hqW, hqD }: { plan: CityPlan; hqW: number; hqD: number }) {
+  const graphics = useUI((s) => s.graphics);
+  const clock = useRef(0);
+  const vehicles = graphics === "low" ? 14 : graphics === "medium" ? 24 : 34;
+  const walkers = graphics === "low" ? 24 : graphics === "medium" ? 48 : 80;
+  return (
+    <group name="city">
+      <Ground plan={plan} hqW={hqW} hqD={hqD} />
+      <Buildings plan={plan} />
+      <Props plan={plan} />
+      <Trees plan={plan} />
+      <Signals plan={plan} clock={clock} />
+      <Pedestrians plan={plan} count={walkers} />
+      <Suspense fallback={null}>
+        <Traffic plan={plan} count={vehicles} clock={clock} />
+        <ParkedCars plan={plan} />
+        <Monorail plan={plan} />
+      </Suspense>
+    </group>
+  );
+}
+
+export const ROAD_SURFACE_OFFSET = CURB_H + 0.15; // HQ plaza height above the asphalt
+export { ROAD_W };

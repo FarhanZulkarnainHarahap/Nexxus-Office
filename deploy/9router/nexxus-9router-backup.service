@@ -1,0 +1,12 @@
+[Unit]
+Description=Encrypted 9Router state backup
+After=docker.service nexxus-backup.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/nexxus/scripts/backup-9router.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+

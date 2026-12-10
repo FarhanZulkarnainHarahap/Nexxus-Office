@@ -29,29 +29,44 @@ export function toFloor(o: OfficeObject, lx: number, lz: number): Vec2 {
 }
 
 /**
- * Workstation anchors for a desk: the chair side is the desk's local +Z (its "work" interaction point).
- * The keyboard sits 0.22 m in from the front edge, the mouse 0.32 m to the right of it.
+ * Workstation anchors for a desk. The chair side is the side of the asset's "work" interaction point
+ * (local +Z for ordinary desks, local −Z for the reception counter whose +Z side is for visitors).
+ * The keyboard sits just in front of the computer actually standing on the desk (else 0.2 m in from the
+ * edge), at the height of the surface that computer stands on (a reception counter's inner desk is lower
+ * than its transaction top). When a chair stands on the work side, the seat moves towards it — but never
+ * further than keyboard reach — so the character sits on the chair instead of in front of it.
  */
-export function deskAnchors(desk: OfficeObject, asset: FurnitureAsset, computer?: { o: OfficeObject; a: FurnitureAsset } | null): WorkAnchors {
+export function deskAnchors(desk: OfficeObject, asset: FurnitureAsset, computer?: { o: OfficeObject; a: FurnitureAsset } | null, chair?: OfficeObject | null): WorkAnchors {
   const scale = desk.scale ?? 1;
-  const d = asset.depth / 2, h = desk.y + asset.height * scale;
-  // keyboard: just behind the front edge of the computer set actually standing on this desk (else a desk default)
-  let kbZ = d - 0.2, kbX = 0;
+  const work = asset.interactionPoints?.find((p) => p.kind === "work");
+  const side = work && work.z < 0 ? -1 : 1;
+  const d = asset.depth / 2, top = desk.y + asset.height * scale;
+  const onSurface = computer && computer.o.y > desk.y + 0.3 && computer.o.y < top - 0.05;
+  const h = onSurface ? computer.o.y : top;
+  const toLocal = (o: OfficeObject) => {
+    const c = Math.cos(-desk.rotationY), s = Math.sin(-desk.rotationY), dx = o.x - desk.x, dz = o.z - desk.z;
+    return [(dx * c + dz * s) / scale, (-dx * s + dz * c) / scale] as const;
+  };
+  let kbZ = side * (d - 0.2), kbX = 0;
   if (computer) {
-    const c = Math.cos(-desk.rotationY), s = Math.sin(-desk.rotationY);
-    const dx = computer.o.x - desk.x, dz = computer.o.z - desk.z;
-    const lx = (dx * c + dz * s) / scale, lz = (-dx * s + dz * c) / scale; // computer position in desk-local space
+    const [lx, lz] = toLocal(computer.o); // computer position in desk-local space
     kbX = lx;
-    kbZ = Math.min(d - 0.08, lz + (computer.a.depth * (computer.o.scale ?? 1) / 2 - 0.1) / scale);
+    const front = lz + side * (computer.a.depth * (computer.o.scale ?? 1) / 2 - 0.1) / scale;
+    kbZ = side > 0 ? Math.min(d - 0.08, front) : Math.max(-(d - 0.08), front);
   }
-  const seat = toFloor(desk, kbX, d + SEAT_GAP);
+  let seatDist = d + SEAT_GAP;
+  if (chair) {
+    const [cx, cz] = toLocal(chair);
+    if (Math.sign(cz) === side && Math.abs(cx - kbX) < 0.6) seatDist = Math.min(d + SEAT_GAP + 0.25, Math.max(seatDist, Math.abs(cz) - 0.25));
+  }
+  const seat = toFloor(desk, kbX, side * seatDist);
+  // Hand targets: facing the desk, the character's right hand is towards local +X when sitting on the +Z side.
   const k = (x: number, z = kbZ): V3 => {
-    const p = toFloor(desk, kbX + x, z);
+    const p = toFloor(desk, kbX + side * x, z);
     return [p[0], h + 0.025, p[1]];
   };
-  const look = toFloor(desk, kbX, kbZ - 0.35);
-  // seated facing the desk (local -Z): the character's right hand is on local +X
-  return { kind: "work", seat, facing: desk.rotationY + Math.PI, leftHand: k(-0.12), rightHand: k(0.1), mouse: k(0.36, kbZ + 0.03), look: [look[0], h + 0.32, look[1]] };
+  const look = toFloor(desk, kbX, kbZ - side * 0.35);
+  return { kind: "work", seat, facing: desk.rotationY + (side > 0 ? Math.PI : 0), leftHand: k(-0.12), rightHand: k(0.1), mouse: k(0.36, kbZ + side * 0.03), look: [look[0], h + 0.32, look[1]] };
 }
 
 /**
@@ -90,7 +105,9 @@ export function counterApplianceAnchors(machine: OfficeObject, machineAsset: Fur
   }
   const btn = toFloor(machine, 0.08, machineAsset.depth / 2);
   const rest = toFloor(machine, 0, machineAsset.depth / 2 - 0.08);
+  // a floor-standing station (coffee cart, dispenser) serves at its worktop, not at floor level
+  const cupLift = machine.y < 0.3 && machineAsset.height > 0.8 ? Math.min(1.0, machineAsset.height * (machine.scale ?? 1) * 0.62) : 0.05;
   // face the machine from wherever the standing anchor ended up
   const facing = Math.atan2(machine.x - stand[0], machine.z - stand[1]);
-  return { kind: "counter", stand, facing, button: [btn[0], Math.max(machine.y + 0.05, machine.y + machineAsset.height * (machine.scale ?? 1) * 0.7), btn[1]], cupRest: [rest[0], machine.y + 0.05, rest[1]], look: [machine.x, machine.y + machineAsset.height * (machine.scale ?? 1) * 0.8, machine.z] };
+  return { kind: "counter", stand, facing, button: [btn[0], Math.max(machine.y + 0.05, machine.y + machineAsset.height * (machine.scale ?? 1) * 0.7), btn[1]], cupRest: [rest[0], machine.y + cupLift, rest[1]], look: [machine.x, machine.y + machineAsset.height * (machine.scale ?? 1) * 0.8, machine.z] };
 }

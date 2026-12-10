@@ -7,6 +7,9 @@
  *   target changes → (stand_up) → walk along path → align to seat/point → (sit_down) → activity loop
  *   press-and-hold / drag → lifted + struggle (spring follow) → release → land on nearest valid cell → recover
  *
+ *   target.departing → walk to the elevator / entrance → onDeparted (the layer then removes the character)
+ *   target.chat (shared break) → face the partner, alternate talking / listening
+ *
  * What the character DOES is decided by the backend (real task state, or the server-side daily-life
  * simulation with `simulated: true`) or by explicit CEO directions (overrides). Dragging is purely
  * visual: it never pauses or cancels real AI execution, which runs server-side.
@@ -22,8 +25,11 @@ import { drag, DRAG, reactionLine } from "./interaction";
 import type { Anchors, V3 } from "./anchors";
 import { approach, findArm, rotateWorld, solveArm } from "./ik";
 import { useCharacters } from "@/stores/characters";
+import { useUI } from "@/stores/ui";
 import type { Employee } from "@/types/api";
 import { employeeStatusMeta } from "@/lib/status";
+import { isStreaming, useAgentSignals } from "@/stores/agent-signals";
+import { chatClip, speaking, workWeights, type ChatRole } from "./behaviour";
 
 export type CharacterTarget = {
   key: string;
@@ -42,18 +48,25 @@ export type CharacterTarget = {
   commandId?: string;
   /** Where to appear when arriving on this floor by elevator (null = appear at target). */
   arriveFrom: Vec2 | null;
+  /** Walking off this floor (to the elevator / out of the entrance); `onDeparted` fires on arrival. */
+  departing?: boolean;
+  /** Shared-break conversation partner (coffee / lounge). */
+  chat?: ChatRole | null;
 };
 
 type Phase = "idle" | "standing" | "walking" | "sitting" | "settled" | "dragged" | "landing";
 const WALK_SPEED = 1.25, RUN_SPEED = 2.6, FADE = 0.35;
-const SEATED_CLIP = /sit|typing|mouse|reading|writing|meeting|eating|resting/;
+const SEATED_CLIP = /sit|typing|mouse|reading|writing|meeting|eating|resting|monitor_read|thinking/;
+const CHAT_CLIP = /^(talking|listening|meeting|resting)$/;
 
 export type BubbleActions = { chat: () => void; move: () => void; assign: () => void; more: (x: number, y: number) => void };
 
-export function Character({ template, employee, palette, height, target, grid, others, outlines, selected, primary, onSelect, onCell, onDrop, onFocus, onArrive, actions }: {
+export function Character({ template, employee, palette, outfit = null, height, target, grid, others, outlines, selected, primary, onSelect, onCell, onDrop, onFocus, onArrive, onDeparted, actions }: {
   template: VrmTemplate;
   employee: Employee;
   palette: Palette;
+  /** Today's outfit texture (outfits.ts), null = the model's own texture. */
+  outfit?: THREE.Texture | null;
   height: number;
   target: CharacterTarget;
   grid: NavGrid | null;
@@ -70,9 +83,11 @@ export function Character({ template, employee, palette, height, target, grid, o
   onFocus: (pos: Vec2) => void;
   /** Reached a CEO-directed destination (advances the waypoint queue). */
   onArrive: (id: string) => void;
+  /** Reached the exit point of a departure (target.departing). */
+  onDeparted?: (id: string) => void;
   actions: BubbleActions;
 }) {
-  const { root, morphMeshes, constraints } = useMemo(() => instantiate(template, palette, { outlines }), [template, palette, outlines]);
+  const { root, morphMeshes, constraints } = useMemo(() => instantiate(template, palette, { outlines, outfitMap: outfit }), [template, palette, outlines, outfit]);
   const group = useRef<THREE.Group>(null);
   const mixer = useMemo(() => new THREE.AnimationMixer(root), [root]);
   const action = useRef<THREE.AnimationAction | null>(null);
@@ -99,8 +114,11 @@ export function Character({ template, employee, palette, height, target, grid, o
     clipT: 0,
   });
   const press = useRef<{ x: number; y: number; t: number; additive: boolean } | null>(null);
+  const social = useRef({ t: 0, on: false, departed: "" });
+  const outcome = useAgentSignals((s) => s.outcomes[employee.id]);
   const [hovered, setHovered] = useState(false);
   const [isDragged, setIsDragged] = useState(false);
+  const overview = useUI((st) => st.overview);
   const [bubble, setBubble] = useState<string | null>(null);
   const [, setTick] = useState(0);
   const scale = height / template.height;
@@ -148,9 +166,10 @@ export function Character({ template, employee, palette, height, target, grid, o
     if (dist < 0.15) {
       s.phase = "settled";
       play(target.clip);
-      if (target.directed || target.commandId) onArrive(employee.id);
+      if (!target.departing && (target.directed || target.commandId)) onArrive(employee.id);
       return;
     }
+    social.current.departed = "";
     const wasSeated = s.phase === "settled" && action.current && SEATED_CLIP.test(action.current.getClip().name);
     s.path = (grid && findPath(grid, [s.pos.x, s.pos.y], target.pos, others)) ?? [[s.pos.x, s.pos.y], target.pos];
     if (target.directed && !first) say("move");
@@ -165,7 +184,10 @@ export function Character({ template, employee, palette, height, target, grid, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.key]);
 
-  useEffect(() => () => void mixer.stopAllAction(), [mixer]);
+  useEffect(() => () => {
+    mixer.stopAllAction();
+    action.current = null; // a remount (React StrictMode / fast refresh) restarts the clip in the frame loop
+  }, [mixer]);
 
   // ── pointer interaction: click = select, hold/drag = pick up, double-click = focus, right-click = menu ──
   const toLocal = (e: ThreeEvent<PointerEvent>): Vec2 | null => {
@@ -249,9 +271,8 @@ export function Character({ template, employee, palette, height, target, grid, o
       r.t += dt;
       if (!r.item || r.t >= r.until) {
         const real = employee.state?.status === "WORKING";
-        const w: Record<string, number> = { typing: 5, mouse: 2, monitor_read: 2, thinking: 1 };
-        if (real && target.clip === "mouse") w.mouse = 5;
-        if (real && (target.clip === "reading" || target.clip === "writing")) w.monitor_read = 4;
+        // real agent signals pick the micro-activity: streaming → typing, processing → monitor, failed → thinking
+        const w: Record<string, number> = workWeights({ real, clip: target.clip, streaming: isStreaming(employee.id), failed: outcome?.kind === "failed" });
         r.seed = (r.seed * 1664525 + 1013904223) >>> 0;
         let pick = (r.seed / 4294967296) * Object.values(w).reduce((x, y) => x + y, 0);
         let item = "typing";
@@ -348,6 +369,8 @@ export function Character({ template, employee, palette, height, target, grid, o
     // hold-to-pick-up without moving
     if (press.current && !drag.id && performance.now() - press.current.t > DRAG.holdMs) beginDrag();
 
+    // nothing playing (mixer stopped by an effect cleanup): resume the clip that belongs to the current phase
+    if (!action.current) play(s.phase === "walking" ? "walk" : s.phase === "dragged" ? "drag_struggle" : routine.current.item || target.clip);
     mixer.update(dt);
     if (constraints) {
       root.updateMatrixWorld(true);
@@ -400,14 +423,35 @@ export function Character({ template, employee, palette, height, target, grid, o
       s.phase = "walking";
       play("walk");
     }
+    // shared-break conversation: once settled (and holding a cup at the coffee point), take turns talking
+    const so = social.current;
+    let chatYaw: number | null = null;
+    const chat = target.chat;
+    if (chat && s.phase === "settled" && !isDragged && !target.departing && (target.seated || target.routine !== "coffee" || routine.current.stage === 3)) {
+      so.t += dt;
+      so.on = true;
+      const clip = chatClip(target.seated, speaking(so.t, chat.first, routine.current.phase));
+      if (action.current?.getClip().name !== clip) play(clip);
+      if (!target.seated) chatYaw = Math.atan2(chat.with[0] - s.pos.x, chat.with[1] - s.pos.y);
+    } else if (so.on) {
+      so.on = false;
+      so.t = 0;
+      if (s.phase === "settled" && action.current && CHAT_CLIP.test(action.current.getClip().name) && action.current.getClip().name !== target.clip) play(target.clip);
+    }
+    // departure finished: hand back to the layer (it removes the character from this floor)
+    if (target.departing && s.phase === "settled" && s.clipT > 0.4 && so.departed !== target.key) {
+      so.departed = target.key;
+      onDeparted?.(employee.id);
+    }
     if (s.phase === "walking") {
       const next = s.path[1];
       if (!next) {
         s.phase = target.seated ? "sitting" : "settled";
         s.pos.set(target.pos[0], target.pos[1]);
-        if (target.seated) play("sit_down", true);
+        if (target.departing) play("idle");
+        else if (target.seated) play("sit_down", true);
         else play(target.clip);
-        if (target.directed || target.commandId) onArrive(employee.id);
+        if (!target.departing && (target.directed || target.commandId)) onArrive(employee.id);
       } else {
         const dx = next[0] - s.pos.x, dz = next[1] - s.pos.y;
         const d = Math.hypot(dx, dz);
@@ -420,7 +464,7 @@ export function Character({ template, employee, palette, height, target, grid, o
         s.yaw = lerpAngle(s.yaw, Math.atan2(dx, dz), 1 - Math.exp(-12 * dt));
       }
     } else if (s.phase !== "dragged") {
-      s.yaw = lerpAngle(s.yaw, target.facing, 1 - Math.exp(-8 * dt));
+      s.yaw = lerpAngle(s.yaw, chatYaw ?? target.facing, 1 - Math.exp(-8 * dt));
     }
     if (s.phase === "sitting" && s.clipT > 0.85) {
       s.phase = "settled";
@@ -440,7 +484,7 @@ export function Character({ template, employee, palette, height, target, grid, o
   const status = employee.state?.status ?? "OFFLINE";
   const meta = employeeStatusMeta[status];
   const working = status === "WORKING";
-  const showLabel = working || selected || hovered || status === "WAITING_APPROVAL" || status === "WAITING_INPUT" || (target.simulated && target.label) || target.directed;
+  const showLabel = working || selected || hovered || status === "WAITING_APPROVAL" || status === "WAITING_INPUT" || (target.simulated && target.label) || target.directed || Boolean(outcome) || target.departing;
 
   return (
     <group
@@ -491,33 +535,42 @@ export function Character({ template, employee, palette, height, target, grid, o
       <mesh position={[0, height / 2, 0]} visible={false}>
         <boxGeometry args={[0.6, height, 0.5]} />
       </mesh>
+      {/* subtle error indication: a faint red ring after a real task failure */}
+      {outcome?.kind === "failed" && !selected && !hovered && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]}>
+          <ringGeometry args={[0.36, 0.42, 40]} />
+          <meshBasicMaterial color="#EF4444" transparent opacity={0.45} toneMapped={false} />
+        </mesh>
+      )}
       {(selected || hovered) && (
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
           <ringGeometry args={[0.38, 0.44, 40]} />
           <meshBasicMaterial color="#a78bfa" transparent opacity={selected ? 0.9 : 0.45} toneMapped={false} />
         </mesh>
       )}
-      {primary && !isDragged && (
+      {primary && !isDragged && !overview && (
         <OverlayHtml position={[0, height + 0.35, 0]} center zIndexRange={[40, 0]}>
           <InteractionBubble employee={employee} activity={target.label ?? meta.label} simulated={target.simulated} directed={Boolean(target.directed)} line={bubble} actions={actions} />
         </OverlayHtml>
       )}
-      {bubble && !primary && (
+      {bubble && !primary && !overview && (
         <OverlayHtml position={[0, height + 0.55, 0]} center zIndexRange={[30, 0]} style={{ pointerEvents: "none" }}>
           <div className="max-w-[220px] rounded-2xl border border-white/10 bg-[#f5f3ff] px-2.5 py-1 text-[11px] font-medium text-[#151225] shadow-lg">{bubble}</div>
         </OverlayHtml>
       )}
-      {showLabel && !bubble && !primary && (
+      {showLabel && !bubble && !primary && !overview && (
         <OverlayHtml position={[0, height + 0.25, 0]} center zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
           <div
             className="flex max-w-[220px] items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-medium whitespace-nowrap shadow-lg backdrop-blur-md"
             style={{ borderColor: `${employee.accentColor}66`, background: "rgba(21,18,37,0.84)", color: "#f5f3ff" }}
           >
-            <span className="size-1.5 shrink-0 rounded-full" style={{ background: meta.tone === "warning" ? "#F59E0B" : working ? "#A78BFA" : target.simulated ? "#64748b" : "#22C55E" }} />
+            <span className="size-1.5 shrink-0 rounded-full" style={{ background: outcome?.kind === "failed" ? "#EF4444" : meta.tone === "warning" ? "#F59E0B" : working ? "#A78BFA" : target.simulated ? "#64748b" : "#22C55E" }} />
             <span className="truncate">{hovered && !selected ? `${employee.name} · ${employee.role.title}` : selected && !working && !target.label ? employee.name : (employee.currentTask?.title ?? target.label ?? meta.label)}</span>
             {/* real work keeps running server-side while the character is moved around */}
             {working && (isDragged || target.directed) && <span className="rounded bg-primary/30 px-1 text-[8.5px] tracking-wide text-[#e9e3ff] uppercase">working in background</span>}
             {target.simulated && !working && !target.directed && <span className="rounded bg-white/10 px-1 text-[8.5px] tracking-wide text-[#a7a1b8] uppercase">sim</span>}
+            {outcome?.kind === "failed" && !working && <span title={outcome.detail} className="rounded bg-[#EF4444]/25 px-1 text-[8.5px] tracking-wide text-[#fecaca] uppercase">task failed</span>}
+            {outcome?.kind === "done" && !working && <span className="rounded bg-[#22C55E]/25 px-1 text-[8.5px] tracking-wide text-[#bbf7d0] uppercase">✓ done</span>}
           </div>
         </OverlayHtml>
       )}

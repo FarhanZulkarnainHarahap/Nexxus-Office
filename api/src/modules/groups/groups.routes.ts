@@ -72,7 +72,7 @@ groupsRouter.patch("/:id", validate({ params: z.object({ id: z.string().max(64) 
   res.json(await prisma.chatGroup.update({ where: { id: g.id }, data: { name: b.name, description: b.description }, include: groupInclude }));
 });
 
-const msgInclude = { employee: { select: { id: true, name: true, avatarUrl: true, accentColor: true, role: { select: { title: true, key: true } } } } } satisfies Prisma.GroupMessageInclude;
+const msgInclude = { employee: { select: { id: true, name: true, avatarUrl: true, accentColor: true, role: { select: { title: true, key: true } } } }, attachments: { include: { file: { select: { id: true, name: true, mimeType: true, sizeBytes: true, kind: true, version: true, validationStatus: true, employeeId: true, projectId: true, taskId: true, createdAt: true } } } } } satisfies Prisma.GroupMessageInclude;
 
 groupsRouter.get("/:id/messages", validate({ params: z.object({ id: z.string().max(64) }), query: z.object({ before: z.string().datetime().optional(), q: z.string().trim().max(100).optional() }) }), async (req, res) => {
   const { cid } = authOf(req);
@@ -96,14 +96,18 @@ function mentions(text: string, members: { id: string; name: string; role: { key
   return { everyone, employeeIds };
 }
 
-groupsRouter.post("/:id/messages", validate({ params: z.object({ id: z.string().max(64) }), body: z.object({ content: z.string().trim().min(1).max(4000), replyToId: z.string().max(64).nullable().optional() }) }), async (req, res) => {
+groupsRouter.post("/:id/messages", validate({ params: z.object({ id: z.string().max(64) }), body: z.object({ content: z.string().trim().max(4000).default(""), replyToId: z.string().max(64).nullable().optional(), fileIds: z.array(z.string().min(1).max(64)).max(10).default([]) }).refine(value => value.content.length > 0 || value.fileIds.length > 0, "Message or attachment required") }), async (req, res) => {
   const { cid, sub } = authOf(req);
   const g = await prisma.chatGroup.findFirst({ where: { id: String(req.params.id), companyId: cid }, include: { members: { include: { employee: { include: { role: true } } } } } });
   if (!g) throw notFound("Group");
   const members = g.members.map((m) => m.employee);
   const content = String(req.body.content);
+  const fileIds = req.body.fileIds as string[];
+  const files = fileIds.length ? await prisma.fileObject.findMany({ where: { id: { in: fileIds }, companyId: cid }, select: { id: true } }) : [];
+  if (files.length !== new Set(fileIds).size) throw badRequest("Unknown or unauthorized attachment");
+  if (req.body.replyToId && !(await prisma.groupMessage.count({ where: { id: req.body.replyToId, groupId: g.id } }))) throw badRequest("Unknown reply target");
   const m = mentions(content, members);
-  const msg = await prisma.groupMessage.create({ data: { groupId: g.id, authorKind: "user", userId: sub, content, mentions: m as Prisma.InputJsonValue, replyToId: req.body.replyToId ?? null }, include: msgInclude });
+  const msg = await prisma.groupMessage.create({ data: { groupId: g.id, authorKind: "user", userId: sub, content, mentions: m as Prisma.InputJsonValue, replyToId: req.body.replyToId ?? null, attachments: { create: files.map(file => ({ fileId: file.id })) } }, include: msgInclude });
   await publishEvent(cid, "group:message", msg);
 
   // 1) deterministic company command? execute it for real; the Executive Assistant acknowledges automatically

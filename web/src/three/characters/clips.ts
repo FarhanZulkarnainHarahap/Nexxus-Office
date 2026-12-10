@@ -136,13 +136,14 @@ export const CLIPS: Record<string, ClipDef> = {
 
 /** Behaviour states that are composed from clips (documented as such, not separate clips). */
 /**
- * Transitions without a dedicated clip. Only `elevator_exit` is wired (CharacterLayer → arriveFrom);
- * leaving a floor currently just removes the character, and `door_open` exists as a clip but is not
- * triggered automatically when a path crosses a doorway (see docs/KNOWN_LIMITATIONS.md).
+ * Transitions without a dedicated clip. Floor changes are walked both ways (CharacterLayer + behaviour.ts):
+ * arrivals appear at the elevator (or the L1 entrance when coming from home), departures walk to the elevator
+ * (or out of the L1 entrance when going home) before the character is removed. `door_open` exists as a clip
+ * but is not triggered automatically when a path crosses a doorway (see docs/KNOWN_LIMITATIONS.md).
  */
 export const COMPOSED_STATES = {
-  elevator_exit: "appear at the floor's elevator interaction point → walk to target (implemented)",
-  elevator_enter: "not implemented — character is removed when its target moves to another floor",
+  elevator_exit: "appear at the floor's elevator interaction point (or the L1 entrance from home) → walk to target (implemented)",
+  elevator_enter: "walk to the elevator (or the L1 entrance when going home) → removed from the floor (implemented)",
   open_door: "not implemented — door_open clip is available but not triggered by pathing",
 } as const;
 

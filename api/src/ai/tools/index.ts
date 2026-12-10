@@ -15,6 +15,8 @@ import { parse as parseCsv } from "csv-parse/sync";
 import { stringify as stringifyCsv } from "csv-stringify/sync";
 import mammoth from "mammoth";
 import JSZip from "jszip";
+import { z } from "zod";
+import { CapabilityRegistry } from "../runtime/capabilities.js";
 import { prisma } from "../../lib/prisma.js";
 import { getObject, storeFile } from "../../storage/index.js";
 
@@ -40,9 +42,27 @@ export function assertTool(roleKey: string, tool: ToolName) {
 
 export type Ctx = { companyId: string; taskId: string; projectId: string | null; employeeId: string; roleKey: string; log: (msg: string, data?: object) => Promise<unknown> };
 
+async function authorizeToolContext(ctx: Ctx, permissions: readonly string[]) {
+  const task = await prisma.task.findFirst({
+    where: { id: ctx.taskId, companyId: ctx.companyId, assigneeId: ctx.employeeId, projectId: ctx.projectId },
+    include: { assignee: { include: { role: true } }, project: true },
+  });
+  const employee = task?.assignee;
+  if (!employee || employee.companyId !== ctx.companyId || !employee.isActive || employee.role.key !== ctx.roleKey ||
+    (task.project && task.project.companyId !== ctx.companyId)) throw new ToolError("Tool execution context is not authorized");
+  const configured = z.object({ deniedTools: z.array(z.string()).optional() }).safeParse(employee.permissions);
+  if (!configured.success) throw new ToolError("Invalid employee tool permissions");
+  for (const permission of permissions) {
+    assertTool(ctx.roleKey, permission as ToolName);
+    if (configured.data.deniedTools?.includes(permission)) throw new ToolError(`Tool ${permission} is disabled for this employee`);
+  }
+}
+
+export const capabilityRegistry = new CapabilityRegistry<Ctx>(authorizeToolContext);
+
 /** Files the task may read: attached to the task, its project, or produced by its prerequisite tasks. */
 export async function inputFiles(ctx: Ctx) {
-  assertTool(ctx.roleKey, "files.list");
+  await authorizeToolContext(ctx, ["files.list"]);
   const deps = await prisma.taskDependency.findMany({ where: { taskId: ctx.taskId }, select: { dependsOnId: true } });
   return prisma.fileObject.findMany({
     where: {
@@ -57,7 +77,8 @@ export async function inputFiles(ctx: Ctx) {
 type FileRow = Awaited<ReturnType<typeof inputFiles>>[number];
 
 export async function extractText(ctx: Ctx, f: FileRow, limit = 60_000): Promise<string> {
-  assertTool(ctx.roleKey, "docs.extract");
+  await authorizeToolContext(ctx, ["docs.extract"]);
+  f = await authorizedInput(ctx, f.id);
   const buf = await getObject(f.storageKey);
   const ext = path.extname(f.name).toLowerCase();
   let text = "";
@@ -89,7 +110,8 @@ async function readTable(buf: Buffer, ext: string): Promise<{ header: string[]; 
 export type Profile = { file: string; rows: number; columns: { name: string; empty: number; distinct: number; sample: string[]; numeric: number; email: number; date: number }[]; duplicateRows: number };
 
 export async function profileTable(ctx: Ctx, f: FileRow): Promise<{ profile: Profile; header: string[]; rows: string[][] }> {
-  assertTool(ctx.roleKey, "data.profile");
+  await authorizeToolContext(ctx, ["data.profile"]);
+  f = await authorizedInput(ctx, f.id);
   const { header, rows } = await readTable(await getObject(f.storageKey), path.extname(f.name).toLowerCase());
   const seen = new Set<string>();
   let dup = 0;
@@ -123,7 +145,8 @@ export type CleanSpec = {
 
 /** Applies a cleaning spec and writes real XLSX + CSV deliverables plus a validation report. */
 export async function cleanTable(ctx: Ctx, f: FileRow, header: string[], rows: string[][], spec: CleanSpec) {
-  assertTool(ctx.roleKey, "data.clean");
+  await authorizeToolContext(ctx, ["data.clean"]);
+  f = await authorizedInput(ctx, f.id);
   let data = rows.map((r) => header.map((_, i) => (spec.trimWhitespace === false ? (r[i] ?? "") : (r[i] ?? "").trim().replace(/\s+/g, " "))));
   const issues: { row: number; column: string; problem: string }[] = [];
   const col = (n: string) => header.indexOf(n);
@@ -224,7 +247,8 @@ export function readZipEntryCapped(entry: JSZip.JSZipObject, maxBytes: number): 
 
 /** Lists a ZIP'd repository and reads its text files (never executes anything). */
 export async function inspectRepo(ctx: Ctx, f: FileRow) {
-  assertTool(ctx.roleKey, "code.inspect");
+  await authorizeToolContext(ctx, ["code.inspect"]);
+  f = await authorizedInput(ctx, f.id);
   const zip = await JSZip.loadAsync(await getObject(f.storageKey));
   const entries = Object.values(zip.files).filter((e) => !e.dir && safeEntry(e.name) && !/node_modules|\.git\//.test(e.name)).slice(0, MAX_ZIP_FILES);
   let budget = MAX_ZIP_TEXT;
@@ -241,7 +265,7 @@ export async function inspectRepo(ctx: Ctx, f: FileRow) {
 
 /** Packages generated source files into a ZIP deliverable (paths sanitized). */
 export async function packageCode(ctx: Ctx, name: string, files: { path: string; content: string }[]) {
-  assertTool(ctx.roleKey, "code.package");
+  await authorizeToolContext(ctx, ["code.package"]);
   const zip = new JSZip();
   let n = 0;
   for (const f of files) {
@@ -260,7 +284,7 @@ export type WireframeSpec = { title: string; width?: number; height?: number; bl
 
 /** Renders a wireframe (from a structured spec) to a real SVG deliverable. */
 export async function renderWireframe(ctx: Ctx, spec: WireframeSpec) {
-  assertTool(ctx.roleKey, "design.wireframe");
+  await authorizeToolContext(ctx, ["design.wireframe"]);
   const W = spec.width ?? 1440, H = spec.height ?? 1024;
   const fill: Record<string, string> = { header: "#2b2342", nav: "#211b35", content: "#f5f3ff", card: "#ffffff", button: "#8b5cf6", image: "#e4def5", footer: "#2b2342" };
   const esc = (s: string) => s.replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c]!);
@@ -276,9 +300,9 @@ export async function renderWireframe(ctx: Ctx, spec: WireframeSpec) {
 
 /** Summarizes the company's default office layout (rooms, sizes, furniture counts). */
 export async function analyzeLayout(ctx: Ctx) {
-  assertTool(ctx.roleKey, "layout.analyze");
+  await authorizeToolContext(ctx, ["layout.analyze"]);
   const c = await prisma.company.findUnique({ where: { id: ctx.companyId } });
-  const office = c?.defaultOfficeId ? await prisma.office.findUnique({ where: { id: c.defaultOfficeId }, include: { floors: { include: { rooms: true, objects: true } } } }) : null;
+  const office = c?.defaultOfficeId ? await prisma.office.findFirst({ where: { id: c.defaultOfficeId, companyId: ctx.companyId }, include: { floors: { include: { rooms: true, objects: true } } } }) : null;
   if (!office) return { office: null, floors: [] };
   const floors = office.floors.map((f) => ({
     level: f.level,
@@ -294,7 +318,95 @@ export async function analyzeLayout(ctx: Ctx) {
 }
 
 /** Writes a Markdown deliverable file. */
-export async function writeReport(ctx: Ctx, name: string, markdown: string) {
-  assertTool(ctx.roleKey, "report.write");
-  return storeFile({ companyId: ctx.companyId, name: name.endsWith(".md") ? name : `${name}.md`, mimeType: "text/markdown", data: Buffer.from(markdown), kind: "deliverable", employeeId: ctx.employeeId, projectId: ctx.projectId, taskId: ctx.taskId });
+const reportResult = z.object({ id: z.string().min(1), name: z.string().min(1), mimeType: z.literal("text/markdown"), sizeBytes: z.number().int().nonnegative() });
+const registeredReport = capabilityRegistry.register({
+  metadata: {
+    id: "report.write", description: "Create a Markdown deliverable in the assigned task workspace.",
+    requiredTools: ["report.write"], requiredPermissions: ["report.write"], supportedModels: [],
+    approvalRequired: false, resources: { maxInputBytes: 1_000_000 },
+    validationRequirements: ["Assigned employee and tenant ownership", "Bounded Markdown input", "Stored artifact metadata"],
+  },
+  input: z.object({ name: z.string().min(1).max(200).regex(/^[^/\\\x00-\x1f]+$/), markdown: z.string().min(1).max(250_000) }).strict(),
+  output: reportResult,
+  handler: async (ctx, { name, markdown }) => {
+    const file = await storeFile({ companyId: ctx.companyId, name: name.endsWith(".md") ? name : `${name}.md`, mimeType: "text/markdown", data: Buffer.from(markdown), kind: "deliverable", employeeId: ctx.employeeId, projectId: ctx.projectId, taskId: ctx.taskId });
+    return reportResult.parse(file);
+  },
+});
+
+export async function writeReport(ctx: Ctx, name: string, markdown: string): Promise<{ id: string; name: string; mimeType: string; sizeBytes: number }> {
+  return registeredReport(ctx, { name, markdown });
 }
+
+const artifactSchema = z.object({ id: z.string(), name: z.string(), mimeType: z.string(), sizeBytes: z.number().int().nonnegative() });
+const noArgs = z.object({}).strict();
+const fileArgs = z.object({ fileId: z.string().min(1).max(128) }).strict();
+const metadataFor = (id: ToolName, description: string) => ({
+  id, description, requiredTools: [id], requiredPermissions: [id], supportedModels: [],
+  approvalRequired: false, resources: { maxInputBytes: 1_000_000 },
+  validationRequirements: ["Assigned employee and tenant ownership", "Input and output schema validation"],
+});
+async function authorizedInput(ctx: Ctx, fileId: string) {
+  const file = (await inputFiles(ctx)).find((item) => item.id === fileId);
+  if (!file) throw new ToolError("File is not available in this task workspace");
+  return file;
+}
+capabilityRegistry.register({
+  metadata: metadataFor("files.list", "List authorized task, project upload and dependency artifacts."),
+  input: noArgs, output: z.array(artifactSchema),
+  handler: async (ctx) => (await inputFiles(ctx)).map((file) => artifactSchema.parse(file)),
+});
+capabilityRegistry.register({
+  metadata: metadataFor("docs.extract", "Extract bounded text from an authorized task file."),
+  input: fileArgs, output: z.string().max(60_000),
+  handler: async (ctx, args) => extractText(ctx, await authorizedInput(ctx, args.fileId)),
+});
+const profileSchema = z.object({
+  file: z.string(), rows: z.number().int(), duplicateRows: z.number().int(),
+  columns: z.array(z.object({ name: z.string(), empty: z.number().int(), distinct: z.number().int(), sample: z.array(z.string()), numeric: z.number().int(), email: z.number().int(), date: z.number().int() })),
+});
+capabilityRegistry.register({
+  metadata: metadataFor("data.profile", "Profile a real CSV/XLSX source without exposing storage keys."),
+  input: fileArgs, output: profileSchema,
+  handler: async (ctx, args) => (await profileTable(ctx, await authorizedInput(ctx, args.fileId))).profile,
+});
+const cleanSpecSchema = z.object({
+  renameColumns: z.record(z.string(), z.string()).optional(), trimWhitespace: z.boolean().optional(),
+  dedupeKeys: z.array(z.string()).optional(), dropEmptyRows: z.boolean().optional(),
+  normalize: z.array(z.object({ column: z.string(), as: z.enum(["lowercase", "uppercase", "titlecase", "number", "date", "email"]) }).strict()).optional(),
+  required: z.array(z.string()).optional(),
+}).strict();
+capabilityRegistry.register({
+  metadata: metadataFor("data.clean", "Clean an authorized source and produce real CSV/XLSX artifacts."),
+  input: z.object({ fileId: z.string().min(1).max(128), spec: cleanSpecSchema }).strict(),
+  output: z.object({ files: z.array(artifactSchema), stats: z.object({ inputRows: z.number().int(), outputRows: z.number().int(), duplicatesRemoved: z.number().int(), issues: z.number().int() }), issues: z.array(z.object({ row: z.number().int(), column: z.string(), problem: z.string() })) }),
+  handler: async (ctx, args) => {
+    const file = await authorizedInput(ctx, args.fileId);
+    const table = await profileTable(ctx, file);
+    const columns = [...Object.keys(args.spec.renameColumns ?? {}), ...(args.spec.dedupeKeys ?? []), ...(args.spec.required ?? []), ...(args.spec.normalize ?? []).map((item) => item.column)];
+    if (columns.some((column) => !table.header.includes(column))) throw new ToolError("Cleaning specification references an unknown source column");
+    return cleanTable(ctx, file, table.header, table.rows, args.spec);
+  },
+});
+capabilityRegistry.register({
+  metadata: metadataFor("code.inspect", "Read a bounded source ZIP without executing code."),
+  input: fileArgs, output: z.object({ tree: z.array(z.string()), files: z.array(z.object({ path: z.string(), content: z.string() })) }),
+  handler: async (ctx, args) => inspectRepo(ctx, await authorizedInput(ctx, args.fileId)),
+});
+capabilityRegistry.register({
+  metadata: metadataFor("code.package", "Package source files into a ZIP; does not execute or validate the code."),
+  input: z.object({ name: z.string().min(1).max(100).regex(/^[\w-]+$/), files: z.array(z.object({ path: z.string().min(1).max(200).refine(safeEntry, "Unsafe source path"), content: z.string().max(60_000) }).strict()).min(1).max(40) }).strict(),
+  output: artifactSchema,
+  handler: async (ctx, args) => packageCode(ctx, args.name, args.files),
+});
+capabilityRegistry.register({
+  metadata: metadataFor("design.wireframe", "Render an SVG wireframe from bounded rectangular elements."),
+  input: z.object({ title: z.string().max(200), width: z.number().positive().max(10000).optional(), height: z.number().positive().max(10000).optional(), blocks: z.array(z.object({ label: z.string().max(500), x: z.number().min(-10000).max(10000), y: z.number().min(-10000).max(10000), w: z.number().nonnegative().max(10000), h: z.number().nonnegative().max(10000), kind: z.enum(["header", "nav", "content", "card", "button", "image", "footer"]).optional() }).strict()).max(80) }).strict(),
+  output: artifactSchema, handler: renderWireframe,
+});
+capabilityRegistry.register({
+  metadata: metadataFor("layout.analyze", "Read the company's current office layout summary."),
+  input: noArgs,
+  output: z.object({ office: z.string().nullable(), floors: z.array(z.object({ level: z.number(), rooms: z.array(z.object({ id: z.string(), name: z.string(), kind: z.string(), size: z.string(), area: z.number(), floorMaterial: z.string(), furniture: z.record(z.string(), z.number()) })) })) }),
+  handler: analyzeLayout,
+});

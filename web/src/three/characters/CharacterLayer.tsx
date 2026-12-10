@@ -4,8 +4,12 @@
  * Resolves every employee's current target from backend state and renders their character on the
  * active floor. Targets come from EmployeeState.position ({objectId, point, activity}) which the
  * worker reserves (real task → workstation; idle → daily-life simulation, `simulated: true`).
+ *
+ * Floor changes are walked, not teleported: a character whose target leaves this floor walks to the
+ * elevator (or out of the L1 entrance when going home) before it is removed, and characters coming
+ * back from home enter through the entrance. Employees on the same break nearby chat with each other.
  */
-import { Suspense, use, useMemo, useRef } from "react";
+import { Suspense, use, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Line } from "@react-three/drei";
 import type { Employee, Floor, FurnitureAsset, InteractionPoint, OfficeLayout, OfficeObject } from "@/types/api";
@@ -13,6 +17,8 @@ import { Character, type CharacterTarget } from "./Character";
 import { getEmployeeTemplate } from "./manifest";
 import { buildNavGrid, cellOf, type NavGrid, type Vec2 } from "../systems/navigation";
 import { counterApplianceAnchors, deskAnchors } from "./anchors";
+import { dayNumber, loadOutfitTexture, outfitFor } from "./outfits";
+import { entrancePoint, entryPoint, exitPoint, socialPairs, type Social } from "./behaviour";
 import { issueMove } from "./commands";
 import { useSelectionBox } from "@/stores/selection-box";
 import { useCharacters, type CharacterOverride } from "@/stores/characters";
@@ -22,6 +28,8 @@ import { api } from "@/lib/api";
 /** Per-employee occupancy cell (dynamic obstacles) and last floor (elevator arrivals). Module state on purpose: it outlives remounts. */
 const cells = new Map<string, number>();
 const lastFloor = new Map<string, string>();
+/** Departure (by destination key) a character already finished walking out for. */
+const departed = new Map<string, string>();
 /** Last known floor-local position per employee (click-to-move path start). */
 export const positions = new Map<string, Vec2>();
 
@@ -79,7 +87,8 @@ function resolve(e: Employee, layout: OfficeLayout, assets: Map<string, Furnitur
     if (a?.category === "desks" && a.interactionPoints.some((p) => p.kind === "work")) {
       // workstation: sit at the desk's seat anchor (within keyboard reach), hands IK onto keyboard/mouse
       const comp = f.objects.find((c) => assets.get(c.assetId)?.category === "computers" && c.y > 0.3 && Math.abs(c.x - o.x) < a.width / 2 + 0.05 && Math.abs(c.z - o.z) < a.depth / 2 + 0.05);
-      const anchors = deskAnchors(o, a, comp ? { o: comp, a: assets.get(comp.assetId)! } : null);
+      const chair = f.objects.filter((c) => assets.get(c.assetId)?.category === "chairs" && Math.hypot(c.x - o.x, c.z - o.z) < 1.6).sort((p, q) => Math.hypot(p.x - o.x, p.z - o.z) - Math.hypot(q.x - o.x, q.z - o.z))[0] ?? null;
+      const anchors = deskAnchors(o, a, comp ? { o: comp, a: assets.get(comp.assetId)! } : null, chair);
       const real = st?.status === "WORKING";
       return { floor: f, target: { pos: anchors.seat, facing: anchors.facing, seated: true, clip: real ? clip : "typing", routine: "work" as const, anchors, label: label0, simulated: !override && Boolean(st?.simulated), directed: Boolean(override), key: `${key0}:work` } };
     }
@@ -117,6 +126,8 @@ export function CharacterLayer(props: { layout: OfficeLayout; floor: Floor; asse
 }
 
 function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelect, limit }: Parameters<typeof CharacterLayer>[0]) {
+  const timezone = useUI((st) => st.timezone);
+  const today = dayNumber(new Date(), timezone ?? undefined);
   const grid = useMemo(() => buildNavGrid(floor, assets), [floor, assets]);
   const overrides = useCharacters((s) => s.overrides);
   const queues = useCharacters((s) => s.queues);
@@ -128,6 +139,7 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
   const openDock = useUI((s) => s.openDock);
   const selectEmployee = useUI((s) => s.selectEmployee);
   const box = useRef<{ x: number; y: number } | null>(null);
+  const [, bumpDepartures] = useState(0);
 
   const showMarker = (pos: Vec2, valid: boolean) => {
     const m = { floorId: floor.id, pos, valid };
@@ -156,6 +168,8 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
     const p = assets.get("elevator")?.interactionPoints[0];
     return p ? rot(o, p) : ([o.x, o.z + 0.9] as Vec2);
   }, [floor, assets]);
+  const isGround = floor.level === Math.min(...layout.floors.map((f) => f.level));
+  const entrance = useMemo(() => (isGround ? entrancePoint(floor) : null), [floor, isGround]);
 
   let shown = 0;
   const resolved = employees.map((e) => {
@@ -165,10 +179,16 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
     if (!o && held[e.id] && here) o = { kind: "spot", floorId: floor.id, pos: here, facing: 0, label: "Holding position" };
     const r = resolve(e, layout, assets, o, (fid) => (fid === floor.id ? grid : null));
     // diagnostics limit: count only characters that would render on this floor
-    if (r && r.floor.id === floor.id && limit != null && shown++ >= limit) return { e, r: null };
-    return { e, r };
+    if (r && r.floor.id === floor.id && limit != null && shown++ >= limit) return { e, r: null, limited: true };
+    return { e, r, limited: false };
   });
   const resolvedIds = new Set(resolved.filter(({ r }) => r?.floor.id === floor.id).map(({ e }) => e.id));
+  // shared breaks: nearby employees on the same kind of break talk to each other (not during real work)
+  const chats = socialPairs(resolved.flatMap(({ e, r }): Social[] => {
+    if (!r || r.floor.id !== floor.id || e.state?.status === "WORKING" || r.target.directed) return [];
+    const kind = r.target.routine === "coffee" ? "coffee" : r.target.clip === "resting" ? "rest" : null;
+    return kind ? [{ id: e.id, pos: r.target.pos, kind }] : [];
+  }));
   const multi = new Set(selection);
 
   // path preview for selected characters with CEO destinations on this floor
@@ -274,22 +294,36 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
           )}
         </group>
       )}
-      {resolved.map(({ e, r }) => {
+      {resolved.map(({ e, r, limited }) => {
+        if (limited) return null;
+        let departure: CharacterTarget | null = null;
         if (!r || r.floor.id !== floor.id) {
-          // remember where they are: off-duty ("away") employees later arrive via the elevator/lobby, never by teleport
-          lastFloor.set(e.id, r ? r.floor.id : "away");
-          return null;
+          // leaving this floor: walk to the elevator (or out of the entrance when going home), then disappear
+          const dest = r ? r.floor.id : "away";
+          const exit = exitPoint(!r, isGround, entrance, elevator);
+          const wasHere = lastFloor.get(e.id) === floor.id && positions.has(e.id);
+          if (!wasHere || !exit || departed.get(e.id) === dest) {
+            // remember where they are: off-duty ("away") employees later arrive via the elevator/lobby, never by teleport
+            lastFloor.set(e.id, dest);
+            return null;
+          }
+          const goingTo = r ? `Going to ${r.floor.name}` : "Heading home";
+          departure = { key: `depart:${dest}`, pos: exit, facing: Math.PI, seated: false, clip: "idle", label: goingTo, simulated: !overrides[e.id] && Boolean(e.state?.simulated), directed: Boolean(overrides[e.id]), departing: true, arriveFrom: null };
+        } else {
+          departed.delete(e.id);
         }
         const prev = lastFloor.get(e.id);
-        lastFloor.set(e.id, floor.id);
+        if (!departure) lastFloor.set(e.id, floor.id);
         const role = use(getEmployeeTemplate(e.modelUrl, e.role.key));
-        const arriving = prev && prev !== floor.id;
+        const todays = outfitFor(e.id, role.outfits, today);
+        const outfit = todays ? use(loadOutfitTexture(todays.url)) : null;
+        const arriving = !departure && prev && prev !== floor.id;
         const others = new Set<number>();
         for (const [id, c] of cells) if (id !== e.id) for (const d of [0, 1, -1, grid.cols, -grid.cols]) others.add(c + d);
-        const target: CharacterTarget = { ...r.target, arriveFrom: arriving ? elevator : null };
+        const target: CharacterTarget = departure ?? { ...r!.target, arriveFrom: arriving ? entryPoint(prev === "away", isGround, entrance, elevator) : null, chat: chats.get(e.id) ?? null };
         // a company command (server) owns this destination: re-navigate per command and report arrival
         const commandId = !overrides[e.id] ? (e.state?.position as { commandId?: string } | null)?.commandId : undefined;
-        if (commandId) {
+        if (commandId && !departure) {
           target.commandId = commandId;
           target.key = `${target.key}:cmd:${commandId}`;
         }
@@ -299,6 +333,7 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
             template={role.template}
             employee={e}
             palette={role.palette}
+            outfit={outfit}
             height={role.height}
             target={target}
             grid={grid}
@@ -321,6 +356,13 @@ function Layer({ layout, floor, assets, employees, outlines, selectedId, onSelec
             }}
             onDrop={(id, p, facing) => useCharacters.getState().command(id, { kind: "spot", floorId: floor.id, pos: p, facing, label: "Moved by CEO" })}
             onFocus={(p) => camera("focus", [p[0], 0, p[1]], 140)}
+            onDeparted={(id) => {
+              departed.set(id, (r ? r.floor.id : "away"));
+              lastFloor.set(id, r ? r.floor.id : "away");
+              positions.delete(id);
+              cells.delete(id);
+              bumpDepartures((n) => n + 1);
+            }}
             onArrive={(id) => {
               useCharacters.getState().arrived(id);
               if (commandId) reportArrival(commandId, id);

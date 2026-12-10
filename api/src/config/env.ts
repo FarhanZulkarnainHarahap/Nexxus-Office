@@ -17,6 +17,8 @@ const schema = z.object({
   AI_PROVIDER_API_KEY: z.string().default(""),
   AI_DEFAULT_MODEL: z.string().default(""),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
+  /** Durable execution evidence is retained for this many days. */
+  EXECUTION_EVENT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   // "local" = disk (use a persistent, backed-up volume); "db" = bytes in PostgreSQL (serverless hosts without a disk).
   STORAGE_DRIVER: z.enum(["local", "db"], { error: 'STORAGE_DRIVER must be "local" or "db"' }).default("local"),
   STORAGE_LOCAL_DIR: z.string().default("./uploads"),

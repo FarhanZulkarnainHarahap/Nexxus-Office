@@ -40,7 +40,21 @@ export const MIXAMO_TO_HUMANOID: Record<string, VRMHumanBoneName> = {
   RightShoulder: "rightShoulder", RightArm: "rightUpperArm", RightForeArm: "rightLowerArm", RightHand: "rightHand",
   LeftUpLeg: "leftUpperLeg", LeftLeg: "leftLowerLeg", LeftFoot: "leftFoot", LeftToeBase: "leftToes",
   RightUpLeg: "rightUpperLeg", RightLeg: "rightLowerLeg", RightFoot: "rightFoot", RightToeBase: "rightToes",
+  // Finger joints (added by tools/assets/optimize/finger-rig.mjs; standard Mixamo names on other rigs).
+  ...fingerBones("Left", "left"),
+  ...fingerBones("Right", "right"),
 };
+
+function fingerBones(m: "Left" | "Right", h: "left" | "right"): Record<string, VRMHumanBoneName> {
+  const out: Record<string, VRMHumanBoneName> = {
+    [`${m}HandThumb1`]: `${h}ThumbMetacarpal` as VRMHumanBoneName,
+    [`${m}HandThumb2`]: `${h}ThumbProximal` as VRMHumanBoneName,
+    [`${m}HandThumb3`]: `${h}ThumbDistal` as VRMHumanBoneName,
+  };
+  for (const [mix, vrm] of [["Index", "Index"], ["Middle", "Middle"], ["Ring", "Ring"], ["Pinky", "Little"]] as const)
+    (["Proximal", "Intermediate", "Distal"] as const).forEach((seg, i) => { out[`${m}Hand${mix}${i + 1}`] = `${h}${vrm}${seg}` as VRMHumanBoneName; });
+  return out;
+}
 
 /** Finds humanoid bones by Mixamo naming (with or without the "mixamorig:"/"mixamorig_" prefix). */
 export function mixamoBones(root: THREE.Object3D) {
@@ -115,7 +129,8 @@ const SLOTS: [RegExp, keyof Palette][] = [
 type Tintable = THREE.Material & { color?: THREE.Color; shadeColorFactor?: THREE.Color; outlineWidthFactor?: number; isOutline?: boolean };
 
 /** Clone a template for one employee (shared geometry/textures, cloned + tinted materials). */
-export function instantiate(t: VrmTemplate, palette: Palette, opts: { outlines: boolean }) {
+/** `outfitMap` replaces the base-colour texture (daily outfits, same UVs — see outfits.ts). */
+export function instantiate(t: VrmTemplate, palette: Palette, opts: { outlines: boolean; outfitMap?: THREE.Texture | null }) {
   const root = cloneSkinned(t.scene) as THREE.Group;
   const matCache = new Map<THREE.Material, THREE.Material>();
   const morphMeshes: THREE.Mesh[] = [];
@@ -142,6 +157,7 @@ export function instantiate(t: VrmTemplate, palette: Palette, opts: { outlines: 
         // seam. Sampling the full-resolution texture only removes that; verified visually.
         const std = c as THREE.MeshStandardMaterial;
         if (t.kind === "glb" && std.isMeshStandardMaterial) {
+          if (opts.outfitMap && std.map) std.map = opts.outfitMap;
           for (const tex of [std.map, std.normalMap, std.roughnessMap, std.metalnessMap, std.aoMap]) {
             if (!tex) continue;
             tex.generateMipmaps = false;

@@ -2,7 +2,7 @@ import type { Job } from "bullmq";
 import { UnrecoverableError } from "bullmq";
 import { prisma } from "../lib/prisma.js";
 import { publishEvent } from "../sockets/events.js";
-import { getProvider } from "../ai/providers/registry.js";
+import { getEmployeeProvider } from "../ai/providers/registry.js";
 import { ProviderError, type ChatMessage } from "../ai/providers/types.js";
 import { employeeSystemPrompt } from "../ai/prompts/employee.js";
 import type { GroupReplyJob } from "../queues/index.js";
@@ -16,13 +16,13 @@ export async function processGroupReply(job: Job<GroupReplyJob>) {
   if (await prisma.groupMessage.findFirst({ where: { groupId, employeeId, replyToId: groupMessageId, automated: false } })) return { duplicate: true };
   const employee = await prisma.employee.findFirst({ where: { id: employeeId, companyId }, include: { role: true, company: true } });
   if (!employee) throw new UnrecoverableError("employee not found");
-  const history = await prisma.groupMessage.findMany({ where: { groupId }, orderBy: { createdAt: "desc" }, take: 20, include: { employee: { select: { name: true } } } });
+  const history = await prisma.groupMessage.findMany({ where: { groupId }, orderBy: { createdAt: "desc" }, take: 20, include: { employee: { select: { name: true } }, attachments: { include: { file: { select: { id: true, name: true, mimeType: true, sizeBytes: true } } } } } });
   const group = await prisma.chatGroup.findUniqueOrThrow({ where: { id: groupId } });
   const messages: ChatMessage[] = [
     { role: "system", content: `${employeeSystemPrompt(employee, employee.company.name)}\n\nYou are replying in the group chat "${group.name}". Reply briefly as ${employee.name}; only answer what is addressed to you. Do not claim to have done work you have not done.` },
-    ...history.reverse().map((m) => ({ role: m.employeeId === employeeId ? "assistant" : "user", content: `${m.authorKind === "user" ? "CEO" : (m.employee?.name ?? "System")}: ${m.content}` }) as ChatMessage),
+    ...history.reverse().map((m) => ({ role: m.employeeId === employeeId ? "assistant" : "user", content: `${m.authorKind === "user" ? "CEO" : (m.employee?.name ?? "System")}: ${m.content}${m.attachments.length ? `\nAttachments (metadata only): ${m.attachments.map(item => `${item.file.name} [${item.file.id}, ${item.file.mimeType}, ${item.file.sizeBytes} bytes]`).join(", ")}` : ""}` }) as ChatMessage),
   ];
-  const provider = getProvider(employee.providerId ?? undefined);
+  const provider = await getEmployeeProvider(employee.companyId, employee.providerId);
   const include = { employee: { select: { id: true, name: true, avatarUrl: true, accentColor: true, role: { select: { title: true, key: true } } } } };
   try {
     if (!provider.configured()) throw new ProviderError("No AI provider is configured on the server", "not_configured", false);

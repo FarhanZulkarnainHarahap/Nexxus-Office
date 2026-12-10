@@ -1,0 +1,486 @@
+{
+  "generatedBy": "tools/assets/optimize/finger-rig.mjs",
+  "note": "Procedural finger joints + skin weights; originals in <role>/original/",
+  "report": [
+    {
+      "role": "administrative-assistant",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 906,
+          "thumbVerts": 77,
+          "fingerVerts": [
+            147,
+            238,
+            225,
+            219
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 790,
+          "thumbVerts": 27,
+          "fingerVerts": [
+            138,
+            192,
+            226,
+            207
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3538548
+    },
+    {
+      "role": "batik-man",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1445,
+          "thumbVerts": 203,
+          "fingerVerts": [
+            189,
+            299,
+            328,
+            426
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1432,
+          "thumbVerts": 175,
+          "fingerVerts": [
+            216,
+            305,
+            395,
+            341
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3873612
+    },
+    {
+      "role": "ceo",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1591,
+          "thumbVerts": 167,
+          "fingerVerts": [
+            199,
+            388,
+            397,
+            440
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1424,
+          "thumbVerts": 167,
+          "fingerVerts": [
+            201,
+            296,
+            377,
+            383
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 4343340
+    },
+    {
+      "role": "data-entry",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1443,
+          "thumbVerts": 272,
+          "fingerVerts": [
+            273,
+            215,
+            319,
+            364
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1204,
+          "thumbVerts": 233,
+          "fingerVerts": [
+            115,
+            252,
+            318,
+            286
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 4248836
+    },
+    {
+      "role": "executive-assistant",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1096,
+          "thumbVerts": 237,
+          "fingerVerts": [
+            80,
+            229,
+            321,
+            229
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1072,
+          "thumbVerts": 225,
+          "fingerVerts": [
+            120,
+            246,
+            234,
+            247
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 4133448
+    },
+    {
+      "role": "hijab-blazer",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1446,
+          "thumbVerts": 399,
+          "fingerVerts": [
+            276,
+            206,
+            251,
+            314
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1385,
+          "thumbVerts": 284,
+          "fingerVerts": [
+            259,
+            239,
+            228,
+            375
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3325708
+    },
+    {
+      "role": "hijab-tunic",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 481,
+          "thumbVerts": 135,
+          "fingerVerts": [
+            86,
+            65,
+            77,
+            118
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 483,
+          "thumbVerts": 64,
+          "fingerVerts": [
+            76,
+            107,
+            105,
+            131
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3448416
+    },
+    {
+      "role": "hoodie-man",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1223,
+          "thumbVerts": 222,
+          "fingerVerts": [
+            257,
+            247,
+            199,
+            298
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1205,
+          "thumbVerts": 180,
+          "fingerVerts": [
+            177,
+            267,
+            276,
+            305
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3975036
+    },
+    {
+      "role": "interior-designer",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 1203,
+          "thumbVerts": 50,
+          "fingerVerts": [
+            223,
+            294,
+            335,
+            301
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 1179,
+          "thumbVerts": 42,
+          "fingerVerts": [
+            382,
+            149,
+            321,
+            285
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 4203256
+    },
+    {
+      "role": "polo-man",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 999,
+          "thumbVerts": 207,
+          "fingerVerts": [
+            192,
+            181,
+            161,
+            258
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 949,
+          "thumbVerts": 99,
+          "fingerVerts": [
+            256,
+            194,
+            210,
+            190
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3432716
+    },
+    {
+      "role": "programmer",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 573,
+          "thumbVerts": 34,
+          "fingerVerts": [
+            108,
+            158,
+            138,
+            135
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 654,
+          "thumbVerts": 45,
+          "fingerVerts": [
+            136,
+            147,
+            157,
+            169
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 4551640
+    },
+    {
+      "role": "project-manager",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 832,
+          "thumbVerts": 163,
+          "fingerVerts": [
+            125,
+            163,
+            173,
+            208
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 620,
+          "thumbVerts": 69,
+          "fingerVerts": [
+            99,
+            139,
+            132,
+            181
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3975456
+    },
+    {
+      "role": "qa-engineer",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 844,
+          "thumbVerts": 37,
+          "fingerVerts": [
+            100,
+            231,
+            214,
+            262
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 771,
+          "thumbVerts": 35,
+          "fingerVerts": [
+            51,
+            247,
+            223,
+            215
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3529928
+    },
+    {
+      "role": "researcher",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 764,
+          "thumbVerts": 36,
+          "fingerVerts": [
+            169,
+            154,
+            186,
+            219
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 737,
+          "thumbVerts": 19,
+          "fingerVerts": [
+            137,
+            162,
+            186,
+            233
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3555440
+    },
+    {
+      "role": "sweater-woman",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 855,
+          "thumbVerts": 181,
+          "fingerVerts": [
+            171,
+            150,
+            140,
+            213
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 840,
+          "thumbVerts": 68,
+          "fingerVerts": [
+            68,
+            246,
+            288,
+            170
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 3933876
+    },
+    {
+      "role": "ui-ux-designer",
+      "hands": {
+        "Left": {
+          "fingers": 5,
+          "verts": 605,
+          "thumbVerts": 150,
+          "fingerVerts": [
+            75,
+            117,
+            120,
+            143
+          ],
+          "knuckle": 0.52
+        },
+        "Right": {
+          "fingers": 5,
+          "verts": 612,
+          "thumbVerts": 70,
+          "fingerVerts": [
+            126,
+            117,
+            149,
+            150
+          ],
+          "knuckle": 0.52
+        }
+      },
+      "bytes": 5386172
+    }
+  ]
+}

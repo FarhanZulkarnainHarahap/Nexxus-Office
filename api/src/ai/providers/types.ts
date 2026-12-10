@@ -18,7 +18,8 @@ export type ChatResult = {
   latencyMs: number;
 };
 
-export type ProviderHealth = { ok: boolean; latencyMs?: number; error?: string; models?: string[] };
+export type AdvertisedModel = { id: string; capabilities: Record<string, boolean | number>; verification: "ADVERTISED_ONLY" };
+export type ProviderHealth = { ok: boolean; latencyMs?: number; error?: string; models?: string[]; advertisedModels?: AdvertisedModel[] };
 
 export type ProviderCapabilities = {
   checkedAt: string;

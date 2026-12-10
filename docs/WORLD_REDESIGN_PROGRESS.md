@@ -1,0 +1,293 @@
+# Nexxus Office — 3D World Redesign: Progress
+
+Living document for the "Complete 3D World Redesign" brief. Every phase lists what was built, how it was verified,
+and what is still open. Numbers are measured, not targets; anything not verified is marked as such.
+
+## Phase 0 — Audit (2026-12-09)
+
+**Tooling**
+- Blender: **not available** in this environment (no CLI in WSL; the Blender MCP bridge reports "Could not connect
+  to Blender at localhost:9876"). All new geometry is therefore procedural Three.js, built in code, and asset
+  processing uses `@gltf-transform` + `meshoptimizer` + `sharp` (already in `tools/assets/optimize`). No Blender
+  operation is claimed anywhere in this redesign.
+- Screenshots: `tools/screenshots/world-shots.mjs <outDir> [graphics]`, fixed camera poses (01–08 identical to the
+  baseline; 09–12 added with the redesign). Headless Chromium uses SwiftShader: **FPS from these runs is not
+  meaningful**; draw calls and triangle counts are exact.
+
+**Baseline (before), graphics = medium, L3 active at the end of the run**
+| Metric | Value |
+|---|---|
+| Draw calls | 892 |
+| Triangles | 1,484,077 |
+| Geometries / textures | 568 / 399 |
+
+**World state before the redesign**
+- `District.tsx`: 8 untextured box buildings, 32 sphere trees on an ellipse, box cars (≈10 meshes each, one draw call
+  per mesh) on two concentric ring lanes; no junctions, signals, sidewalks furniture, pedestrians or exterior.
+- The office renders only the active floor; there was **no building exterior** (no facade, roof, entrance, plaza).
+- Interior: 4 floors (L1–L3 28 × 18 m, L4 24 × 16 m, 3.6 m storey), 79 catalogued GLB furniture assets, 9–10
+  rigged employee characters (Mixamo 24-bone → VRM humanoid names) with two-bone arm IK.
+
+**Owner-supplied transport assets** (`web/public/models/characters/asset3dtransportation/`, kept untouched)
+| Source | Triangles | Textures | Notes |
+|---|---|---|---|
+| Modern Electric SUV | 1,644,290 | none | single mesh, no separate wheels |
+| Electric Cargo Truck | 1,631,320 | none | single mesh |
+| Modern Luxury Bus (generate) | ~980k | none | superseded by the textured remesh below |
+| Modern Luxury Bus (texture remesh) | 29,580 | 3 × 4096² PNG (~35 MB) | used |
+| Futuristic Monorail Train | 670,904 | none | single mesh |
+
+Because wheels are not separate meshes, **wheel rotation is not possible** with these sources.
+
+## Phase 1 — Shared pipeline and standards
+
+- **Scale**: 1 unit = 1 m; storey 3.6 m (office) / 3.3 m (city); lanes 3.5 m; sidewalks 3 m; curbs 0.15 m.
+- **Vehicle pipeline** `tools/assets/optimize/vehicles.mjs` → `web/public/models/vehicles/*.glb` + `vehicles.json`:
+  weld → meshopt simplify → bake orientation (+Z forward), floor at y = 0, centred, real length → stylised vertex
+  colours for the untextured sculpts (white paint tinted per instance, dark glass band, dark tyres) → bus textures
+  downscaled to 1024² WebP → meshopt compression.
+
+  | Output | Triangles | Size | Length |
+  |---|---|---|---|
+  | suv.glb | 9,000 | 65 KB | 4.7 m |
+  | cargo-truck.glb | 9,000 | 64 KB | 6.6 m |
+  | bus.glb (textured) | 29,580 | 767 KB | 11.5 m |
+  | monorail.glb | 9,000 | 62 KB | 16 m / car |
+
+  The vertex-colour glass/tyre bands are height heuristics, not hand-painted UV textures: they read well at city
+  distance but are coarse in close-ups.
+- **Batching standard**: static city parts are accumulated into vertex-coloured `GeoBuilder` meshes (one draw call
+  per material); repeated dynamic things (trees, vehicles, pedestrians, signal lamps) are `InstancedMesh`es.
+- **Brand**: `tools/assets/optimize/brand.mjs` generates logo/mark/favicons from the owner's logo file; UI wired via
+  `components/ui/brand.tsx`. *Pending the logo file being saved into the repo* (it was only pasted into chat).
+
+## Phase 3 — Office exterior (`three/world/HQExterior.tsx`)
+
+- Floor shells generated from the real `Floor` footprints/elevations, relative to the active floor:
+  floors below → curtain-wall shells; floors above + roof → shown only in the zoomed-out overview
+  (ortho zoom < 11 / free camera > 95 m) so interiors stay visible while working.
+- Curtain wall: navy mullions, teal glass, navy spandrel with a gold line (logo palette); warm lit glass at night.
+- Roof: parapet with gold cap, plant units, lift overrun, solar panels, "NEXXUS OFFICE" crown signs (glow at night).
+- Entrance on the −z facade at the reception: canopy with gold trim and sign fascia, columns, glass doors, mat.
+- Grounds: entrance plaza with paving bands, planters with trees, benches, bins, bollards, flags; car park with
+  stall markings, driveway and parked cars; lawns with trees on both sides.
+
+### Modern exterior pass (2026-12-10, geometry in `three/world/hqGeometry.ts`)
+
+- Vertical timber-tone fins (8 cm × 42 cm) on every 1.5 m mullion of every storey, running through the slab
+  lines; merged into the existing shell mesh (no extra draw calls).
+- Double-height glass lobby replaces the canopy: 10 × 4 m, frameless glass with slim graphite mullions,
+  revolving door (wings turn slowly), navy sign band with the "NEXXUS OFFICE" sign, cantilevered roof plate with
+  gold edge, stone floor, feature tree in a planter and a bench. Fins are omitted behind it on L1–L2.
+  The upper half is shown only in the overview or when the lobby is entirely below the viewed floor, so it
+  never covers an interior being worked on. Warm interior glow at night.
+- Rooftop garden on the west part of the roof (plant zone kept on the east: lift overrun, AC units, two rows of
+  solar panels): planted timber beds with trees and shrubs, timber deck, lawn with loungers, pergola lounge with
+  sofas, table and string lights, bollard lights along the deck. Lights glow at night. Layout adapts to the top
+  floor's footprint (tested for 16×12 to 40×24).
+
+## Phase 4 — City (`three/world/cityPlan.ts`, `cityGeometry.ts`, `City.tsx`)
+
+- Seeded, deterministic plan: 4 × 4 road grid (16 signalised junctions) around the HQ block, 48 surrounding blocks.
+  Lots are ~14–21 m. Neighbours of the HQ are 2–6 storeys (so the HQ stays the landmark and street cameras clear
+  the roofs); 6–11-storey glass towers stand on the outer ring as the skyline. The lot generator yields 121 buildings (42 punched-window, 28 ribbon, 25 glass, 26 shophouses; 7 with gable roofs) in four facade styles (glass curtain wall, ribbon windows, punched windows,
+  shophouses with storefronts and awnings), flat roofs with rooftop plant or gable roofs, plus parks.
+- Streetscape: sidewalks with paving joints, dashed lane lines, zebra crossings, stop lines on the approach side,
+  144 street lamps (heads glow at night), 151 trees (round and conifer variants, tinted), bus stops, benches.
+- Distant skyline silhouettes beyond the grid and a countryside ground plane.
+
+## Phase 5 — Transportation and pedestrians (`three/world/cityTraffic.ts`)
+
+- One lane per direction, **left-hand traffic** (Jakarta). Lanes run stop line to stop line; each junction approach
+  has straight / near-turn / far-turn pieces (quadratic Bézier turns, arc-length parameterised).
+- Signals per junction: green 14 s → yellow 3 s → all-red 2 s per axis, offsets staggered for a mild green wave.
+- Rules: car following with a hard 2 m minimum gap, acceleration/braking limits, yellow dilemma-zone handling,
+  junction-box conflict checks (cross traffic, far turns yield to oncoming traffic), no entry without room on the
+  exit lane (prevents gridlock), spawn at map edges and despawn on exit.
+- Vehicle mix: SUVs (74 %), cargo trucks (16 %), buses (10 %), per-instance paint colours; elevated monorail loop
+  with two 2-car trains; ambient pedestrians loop the block sidewalks (stylised instanced figures — **not** the
+  employee characters, and they do not cross streets).
+- Population by graphics preset: vehicles 14 / 24 / 34 (low / medium / high+ultra), pedestrians 24 / 48 / 80.
+- Tests: `web/src/__tests__/city-world.test.ts` — determinism, no building on roads/sidewalks/other buildings,
+  closed loops, continuous lane joins, left-hand lanes, signal exclusivity, and a 10-simulated-minute run asserting
+  ≥ 2 m same-lane clearance, zero red-light entries, zero perpendicular conflicts inside junction boxes, vehicles
+  exiting and respawning, and sustained flow. Measured in that run: 307 spawned / 278 exited, mean speed 4.0 m/s
+  including signal waits.
+
+## Phase 6 — Characters: finger rigs, new roster, daily outfits (2026-12-09)
+
+**Blender is now connected** (5.2.1 via the MCP addon; addon protocol 16, current 19 — `look` fails, so checks are
+rendered with bpy to the Windows temp folder and inspected). Meshy runs on the owner's API key.
+
+- **Finger rig** (`tools/assets/optimize/finger-rig.mjs`): every employee GLB had 24 body joints and **no finger
+  joints**, so the typing/writing finger keys in `clips.ts` did nothing. The script adds 15 joints per hand (thumb +
+  index/middle/ring/pinky × 3, Mixamo names → VRM finger bones in `vrm.ts`) and procedural skin weights
+  (anatomical segmentation: knuckle line at 52 % of hand length, thumb = forward-protruding group, four fingers by
+  1-D k-means across the palm; linear blends around each joint). First version (mesh-island detection) curled the
+  palm on decimated meshes — replaced. Verified in Blender: 30° curls bend fingers at knuckles and joints separately,
+  no tearing (programmer, researcher, hijab-blazer). Originals kept in `<role>/original/`.
+- **Reception seat bug** (`anchors.ts`): desks were assumed to have their chair on local +Z; the reception counter's
+  work point is on −Z, so the receptionist sat on the visitor side without a chair. Anchors now follow the asset's
+  `work` point, use the height of the surface the computer stands on, and move towards a chair on the work side.
+  Verified by screenshot + unit test.
+- **New roster** (Meshy text-to-3D T-pose → decimate 40 k tris in Blender → Meshy auto-rig → `character.mjs`
+  (bone names normalised: newer Meshy rigs use Spine02/Spine01/Spine/neck) → finger rig): `hijab-blazer`,
+  `hijab-tunic` (women with hijab), `sweater-woman` (woman without hijab), `batik-man`, `hoodie-man`, `polo-man`.
+- **Daily outfits**: Meshy retexture with `enable_original_uv` on the same mesh → `outfit.mjs` keeps the original
+  head (whole head for characters without hijab, face only for hijab characters so the hijab colour changes) and
+  writes `<slug>/outfits/<id>.webp`. 48 outfits: 3 per character (16 characters). The office picks one per employee
+  per day (`outfits.ts`: `(hash(employeeId) + day) mod (outfits+1)`, company timezone) and swaps only the base
+  colour texture. A mask-channel bug (sharp blur returned 3 channels) initially let hair/beards change; fixed and
+  verified numerically (in-mask difference ≈ 5) and visually.
+- **Hire UI**: Employees → *Add employee* (name, role, character with live preview, desk auto/pick/none, skills,
+  personality, accent). API: `GET /employees/roles`, `GET /employees/free-desks`, `POST /employees` accepts
+  `modelUrl` + `workstation` (tests: `api/tests/hire.test.ts`, 4/4).
+- **Meshy credits used**: 738 → 43 (6 characters × 35, one rig redone after an export included a stray mesh (5),
+  48 retextures × 10). The original 14-outfits-per-employee idea would need ~2,080 credits; 4 outfits each fit.
+
+## Phase 2 — Interior: classic furniture replaced with modern pieces (2026-12-10)
+
+The owner asked for modern (not classic) furniture. Nine Poly Haven pieces with classic styling were rebuilt as
+original procedural models in `tools/assets/blender/build_custom.py` (headless Blender 5.2), **keeping their asset ids**
+so every saved layout keeps working (42 placed objects): `sofa-classic` → fabric 2-seat sofa, `sofa-modern` → low teal
+sofa, `sofa-lounge` → charcoal modular 3-seat, `ottoman` → mustard block ottoman, `armchair-classic` → oak lounge
+armchair, `chair-dining` → upholstered sage dining chair, `table-dining-round` → oak top on black pedestal,
+`bar-stool` → counter stool with footrest ring, `books-encyclopedia` → contemporary book set. Seat heights kept
+(0.45 m sofas, 0.76 m stool); seat points in `metadata.json` moved to the new cushion centres; the ids were removed
+from `assets.json` (Poly Haven sources) so re-processing cannot bring the classic models back.
+Published with `publish.mjs`; catalog synced to the **local** database (`scripts/sync-assets.ts` with a local
+`DATABASE_URL` — the npm script loads `api/.env`, which points at production). Verified by screenshots of the lounge,
+pantry, coffee bar. **Production needs the same sync after deploy**, and browsers may cache the old GLBs (same URLs).
+
+**Second pass — remaining vintage pieces (2026-12-10).** Four more Poly Haven pieces with vintage styling were
+rebuilt the same way (ids kept): `armchair-midcentury` → boucle tub lounge chair, `table-side` → round side table,
+`table-coffee-marble` → stone-top coffee table (plain stone material; the scanned marble read as tiles),
+`coffee-cart` → coffee station cart (its interaction point is kept, so the coffee routine still works). Removed from
+`assets.json` (19 Poly Haven ids remain); the original sources stay in git history and `tools/assets/source/polyhaven`.
+Local catalog synced; production sync still pending approval.
+
+### L4 departments: Developers + Design (2026-12-10, `api/scripts/add-departments.ts`)
+
+The owner asked for two departments from their skill cards: **Developers** ("Ship code faster, from scaffold to QA") and
+**Design** ("UI that never looks templated"), six AI employees each, with varied characters (models may repeat, but
+not too often).
+
+- **Layout (L4, additive):** Developers Hub (6 workstations), Design Studio (6 workstations), elevator core (same x as
+  the shaft below), Dev Pantry (coffee cart + seating) and Sprint Room (meeting table, presentation screen, lounge).
+  The existing L4 room ("New room") is left as is; the script aborts instead of overlapping it. Written as one new
+  layout version, so it can be rolled back from Company → Layout history.
+- **People:** each card is one employee. They use existing role keys (programmer, researcher, qa, designer) so they get
+  that role's real tools; the card's specialty is in personality, instructions and skills. The instructions only
+  promise what those tools can do: no internet, browser or GIF/PNG rendering. They tell the agent to say so instead
+  of claiming a result.
+
+  | Developers | Role | Model | Design | Role | Model |
+  |---|---|---|---|---|---|
+  | Raka Pratama: Superpowers | programmer | hoodie-man | Alya Rahmawati: frontend-design | programmer | ui-ux-designer |
+  | Nadia Kusuma: Context7 | researcher | sweater-woman | Fajar Nugroho: web-artifacts | programmer | batik-man |
+  | Bima Santoso: MCP Builder | programmer | polo-man | Citra Lestari: canvas-design | designer | hijab-blazer |
+  | Laras Wibowo: Skill Creator | programmer | hijab-tunic | Kevin Tan: algorithmic-art | programmer | programmer |
+  | Dimas Hakim: Webapp Testing | qa | qa-engineer | Sarah Wijaya: ui-ux-pro-max | designer | interior-designer |
+  | Putri Anjani: Claude-Mem | researcher | researcher | Yoga Prasetyo: slack-gif | designer | administrative-assistant |
+
+  The five Meshy models with no owner yet are used once each. Seven role models are used a second time; their
+  daily outfits rotate per employee, so the two wearers usually look different. No model is used more than twice.
+  The CEO model is not used, because it is the owner's avatar.
+- **Groups:** "Developers" and "Design" department chats (keys `dept-developers`, `dept-design`). The 12 new
+  employees are also added to the company-wide and General groups.
+- **Idempotent:** re-running prints "already present / left unchanged". There is deliberately no npm script, because
+  the npm scripts load `api/.env` (production). Run it locally with a local `DATABASE_URL`:
+  `npx tsx scripts/add-departments.ts [--dry-run]`.
+- **Status:** applied to the **local** database only. Production needs the owner's approval, and also needs the asset
+  sync above (the plan uses the new coffee cart).
+
+## Phase 7 — NPC routines and agent-state sync (2026-12-10, `three/characters/behaviour.ts`)
+
+Already present before this pass (kept unchanged): the server-side daily-life simulation (`api/src/simulation`:
+arrive → desk → coffee → team sync → prayer (opt-in) → lunch → billiards / lounge → wrap up → off duty, built from
+the company schedule, `simulated: true`, real work always wins) and the client state machine (stand up → A* walk →
+align → sit down → activity, desk typing/mouse IK, coffee machine routine).
+
+Added:
+- **Floor changes are walked both ways.** A character whose target moves to another floor walks to the elevator,
+  and one going home from L1 walks out through the entrance; only then is it removed. Arrivals from home enter
+  through the L1 entrance (other arrivals still come out of the elevator). Labels: "Going to L2", "Heading home".
+- **Work micro-activities follow real agent signals** (Socket.IO `task:progress` / `task:started`): while output
+  streams the character mostly types; while the model is processing with no output yet it mostly reads the monitor
+  or thinks. Simulated desk time keeps the old mix. Nothing is invented: these only reshape an existing WORKING state.
+- **Outcome indication** from real `task:completed` / `task:failed` events: a "✓ done" chip for 8 s; after a
+  failure a "task failed" chip with the error as tooltip, a faint red ring under the character and more
+  thinking/monitor time for 90 s (cleared when the next task starts).
+- **Shared-break conversations:** employees on the same kind of break near each other (coffee point, lounge seats;
+  ≤ 3.2 m, one partner each) take turns talking (standing: talking / listening and turning to face each other once
+  they hold their cup; seated: gesturing / leaning back). Not applied during real work or CEO-directed moves.
+- **Fix (pre-existing, dev only):** characters that were already settled when the page loaded could stay in T-pose,
+  because React StrictMode's effect cleanup stopped the mixer and the same clip was never restarted. The frame loop
+  now resumes the clip for the current phase whenever nothing is playing.
+
+Verified in the browser on the local stack (worker with the dev-only `SIMULATION_CLOCK`, lifestyle simulation
+temporarily enabled on the local company and restored to its exact previous settings afterwards):
+lounge at 22:50 — three employees resting, two on the same sofa talking (speaker gesturing), no T-pose;
+CEO move of the receptionist to an L2 sofa — walked round the reception desk to the elevator, then left L1;
+clock to 23:59 — four L1 employees walked to the entrance ("Heading home") and were removed; one stayed until
+their staggered end time.
+
+## Phase 8 — Lighting, sky, day–night (`three/world/daylight.ts`, `hooks/useDaylightClock.ts`)
+
+- Pure day–night model (tested): sun arc east → west from 06:00 to 18:00, golden-hour warm light near the horizon,
+  cool moonlight at night, hemisphere light, sky gradient and haze colours all derived from the local hour.
+- The 3D lighting follows the **company world clock** (`/world/clock` server time + company timezone; guests use the
+  browser clock). The top-bar light button cycles *auto (follows clock) → pinned day → pinned night*.
+  `night` (lamps, lit windows, signage) switches on at dusk and off after dawn.
+- Free (street) camera: gradient sky dome + distance fog in the matching palette; the isometric view keeps the app
+  backdrop. Camera far planes raised (perspective 300 → 1200 m, ortho −500…900) so the city is not clipped.
+- Overview mode (ortho zoom < 11 / free camera > 95 m) — a single `overview` flag in the UI store set by the camera
+  rig — shows the full HQ (all floors + roof) and hides room and employee labels.
+
+## Phase 9 — Performance (measured, SwiftShader headless, graphics = medium)
+
+Comparable pose = shot 08 (L3, office zoom 30), the pose the baseline was sampled at:
+
+| | Draw calls | Triangles |
+|---|---|---|
+| Before (box district, no exterior) | 892 | 1,484,077 |
+| After — first pass (full-detail vehicles, all casting shadows) | 725 | 2,603,190 |
+| After — LOD + shadow policy | **718** | **1,737,190** |
+
+Other poses after the LOD pass: city overview (01) 836 draw calls / 1.69 M triangles; L1 office view (03) 823 / 1.67 M.
+FPS is not reported: the headless renderer is software (SwiftShader) and its frame times are not representative.
+
+Measures in place:
+- Static city = a handful of merged meshes (ground, facades per style, roofs, props, lamp heads, monorail track).
+- Instancing for trees, signal lamps, pedestrians, moving/parked vehicles and the monorail.
+- Vehicle LOD1 (~1.2 k triangles; bus 8.6 k) used in the overview and, on low/medium presets, whenever the camera is
+  not in close-up; full detail otherwise.
+- Moving traffic, monorail and pedestrians do not cast shadows (they are almost always outside the office-sized
+  shadow frustum, but an instanced mesh is drawn whole in the shadow pass).
+- Population scales with the preset (vehicles 14 / 24 / 34, pedestrians 24 / 48 / 80).
+
+Not done yet: GPU timing on real hardware, frustum culling per city block, impostors for the far skyline.
+
+## QA log
+
+| Date | Check | Result |
+|---|---|---|
+| 2026-12-09 | `tsc --noEmit` (web) | pass |
+| 2026-12-09 | eslint (world, scene, brand files) | pass |
+| 2026-12-09 | vitest (web) | 47 / 47 pass (city) → 52 / 52 pass (with daylight tests) |
+| 2026-12-09 | Screenshots 01–12 (medium), visually inspected | city, traffic, HQ exterior, plaza, car park, night windows OK; fixed: oversized neighbours swallowing the HQ, uniform grey roofs, white skyline blocks, labels over the overview, camera clipping |
+| 2026-12-09 | Screenshots 01–13 with day–night (medium), visually inspected | overview shows the full HQ with crown sign and no labels; dusk (17:42) renders warm sky and golden light; draw calls at the baseline pose 724, triangles 1.74 M |
+
+| 2026-12-10 | Modern exterior (fins, lobby, roof garden): `tsc`, eslint, vitest | pass; vitest 65 / 65 (5 new in `hq-exterior.test.ts`) |
+| 2026-12-10 | Exterior screenshots day + night (street, entrance, lobby from L3, roof garden, fins), visually inspected | fins, lobby, revolving door, roof garden and night lights render; no fins inside the lobby |
+| 2026-12-10 | Phase 7 NPC routines: `tsc`, eslint, vitest | pass; vitest 73 / 73 (8 new in `npc-behaviour.test.ts`) |
+| 2026-12-10 | Phase 7 in browser (lounge chat, floor departure, going home), visually inspected + positions logged | pass after fixing the T-pose; headless SwiftShader runs at ~1 fps, so walks take minutes of wall time |
+| 2026-12-10 | Vintage pass 2 (4 assets) Blender previews + in-scene screenshots, visually inspected | pass; coffee-table marble replaced by plain stone after review |
+| 2026-12-10 | `add-departments.ts` local run + re-run | 5 rooms, 76 objects, 12 employees, 2 groups; re-run changed nothing |
+| 2026-12-10 | L4 screenshots (overview, Developers Hub, Design Studio, Sprint Room/Pantry), visually inspected | all 12 seated at their own desks, no page errors |
+
+## Not started / open
+
+- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades, door opening while pathing (Phase 7),
+  Phase 8 camera transitions between interior and city.
+- Vehicle headlights/indicators, parking manoeuvres (parked cars are static), pedestrians crossing at zebras.
