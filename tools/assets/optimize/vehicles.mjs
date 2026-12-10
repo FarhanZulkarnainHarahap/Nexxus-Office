@@ -3,7 +3,10 @@
 //   • untextured raw sculpts (0.7–1.6 M tris) are decimated to a few thousand triangles and get stylised
 //     vertex colours (paint = white so the runtime material colour tints it, dark glass band, dark tyres);
 //   • the textured bus keeps its baked textures, downscaled to 1024² WebP;
-//   • every model is rotated so it drives along +Z, sits on y=0, is centred, scaled to a real length (m);
+//   • every model's long axis (X) is turned onto Z, it sits on y=0, is centred, scaled to a real length (m).
+//     NOTE: the sources' nose is at −X, not +X as this step assumes, so the output faces −Z; the runtime
+//     (useVehicleMesh in web/src/three/world/City.tsx) turns it half a circle. If you change this step to
+//     put the nose at +Z, remove VEHICLE_MODEL_TURN there or every vehicle drives backwards again;
 //   • meshopt-compressed (three's GLTFLoader decodes it via drei's useGLTF).
 // The sources are single meshes: wheels are not separate, so wheel rotation is not possible.
 // Usage: node tools/assets/optimize/vehicles.mjs

@@ -175,7 +175,15 @@ function Signals({ plan, clock }: { plan: CityPlan; clock: { current: number } }
 
 // ───────────────────────── vehicles ─────────────────────────
 
-/** A vehicle GLB as a single float geometry (node transforms baked) + its material. */
+/**
+ * The baked vehicle GLBs face −Z: tools/assets/optimize/vehicles.mjs assumed the Meshy sources' nose was
+ * at +X, but it is at −X, so after its +X→+Z turn every SUV, truck and bus had its nose at −Z and drove
+ * backwards (headlights on the tail). Turning the geometry half a circle here restores the convention
+ * everything else uses: nose at +Z, right side at −X (traffic yaw, parking, lamp layout).
+ */
+const VEHICLE_MODEL_TURN = Math.PI;
+
+/** A vehicle GLB as a single float geometry (node transforms baked, nose at +Z) + its material. */
 function useVehicleMesh(url: string) {
   const { scene } = useGLTF(url);
   return useMemo(() => {
@@ -183,7 +191,7 @@ function useVehicleMesh(url: string) {
     let found: THREE.Mesh | undefined;
     scene.traverse((o) => { if (!found && (o as THREE.Mesh).isMesh) found = o as THREE.Mesh; });
     if (!found) return null;
-    const geometry = dequantize(found.geometry).applyMatrix4(found.matrixWorld);
+    const geometry = dequantize(found.geometry).applyMatrix4(found.matrixWorld).rotateY(VEHICLE_MODEL_TURN);
     geometry.computeBoundingSphere();
     const material = (found.material as THREE.MeshStandardMaterial).clone();
     return { geometry, material };
