@@ -13,6 +13,7 @@ import argon2 from "argon2";
 import { prisma } from "../../lib/prisma.js";
 import { env } from "../../config/env.js";
 import { sendMail, type MailResult } from "../../lib/mailer.js";
+import { renderEmail } from "../../lib/email-template.js";
 import { badRequest, conflict } from "../../utils/errors.js";
 
 type Meta = { ip?: string; userAgent?: string };
@@ -65,10 +66,13 @@ export async function requestPasswordReset(emailRaw: string, meta: Meta): Promis
       `Hi ${user.name},\n\nSomeone (hopefully you) asked to reset the password of your Nexxus Office account.\n\n` +
       `Open this link to choose a new password (valid for ${minutes} minutes, usable once):\n${link}\n\n` +
       `If you didn't ask for this, ignore this email — your password stays unchanged.\n`,
-    html:
-      `<p>Hi ${escapeHtml(user.name)},</p><p>Someone (hopefully you) asked to reset the password of your Nexxus Office account.</p>` +
-      `<p><a href="${escapeHtml(link)}">Choose a new password</a> — valid for ${minutes} minutes, usable once.</p>` +
-      `<p>If you didn't ask for this, ignore this email; your password stays unchanged.</p>`,
+    html: renderEmail({
+      preheader: `Choose a new password. The link works once and expires in ${minutes} minutes.`,
+      heading: "Reset your password",
+      paragraphs: [`Hi ${user.name},`, "Someone (hopefully you) asked to reset the password of your Nexxus Office account. Click the button below to choose a new one."],
+      button: { label: "Choose a new password", url: link },
+      note: `This link is valid for ${minutes} minutes and can be used once. If you didn't ask for a reset, ignore this email; your password stays unchanged.`,
+    }),
   });
   return { mail };
 }
@@ -115,6 +119,14 @@ export async function changePassword(userId: string, currentPassword: string, ne
     to: user.email,
     subject: "Your Nexxus Office password was changed",
     text: `Hi ${user.name},\n\nThe password of your Nexxus Office account was just changed and every other session was signed out.\nIf this wasn't you, reset your password right away from the sign-in page.\n`,
+    html: renderEmail({
+      tone: "alert",
+      preheader: "Your Nexxus Office password was just changed.",
+      heading: "Your password was changed",
+      paragraphs: [`Hi ${user.name},`, "The password of your Nexxus Office account was just changed, and every other session was signed out."],
+      button: { label: "Go to sign in", url: `${env.FRONTEND_URL.replace(/\/+$/, "")}/login` },
+      note: "If this wasn't you, use \"Forgot password?\" on the sign-in page right away to take your account back.",
+    }),
   });
   return user;
 }
@@ -131,10 +143,13 @@ export async function changeEmail(userId: string, currentPassword: string, newEm
     to: user.email,
     subject: "Your Nexxus Office sign-in email was changed",
     text: `Hi ${user.name},\n\nThe sign-in email of your Nexxus Office account was changed to ${email}.\nIf this wasn't you, contact your administrator immediately.\n`,
+    html: renderEmail({
+      tone: "alert",
+      preheader: `Your Nexxus Office sign-in email is now ${email}.`,
+      heading: "Your sign-in email was changed",
+      paragraphs: [`Hi ${user.name},`, `The sign-in email of your Nexxus Office account was changed to ${email}. From now on, sign in with that address.`],
+      note: "If this wasn't you, contact your administrator immediately.",
+    }),
   });
   return updated;
-}
-
-function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
