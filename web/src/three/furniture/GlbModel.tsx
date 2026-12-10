@@ -149,7 +149,7 @@ export function AssetModel({ asset, assetId, tints, ghost, full }: { asset: Furn
   if (!url) return procedural;
   // a GLB that fails to load falls back to the procedural stand-in instead of taking the page down
   return (
-    <ModelBoundary label={`furniture ${assetId}`} resetKey={url} fallback={procedural}>
+    <ModelBoundary label={`furniture ${assetId}`} resetKey={url} fallback={procedural} onRetry={() => useGLTF.clear(url)}>
       <GlbParts url={url} tints={tints} ghost={ghost} />
     </ModelBoundary>
   );

@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, type ThreeEvent } from "@react-three/fiber";
-import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { AdaptiveDpr, Environment, Lightformer, PerformanceMonitor, useGLTF } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, SMAA, Vignette } from "@react-three/postprocessing";
 import * as THREE from "three";
 import { Copy, Move, Palette, RotateCw, Trash2 } from "lucide-react";
@@ -185,7 +185,7 @@ function InstancedAsset({ asset, objects, onSelect, onHover }: { asset: Furnitur
   // if the shared GLB fails, render the copies one by one (each falls back to its procedural model)
   const singles = objects.map((o) => <SingleObject key={o.id} obj={o} asset={asset} onSelect={onSelect} onHover={onHover} />);
   return (
-    <ModelBoundary label={`instanced ${asset.id}`} resetKey={url} fallback={singles}>
+    <ModelBoundary label={`instanced ${asset.id}`} resetKey={url} fallback={singles} onRetry={() => useGLTF.clear(url)}>
       <InstancedGlb url={url} objects={objects} onSelect={onSelect} onHover={onHover} />
     </ModelBoundary>
   );
