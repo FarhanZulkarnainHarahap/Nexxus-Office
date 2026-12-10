@@ -212,7 +212,17 @@ rendered with bpy to the Windows temp folder and inspected). Meshy runs on the o
 - **Fidgets:** a character idling or waiting without a routine plays a one-shot `idle_shift`, `idle_look`, `idle_watch` or `idle_stretch` every 8–16 s. The interval is seeded per character so a crowd doesn't move in sync.
 - **Desk stretch:** at a desk, about 12 % of the next micro-activities are a seated `sit_stretch` (arms overhead, lean back, back to the keyboard). It never happens while real task output is streaming. The monitor look is released during the stretch.
 - **Diagnostics:** each character group exposes `userData.motion` (phase, speed, turning, fidget, yieldT) and `userData.clip`.
-- **Tests:** `locomotion.test.ts` (6).
+- **Stopping and re-planning:**
+  - A walker always yields to someone standing still. It stops 0.5 m short and plays idle (no treading on the spot), using the `liveWalking` set in `presence.ts`.
+  - After 1.2 s it re-plans with the cells within 0.25 m of that person blocked, if the detour is at most 2× the route plus 4 m.
+  - Where the grid has no detour (1.5 m corridors), it squeezes past through two waypoints beside them (`bypassPoints`, 0.55 → 0.42 m clearance, only on walkable cells) and rejoins its route.
+- **Elevator landing doors** (`scenes/ElevatorDoors.tsx`):
+  - `elevator.glb` is one mesh with painted-on doors. Two brushed-steel leaves with a dark meeting seam are drawn just in front of the door face, with a lit cab behind them.
+  - The door face was measured from the GLB and checked against world bounds in the browser. The first version sat inside the GLB's steel face and was invisible; it was moved forward.
+  - The leaves part when a character is on the landing (arrivals appear there, departures walk there), stay open 1.6 s after it clears, then close.
+  - Each lift's group is `elevator-door`, with `userData.open` for diagnostics.
+- **Spring bones:** not applicable to the current cast. Every employee uses its own Meshy GLB, which has no hair or skirt bones. Only the base VRM fallback has spring bones, and those are still not simulated on clones.
+- **Tests:** `locomotion.test.ts` (11).
 - **Browser checks (headless, L4):**
   - Motion log (`userData.motion`):
     - Speed rose 0.30 → 1.15 → 1.25 m/s after standing up.
@@ -220,6 +230,10 @@ rendered with bpy to the Windows temp folder and inspected). Meshy runs on the o
     - A follower slowed to about 0.96 m/s and stepped aside behind a colleague (min gap 1.65 m).
     - On arrival the character played `turn_step` until it faced the target, then idle.
     - Fidgets fired after about 8–16 s (`idle_shift`, `idle_stretch`).
+  - Corridor test (L4): Raka walked east through the spot where Nadia stood still.
+    - In the first run he walked through her. Two fixes followed: always yield to people standing still, and the bypass.
+    - After the fixes he slowed (1.25 → 0.43 m/s), waited about 0.8–1.2 s, re-planned and passed her about 0.42–0.46 m to the side.
+  - Lift test: the doors opened to 1.0 as a character walked to the landing and closed again (0.02) after it left. Closed and open screenshots show the steel leaves and the lit cab.
   - Every new clip was also checked on the employee preview stage. `idle_watch` first raised the hand to the face; that was fixed (elbow down at the side, forearm in front of the chest), and the clip was re-checked.
 
 ## Phase 2 — Interior: classic furniture replaced with modern pieces (2026-12-10)
@@ -431,8 +445,9 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 | 2026-12-10 | Camera transitions: `tsc`, eslint, vitest + browser pose log | pass; vitest 83 / 83; city/office shots ease over ~3 s, overview flag and damping restored |
 | 2026-12-10 | `add-room-decor.ts` local run + re-run, API `tsc`, decor screenshots, visually inspected | 21 objects in 17 rooms; re-run added nothing; nothing blocks a door or walkway |
 | 2026-12-10 | Character animation pass 2: `tsc`, eslint, vitest + headless motion log + clip preview screenshots | pass; vitest 103 / 103 (6 new); accel, corner braking, giving way, stepped turns and fidgets observed; `idle_watch` pose fixed after review |
+| 2026-12-10 | Re-planning + elevator landing doors: `tsc`, eslint, vitest + headless corridor/lift logs + screenshots | pass; vitest 108 / 108; walker stops for a standing colleague and squeezes past (≈0.45 m); lift doors open 1.0 / close 0.02; two bugs fixed after review (walk-through, hidden leaves) |
 
 ## Not started / open
 
-- Phase 6: no new rig. Hair and skirt spring bones on clones, foot IK on stairs, and re-planning around blocked paths are still open.
+- Phase 6: no new rig. Foot IK on stairs is still open. Spring bones only matter for the base VRM fallback, which no employee uses.
 - `add-room-decor.ts` and `add-departments.ts` have not been run on production (they need approval).

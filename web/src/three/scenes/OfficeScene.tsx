@@ -14,6 +14,7 @@ import type { Employee, Floor, FurnitureAsset, OfficeLayout, OfficeObject } from
 import { OverlayContext, OverlayHtml } from "../systems/overlay";
 import { World } from "../world/World";
 import { RoomDressing } from "./RoomDressing";
+import { ElevatorDoors } from "./ElevatorDoors";
 import { daylight } from "../world/daylight";
 import { useDaylightClock } from "@/hooks/useDaylightClock";
 import { FloorShell } from "./Architecture";
@@ -533,6 +534,7 @@ export default function OfficeScene() {
                 />
                 <ObjectLayer objects={floor.objects} assets={assets} hiddenId={movingId} instancing={profile.instancing} onSelect={onSelectObject} onHover={hoverObject} />
                 <RoomDressing floor={floor} assets={assets} objects={floor.objects} />
+                <ElevatorDoors objects={floor.objects} hiddenId={movingId} />
                 {hovered && hovered.id !== selectedObjectId && assets.get(hovered.assetId) && <SelectionBox obj={hovered} asset={assets.get(hovered.assetId)!} color="#6d5bb0" />}
                 {selected && assets.get(selected.assetId) && (
                   <>

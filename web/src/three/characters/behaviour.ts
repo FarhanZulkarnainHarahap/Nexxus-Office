@@ -153,14 +153,16 @@ export function inTheWay(selfId: string, pos: { x: number; y: number }, yaw: num
 
 /**
  * How to pass someone in the way: both step aside (away from the other's side, to the left when dead
- * ahead, the Indonesian keep-left habit); the one with the higher id also slows down so the two never
- * stall face to face. Returns a speed factor and a sidestep direction (+1 = my left, −1 = my right).
+ * ahead, the Indonesian keep-left habit). Between two walkers the higher id also slows down so the two never
+ * stall face to face; a walker always yields to someone standing still, stopping 0.5 m short.
+ * Returns a speed factor and a sidestep direction (+1 = my left, −1 = my right).
  */
-export function giveWay(selfId: string, other: { id: string; d: number; lateral: number }) {
+export function giveWay(selfId: string, other: { id: string; d: number; lateral: number }, otherWalking = true) {
   const side = Math.abs(other.lateral) < 0.08 ? 1 : other.lateral > 0 ? -1 : 1;
-  const yields = selfId > other.id;
-  const close = Math.max(0, Math.min(1, (other.d - 0.45) / 0.65));
-  return { speed: yields ? 0.2 + 0.8 * close : 0.75 + 0.25 * close, side };
+  // someone standing still never moves out of the way, so the walker always yields to them
+  const yields = !otherWalking || selfId > other.id;
+  const close = Math.max(0, Math.min(1, (other.d - 0.5) / 0.6));
+  return { speed: yields ? (close <= 0 ? 0 : 0.2 + 0.8 * close) : 0.75 + 0.25 * close, side };
 }
 
 /** Standing fidgets (one-shot clips) for characters idling or waiting without a routine. */
@@ -175,3 +177,32 @@ export function nextFidget(seed: number, count: number) {
 
 /** A stretch at the desk replaces the next micro-activity ~12 % of the time, only while no real task output is streaming. */
 export const deskStretch = (streaming: boolean, roll: number) => !streaming && roll < 0.12;
+
+/** Nav-grid cell indices within `radius` m of a floor-local point (treated as blocked when re-planning around someone). */
+export function cellsAround(g: { cols: number; rows: number; x0: number; z0: number }, x: number, z: number, radius = 0.4, cell = 0.2) {
+  const out: number[] = [];
+  const c0 = Math.floor((x - g.x0) / cell), r0 = Math.floor((z - g.z0) / cell), n = Math.ceil(radius / cell);
+  for (let dr = -n; dr <= n; dr++) for (let dc = -n; dc <= n; dc++) {
+    const c = c0 + dc, r = r0 + dr;
+    if (c < 0 || r < 0 || c >= g.cols || r >= g.rows) continue;
+    const px = g.x0 + (c + 0.5) * cell, pz = g.z0 + (r + 0.5) * cell;
+    if (Math.hypot(px - x, pz - z) <= radius + cell * 0.5) out.push(r * g.cols + c);
+  }
+  return out;
+}
+
+/** A detour is worth taking when it isn't absurdly longer than the blocked route (≤ 2× + 4 m). */
+export const detourOk = (detour: number, remaining: number) => detour <= remaining * 2 + 4;
+
+/**
+ * Two waypoints that walk round someone standing in the way: beside them (on the side I already stepped
+ * to) and 0.7 m past them, for each lateral clearance to try (widest first).
+ */
+export function bypassPoints(blocker: { x: number; y: number }, yaw: number, self: { x: number; y: number }, offsets = [0.55, 0.48, 0.42]): [number, number][][] {
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), lx = fz, lz = -fx; // forward, my left
+  const side = (self.x - blocker.x) * lx + (self.y - blocker.y) * lz >= 0 ? 1 : -1;
+  return offsets.map((o) => {
+    const bx = blocker.x + lx * side * o, bz = blocker.y + lz * side * o;
+    return [[bx, bz], [bx + fx * 0.7, bz + fz * 0.7]];
+  });
+}

@@ -4,6 +4,8 @@
  * state on purpose: per-frame writes must not trigger React renders.
  */
 export const livePositions = new Map<string, { x: number; y: number }>();
+/** Characters currently walking (ground speed > 0.1 m/s); anyone absent is standing or seated. */
+export const liveWalking = new Set<string>();
 
 /** True if any character stands within the box `along`/`across` of a point on a wall (dir = unit wall direction). */
 export function someoneNear(cx: number, cz: number, dirX: number, dirZ: number, along: number, across: number) {

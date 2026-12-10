@@ -13,12 +13,12 @@ _Last updated: 2026-11-27. Each item is a verified limitation of the current cod
 ## Characters and animation
 
 - The nine employees are palette variants of one model, **not production characters**.
-- Hair and skirt spring bones are not simulated on cloned characters.
+- Hair and skirt spring bones are not simulated on cloned characters. This only affects the base VRM fallback: the employees' own Meshy GLBs have no such bones.
 - No foot IK. Large turns while standing are stepped round (`turn_step`), and the walk stride follows the ground speed. Small turns can still slide the feet slightly, and stair clips are not linked to step geometry.
 - Doorways use automatic sliding doors (they open for any character within reach); the manual `door_open` push gesture is not used.
-- Floor changes are walked both ways: departing characters walk to the elevator (or out of the L1 entrance when going home) before they are removed, and arrivals from home enter through the L1 entrance. The departure is only animated while someone is viewing that floor; there is no elevator door or cab animation.
+- Floor changes are walked both ways: departing characters walk to the elevator (or out of the L1 entrance when going home) before they are removed, and arrivals from home enter through the L1 entrance. The departure is only animated while someone is viewing that floor. Elevator landing doors open and close for arrivals and departures (with a lit cab behind them), but there is no moving cab or floor indicator.
 - Facial animation is limited to blinking and the talking mouth.
-- Paths are computed when the target changes. A character does not re-plan mid-walk. When someone is right ahead, both step aside and one slows down; after a 2.5 s stand-off it walks on. Characters may still brush past each other in tight spots, though never through walls or furniture.
+- Paths are computed when the target changes. When someone is right ahead, both step aside. Between two walkers one slows down; a walker always stops 0.5 m short of someone standing still. After 1.2 s it re-plans around that person, or squeezes past beside them in narrow corridors. If neither works, it walks on after 2.5 s. Characters may still brush shoulders (about 0.4 m apart) in 1.5 m corridors, though never through walls or furniture.
 
 ## AI employees
 

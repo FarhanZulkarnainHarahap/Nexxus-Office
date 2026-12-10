@@ -29,8 +29,8 @@ import { useUI } from "@/stores/ui";
 import type { Employee } from "@/types/api";
 import { employeeStatusMeta } from "@/lib/status";
 import { isStreaming, useAgentSignals } from "@/stores/agent-signals";
-import { accelerate, chatClip, deskStretch, desiredWalkSpeed, giveWay, glanceTarget, inTheWay, nextFidget, speaking, strideRate, workWeights, type ChatRole } from "./behaviour";
-import { livePositions } from "./presence";
+import { accelerate, bypassPoints, cellsAround, chatClip, detourOk, deskStretch, desiredWalkSpeed, giveWay, glanceTarget, inTheWay, nextFidget, speaking, strideRate, workWeights, type ChatRole } from "./behaviour";
+import { livePositions, liveWalking } from "./presence";
 
 export type CharacterTarget = {
   key: string;
@@ -122,6 +122,9 @@ export function Character({ template, employee, palette, outfit = null, height, 
     /** Giving way: time spent slowed by someone ahead, cooldown after a long stand-off. */
     yieldT: 0,
     yieldCool: 0,
+    /** Re-planned around the current blocker already; total re-plans (diagnostics). */
+    replanned: false,
+    replans: 0,
     /** Standing fidget in progress (clip id) and the countdown to the next one. */
     fidget: "",
     fidgetAt: 5 + (hashSeed(employee.id) % 7),
@@ -201,7 +204,10 @@ export function Character({ template, employee, palette, outfit = null, height, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target.key]);
 
-  useEffect(() => () => void livePositions.delete(employee.id), [employee.id]);
+  useEffect(() => () => {
+    livePositions.delete(employee.id);
+    liveWalking.delete(employee.id);
+  }, [employee.id]);
   useEffect(() => () => {
     mixer.stopAllAction();
     action.current = null; // a remount (React StrictMode / fast refresh) restarts the clip in the frame loop
@@ -484,17 +490,53 @@ export function Character({ template, employee, palette, outfit = null, height, 
         if (s.yieldCool > 0) s.yieldCool -= dt;
         const blocker = s.yieldCool > 0 ? null : inTheWay(employee.id, s.pos, s.yaw, livePositions);
         if (blocker) {
-          const gw = giveWay(employee.id, blocker);
+          const gw = giveWay(employee.id, blocker, liveWalking.has(blocker.id));
           want *= gw.speed;
           s.yieldT += dt;
+          // blocked for a while: re-plan around whoever is in the way (once per stand-off), else walk on after 2.5 s
+          const bp = s.yieldT > 1.2 && grid && !s.replanned ? livePositions.get(blocker.id) : undefined;
+          if (bp && grid) {
+            s.replanned = true;
+            const avoid = new Set(others);
+            for (const c of cellsAround(grid, bp.x, bp.y, 0.25)) avoid.add(c);
+            const detour = findPath(grid, [s.pos.x, s.pos.y], target.pos, avoid);
+            let len = Infinity;
+            if (detour && detour.length > 1) {
+              len = 0;
+              for (let i = 0; i + 1 < detour.length; i++) len += Math.hypot(detour[i + 1]![0] - detour[i]![0], detour[i + 1]![1] - detour[i]![1]);
+            }
+            if (detour && detourOk(len, remaining)) {
+              s.path = detour;
+              s.replans++;
+              s.yieldT = 0;
+              s.yieldCool = 1.5;
+            } else {
+              // no grid detour (narrow corridor): squeeze past beside them, then rejoin the route
+              const pass = bypassPoints(bp, s.yaw, s.pos).find((pts) => pts.every(([x, z]) => walkable(grid, x, z)));
+              if (pass) {
+                s.path = [[s.pos.x, s.pos.y], ...pass, ...s.path.slice(1)];
+                s.replans++;
+                s.yieldT = 0;
+                s.yieldCool = 2.5;
+              }
+            }
+          }
           if (s.yieldT > 2.5) {
             s.yieldT = 0;
             s.yieldCool = 1.5; // long stand-off (someone standing still in a corridor): just walk on
           }
           const nx = s.pos.x + Math.cos(s.yaw) * gw.side * 0.35 * dt, nz = s.pos.y - Math.sin(s.yaw) * gw.side * 0.35 * dt;
           if (!grid || walkable(grid, nx, nz)) s.pos.set(nx, nz);
-        } else s.yieldT = 0;
+        } else {
+          s.yieldT = 0;
+          s.replanned = false;
+        }
         s.speed = accelerate(s.speed, want, dt);
+        // stopped to give way: stand (no treading on the spot), resume the stride when moving again
+        const moving = s.speed > 0.06 || want > 0.06;
+        const cur = action.current?.getClip().name ?? "";
+        if (!moving && cur !== "idle") play("idle");
+        else if (moving && cur === "idle") play("walk");
         if (action.current && /^(walk|run)$/.test(action.current.getClip().name)) action.current.timeScale = strideRate(s.speed, base);
         const step = s.speed * dt;
         if (d <= step) {
@@ -573,6 +615,8 @@ export function Character({ template, employee, palette, outfit = null, height, 
       }
     }
     livePositions.set(employee.id, s.pos);
+    if (s.phase === "walking" && s.speed > 0.1) liveWalking.add(employee.id);
+    else liveWalking.delete(employee.id);
     const g = group.current;
     if (g) {
       g.position.set(s.pos.x, s.lift, s.pos.y);
