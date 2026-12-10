@@ -256,6 +256,31 @@ not too often).
 - **Status:** applied to the **local** database only. Production needs the owner's approval, and also needs the asset
   sync above (the plan uses the new coffee cart).
 
+## Phase 2 — Per-room interior pass (2026-12-10, `api/scripts/add-room-decor.ts`)
+
+An audit of every furnished room checked for three things: a plant, a light source and something on the walls. 17 rooms on L1–L4 were missing at least one. `add-room-decor.ts` fills those gaps.
+
+- **Placement comes from the live layout. Nothing is hand-placed.**
+  - Floor items (a large or medium plant, `lamp-floor`) go in the most open corner, or at a point along a wall, and must stay:
+    - inside the room;
+    - 0.15 m from every floor-standing object (0.25 m from chairs);
+    - outside a 1.4 m door-approach zone on both sides of every door.
+  - Wall items (`art-abstract-*`, `frame-picture-*`, `clock-wall` at the asset's `mountHeight`) go only on **solid** walls, using the same solid/glass rules as `systems/walls.ts`. Each one must be:
+    - clear of door openings (with 0.35 m spare);
+    - clear of other wall items;
+    - clear of anything tall standing against that wall.
+- **Rules per room kind:**
+  - Server rooms get nothing (no plants or lamps beside racks).
+  - Cores and restrooms get no lamp.
+  - Cores and the prayer room get a wall clock instead of art.
+  - Glass-walled rooms and the terrace get no wall decor, because there is no wall to hang it on. The audit still lists L2 Collaborative Workspace, L3 Coffee Bar (wall decor), L3 Executive Terrace and L2 Server Room on purpose.
+- **Safety:**
+  - Additive and idempotent: each object is keyed `decor-l<level>-<room>-<role>`, and a role is filled only while the room still has nothing in that category.
+  - Rooms with no furniture are skipped (for example, the L4 "New room" still under construction in Build Mode).
+  - Written as one new layout version.
+- **Local run:** 21 objects added. The re-run added nothing. Screenshots of the L1 core, prayer room, restroom and coffee bar, L1 Data Entry, L4 core and pantry, and L3 coffee bar were checked by eye: no item in a doorway, a walkway or a glass wall.
+- **Not run on production.** It needs approval, like `add-departments.ts`: `DATABASE_URL=<prod> npx tsx scripts/add-room-decor.ts --dry-run`, then without `--dry-run`.
+
 ## Phase 7 — NPC routines and agent-state sync (2026-12-10, `three/characters/behaviour.ts`)
 
 Already present before this pass (kept unchanged): the server-side daily-life simulation (`api/src/simulation`:
@@ -382,7 +407,9 @@ Not done yet: GPU timing on real hardware, frustum culling per city block, impos
 | 2026-12-10 | Environment animation: `tsc`, eslint, vitest | pass; vitest 80 / 80 (6 new in `ambient.test.ts`) |
 | 2026-12-10 | Environment animation in browser (door walk-through, screen/LED frame diff), console checked | doors open/close with a character, screens and LEDs change between frames, no shader errors |
 | 2026-12-10 | Camera transitions: `tsc`, eslint, vitest + browser pose log | pass; vitest 83 / 83; city/office shots ease over ~3 s, overview flag and damping restored |
+| 2026-12-10 | `add-room-decor.ts` local run + re-run, API `tsc`, decor screenshots, visually inspected | 21 objects in 17 rooms; re-run added nothing; nothing blocks a door or walkway |
 
 ## Not started / open
 
-- Phase 2 per-room interior pass, Phase 6 character rig/animation upgrades.
+- Phase 6 character rig/animation upgrades beyond the social look pass (no new rig or clips).
+- `add-room-decor.ts` and `add-departments.ts` have not been run on production (they need approval).
