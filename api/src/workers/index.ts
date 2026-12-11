@@ -11,6 +11,13 @@ import { processGroupReply } from "./group.processor.js";
 import { Queue } from "bullmq";
 import { simulationTick } from "../simulation/routine.js";
 import { recoverInterruptedOperations } from "../ai/runtime/operation-graph.js";
+import { env } from "../config/env.js";
+import { startRelay } from "../ai/coding/llm-relay.js";
+
+/** LLM relay for the OpenHands sandbox: the real 9router key stays in this process. */
+const relay = env.OPENHANDS_LLM_RELAY_PORT && env.AI_PROVIDER_BASE_URL
+  ? startRelay(env.OPENHANDS_LLM_RELAY_PORT, { upstreamBaseUrl: env.AI_PROVIDER_BASE_URL, upstreamApiKey: env.AI_PROVIDER_API_KEY })
+  : null;
 
 /** Repeatable daily-life simulation tick (BullMQ scheduler; one per cluster thanks to the jobId). */
 const SIM_QUEUE = "nexxus-simulation";
@@ -55,6 +62,7 @@ taskWorker.on("ready", () => {
 async function shutdown() {
   logger.info("worker shutting down");
   await Promise.all([taskWorker.close(), chatWorker.close(), simWorker.close(), simQueue.close()]);
+  relay?.close();
   await closeQueues();
   await closeEventPublisher();
   await prisma.$disconnect();

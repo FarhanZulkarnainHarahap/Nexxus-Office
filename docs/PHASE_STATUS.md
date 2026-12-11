@@ -70,7 +70,7 @@ Historical 76-section checkpoint preserved in `archive/PHASE_STATUS_v2_76-sectio
 | 64 | WORLD STREAMING AND LOD | Partially implemented / acceptance pending | Phase 93 stage order |
 | 65 | WORLD SIMULATION PERFORMANCE | Partially implemented / acceptance pending | Phase 93 stage order |
 | 66 | GRAPHICS QUALITY SETTINGS | Partially implemented / acceptance pending | Phase 93 stage order |
-| 67 | OPENHANDS CODING SERVICE | Not verified / remaining | 74, 79 |
+| 67 | OPENHANDS CODING SERVICE | Implemented (client, relay, sandbox service); live run not verified — see OPENHANDS_INTEGRATION.md | 74, 79 |
 | 68 | DEVELOPER WORKSPACE | Not verified / remaining | Phase 93 stage order |
 | 69 | SKYVERN BROWSER AUTOMATION | Not verified / remaining | 74, 79 |
 | 70 | BROWSER WORKSPACE | Not verified / remaining | Phase 93 stage order |

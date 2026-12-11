@@ -17,6 +17,24 @@ const schema = z.object({
   AI_PROVIDER_API_KEY: z.string().default(""),
   AI_DEFAULT_MODEL: z.string().default(""),
   AI_REQUEST_TIMEOUT_MS: z.coerce.number().int().positive().default(120_000),
+  /**
+   * OpenHands agent-server (isolated coding sandbox). All three of URL, session key and relay URL
+   * must be set to enable it; otherwise the Programmer falls back to generate-only code packages.
+   */
+  OPENHANDS_URL: z.string().default(""),
+  OPENHANDS_SESSION_API_KEY: z.string().default(""),
+  /** Where the sandbox reaches the worker's LLM relay, e.g. http://worker:4100/v1. */
+  OPENHANDS_LLM_RELAY_URL: z.string().default(""),
+  /** Port of the worker's LLM relay (0 = off). It must never be published outside Docker. */
+  OPENHANDS_LLM_RELAY_PORT: z.coerce.number().int().min(0).max(65535).default(0),
+  /** Model routed through 9router for coding runs (empty = AI_DEFAULT_MODEL). */
+  OPENHANDS_MODEL: z.string().default(""),
+  OPENHANDS_WORKSPACE_ROOT: z.string().default("/workspace/nexxus"),
+  OPENHANDS_MAX_MINUTES: z.coerce.number().int().min(1).max(240).default(12),
+  OPENHANDS_MAX_ITERATIONS: z.coerce.number().int().min(5).max(500).default(150),
+  OPENHANDS_MAX_LLM_CALLS: z.coerce.number().int().min(5).max(5000).default(300),
+  /** Input + output tokens one coding run may spend through the relay. */
+  OPENHANDS_MAX_TOKENS: z.coerce.number().int().min(10_000).default(6_000_000),
   /** Durable execution evidence is retained for this many days. */
   EXECUTION_EVENT_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(30),
   // "local" = disk (use a persistent, backed-up volume); "db" = bytes in PostgreSQL (serverless hosts without a disk).

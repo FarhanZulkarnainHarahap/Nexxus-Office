@@ -113,6 +113,8 @@ async function dataTask(i: RunInput): Promise<RunOutput> {
 const codeSchema = z.object({ summary: z.string(), files: z.array(z.object({ path: z.string().max(200), content: z.string().max(60_000) })).max(40), notes: z.string().optional() });
 
 async function codeTask(i: RunInput): Promise<RunOutput> {
+  const { openhandsConfigured, runCodingTask } = await import("../coding/openhands.js");
+  if (openhandsConfigured()) return runCodingTask(i);
   const inputs = await tools.inputFiles(i.ctx);
   const repo = inputs.find((f) => /\.zip$/i.test(f.name));
   let repoText = "";

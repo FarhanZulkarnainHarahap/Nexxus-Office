@@ -36,6 +36,16 @@ x-api-env: &api-env
   SMTP_PASS: ${SMTP_PASS:-}
   MAIL_FROM: ${MAIL_FROM:-}
   PASSWORD_RESET_TTL_MIN: ${PASSWORD_RESET_TTL_MIN:-30}
+  TASK_TIMEOUT_MS: ${TASK_TIMEOUT_MS:-900000}
+  # OpenHands coding sandbox (empty OPENHANDS_URL = off; the Programmer then only packages generated code).
+  OPENHANDS_URL: ${OPENHANDS_URL:-}
+  OPENHANDS_SESSION_API_KEY: ${OPENHANDS_SESSION_API_KEY:-}
+  OPENHANDS_LLM_RELAY_URL: ${OPENHANDS_LLM_RELAY_URL:-}
+  OPENHANDS_MODEL: ${OPENHANDS_MODEL:-}
+  OPENHANDS_MAX_MINUTES: ${OPENHANDS_MAX_MINUTES:-12}
+  OPENHANDS_MAX_ITERATIONS: ${OPENHANDS_MAX_ITERATIONS:-150}
+  OPENHANDS_MAX_LLM_CALLS: ${OPENHANDS_MAX_LLM_CALLS:-300}
+  OPENHANDS_MAX_TOKENS: ${OPENHANDS_MAX_TOKENS:-6000000}
 
 services:
   db:
@@ -116,9 +126,12 @@ services:
     build:
       context: ../api
     command: ["node", "dist/workers/index.js"]
-    environment: *api-env
+    environment:
+      <<: *api-env
+      # LLM relay for the sandbox: reachable only on the `sandbox` network, never published.
+      OPENHANDS_LLM_RELAY_PORT: ${OPENHANDS_LLM_RELAY_PORT:-0}
     volumes: [uploads:/app/uploads]
-    networks: [default, core_data, router]
+    networks: [default, core_data, router, sandbox]
     depends_on:
       migrate: { condition: service_completed_successfully }
     # The API image healthcheck targets port 4000. A BullMQ worker opens no
@@ -147,11 +160,48 @@ services:
     cpus: 2.0
     restart: unless-stopped
 
+  # OpenHands agent-server (MIT, https://github.com/OpenHands/software-agent-sdk).
+  # The container IS the sandbox: AI-written code runs here, never on the host. It is only on the
+  # `sandbox` network (internet for package installs + the worker's LLM relay); it cannot reach the
+  # database, Redis or 9router, holds no 9router key, has no Docker socket and no host mounts.
+  # Enabled with: docker compose --profile coding up -d openhands
+  openhands-init:
+    image: ${OPENHANDS_IMAGE:-ghcr.io/openhands/agent-server:latest-python}
+    profiles: [coding]
+    user: "0:0"
+    # Refuses to start the sandbox without its keys (an agent-server without a session key is unauthenticated).
+    environment:
+      KEY: ${OPENHANDS_SESSION_API_KEY:-}
+      SECRET: ${OPENHANDS_SECRET_KEY:-}
+    entrypoint: ["sh", "-c", "[ $${#KEY} -ge 32 ] && [ $${#SECRET} -ge 32 ] || { echo 'OPENHANDS_SESSION_API_KEY and OPENHANDS_SECRET_KEY (32+ chars) are required'; exit 1; }; mkdir -p /workspace/nexxus && chown 10001:10001 /workspace /workspace/nexxus"]
+    volumes: [openhands-workspace:/workspace]
+    network_mode: none
+    restart: "no"
+
+  openhands:
+    image: ${OPENHANDS_IMAGE:-ghcr.io/openhands/agent-server:latest-python}
+    profiles: [coding]
+    environment:
+      OH_SESSION_API_KEYS_0: ${OPENHANDS_SESSION_API_KEY:-}
+      OH_SECRET_KEY: ${OPENHANDS_SECRET_KEY:-}
+    volumes: [openhands-workspace:/workspace]
+    networks: [sandbox]
+    depends_on:
+      openhands-init: { condition: service_completed_successfully }
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 6g
+    cpus: 4.0
+    pids_limit: 2048
+    restart: unless-stopped
+
 volumes:
   uploads:
   dbdata:
+  openhands-workspace:
 
 networks:
+  sandbox:
+    name: nexxus-office_sandbox
   core_data:
     external: true
     name: nexxus-core_data
