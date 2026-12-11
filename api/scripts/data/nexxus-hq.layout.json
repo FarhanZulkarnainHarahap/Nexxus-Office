@@ -157,6 +157,11 @@
        "at": 0,
        "edge": "south",
        "width": 2.4
+      },
+      {
+       "at": 2.85,
+       "edge": "north",
+       "width": 1.8
       }
      ]
     },

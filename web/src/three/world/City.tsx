@@ -6,6 +6,7 @@
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { ModelBoundary } from "../ModelBoundary";
+import { paintOnly } from "./vehiclePaint";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -194,6 +195,8 @@ function useVehicleMesh(url: string) {
     const geometry = dequantize(found.geometry).applyMatrix4(found.matrixWorld).rotateY(VEHICLE_MODEL_TURN);
     geometry.computeBoundingSphere();
     const material = (found.material as THREE.MeshStandardMaterial).clone();
+    // vertex-coloured models: the per-car paint colour must not tint tyres, glass and trim
+    if (geometry.getAttribute("color")) paintOnly(material, THREE.ShaderChunk.color_vertex);
     return { geometry, material };
   }, [scene]);
 }

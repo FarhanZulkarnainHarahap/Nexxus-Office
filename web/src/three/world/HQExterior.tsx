@@ -88,13 +88,14 @@ export function HQExterior({ floors, active }: { floors: Floor[]; active: Floor 
   const top = sorted[sorted.length - 1]!;
   const roofY = top.elevation - base + 3.6 - SLAB;
   const groundY = ground.elevation - base;
-  const entranceX = useMemo(() => {
-    const r = ground.rooms.find((x) => x.kind === "reception");
-    return r ? Math.max(-ground.width / 2 + 6, Math.min(ground.width / 2 - 6, r.x)) : 0;
-  }, [ground]);
+  const reception = useMemo(() => ground.rooms.find((x) => x.kind === "reception"), [ground]);
+  const entranceX = reception ? Math.max(-ground.width / 2 + 6, Math.min(ground.width / 2 - 6, reception.x)) : 0;
+  // the reception's doorway on the entrance facade (−z), if it has one — the revolving door lines up with it
+  const facadeDoor = reception && Math.abs(reception.z - reception.depth / 2 + ground.depth / 2) < 0.05 ? reception.doors?.find((d) => d.edge === "north") : undefined;
+  const doorX = facadeDoor ? reception!.x + facadeDoor.at - entranceX : 0;
 
   // Double-height lobby: rises of the first two storeys (default 3.6 m each).
-  const atrium = useMemo(() => atriumSpec(ground.depth, [1, 2].map((i) => (sorted[i] ? sorted[i]!.elevation - sorted[i - 1]!.elevation : 3.6))), [ground.depth, sorted]);
+  const atrium = useMemo(() => atriumSpec(ground.depth, [1, 2].map((i) => (sorted[i] ? sorted[i]!.elevation - sorted[i - 1]!.elevation : 3.6)), doorX), [ground.depth, sorted, doorX]);
   const atriumGeo = useMemo(() => buildAtrium(atrium), [atrium]);
   const finGap: FinGap = useMemo(() => ({ x0: entranceX - atrium.w / 2 - 0.3, x1: entranceX + atrium.w / 2 + 0.3, levels: sorted.slice(0, 2).map((f) => f.level) }), [entranceX, atrium.w, sorted]);
   const atriumUpperShown = overview || (sorted[1] ? active.level > sorted[1].level : true);
@@ -153,8 +154,10 @@ export function HQExterior({ floors, active }: { floors: Floor[]; active: Floor 
           <mesh geometry={atriumGeo.highGlass} material={mats.lobbyGlass} />
         </group>
         <mesh position={[0, atrium.split - 0.275, zFront - 0.125]} rotation={[0, Math.PI, 0]} material={mats.sign} material-emissiveIntensity={signGlowI}><planeGeometry args={[3.3, 0.5]} /></mesh>
-        <RevolvingDoor r={atrium.door.r} h={atrium.door.h} z={zFront} glass={mats.lobbyGlass} />
-        <mesh position={[0, 0.012, zFront - 1.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[3.4, 1.4]} /><meshStandardMaterial color="#3b4048" roughness={0.95} /></mesh>
+        <group position={[atrium.door.x, 0, 0]}>
+          <RevolvingDoor r={atrium.door.r} h={atrium.door.h} z={zFront} glass={mats.lobbyGlass} />
+        </group>
+        <mesh position={[atrium.door.x, 0.012, zFront - 1.9]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[3.4, 1.4]} /><meshStandardMaterial color="#3b4048" roughness={0.95} /></mesh>
       </group>
     </group>
   );

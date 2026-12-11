@@ -70,7 +70,7 @@ function floor1() {
   const f = new FloorPlan();
   // Reception — the reference room
   {
-    const { put, hd } = f.room({ key: "reception", name: "Reception", kind: "reception", x0: -6, x1: 4, z0: -9, z1: -2.5, floorMaterial: "marble-white", doors: [{ edge: "south", at: 0, width: 2.4 }] });
+    const { put, hd } = f.room({ key: "reception", name: "Reception", kind: "reception", x0: -6, x1: 4, z0: -9, z1: -2.5, floorMaterial: "marble-white", doors: [{ edge: "south", at: 0, width: 2.4 }, { edge: "north", at: 2.85, width: 1.8 }] }); // north = entrance from the glass lobby
     put("sign-nexxus", 0, -hd + 0.09, 0, 1.05);
     put("led-strip", -3.4, -hd + 0.12, 0, 2.5);
     put("led-strip", 3.4, -hd + 0.12, 0, 2.5);

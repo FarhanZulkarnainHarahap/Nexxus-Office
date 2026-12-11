@@ -115,7 +115,7 @@ function doorFrameParts(door: DoorSpec, H: number, depth: number, parent?: THREE
 }
 
 /** Exterior wall (wall-local parts; merged per material inside the wall so cutaway still animates per wall). */
-function ExteriorWall({ from, to, normal, plaster, style = "window" }: { from: [number, number]; to: [number, number]; normal: [number, number]; plaster: THREE.Material; style?: "window" | "solid" | "railing" }) {
+function ExteriorWall({ from, to, normal, plaster, style = "window", doors = [] }: { from: [number, number]; to: [number, number]; normal: [number, number]; plaster: THREE.Material; style?: "window" | "solid" | "railing"; doors?: DoorSpec[] }) {
   const ref = useRef<THREE.Group>(null);
   const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const mid: [number, number] = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
@@ -133,25 +133,31 @@ function ExteriorWall({ from, to, normal, plaster, style = "window" }: { from: [
       for (let i = 0; i <= n; i++) out.push(P("frame", [0.04, 1.06, 0.04], [-len / 2 + (len / n) * i, 0.53, 0]));
       return out;
     }
-    if (style === "solid") out.push(P("plaster", [len, WALL_H, WALL_T], [0, WALL_H / 2, 0], undefined, 2.5));
-    else {
-      out.push(P("plaster", [len, SILL, WALL_T], [0, SILL / 2, 0], undefined, 2.5));
-      out.push(P("plaster", [len, WALL_H - HEAD, WALL_T], [0, (WALL_H + HEAD) / 2, 0], undefined, 2.5));
-      out.push(P("glass", [len, HEAD - SILL, 0.03], [0, (SILL + HEAD) / 2, 0]));
-      const n = Math.max(2, Math.round(len / 1.5));
-      for (let i = 0; i <= n; i++) out.push(P("frame", [0.06, HEAD - SILL, 0.12], [-len / 2 + (len / n) * i, (SILL + HEAD) / 2, 0]));
-      out.push(P("frame", [len, 0.05, 0.24], [0, SILL + 0.02, 0]));
-      out.push(P("frame", [len, 0.05, 0.14], [0, HEAD - 0.025, 0]));
+    // wall spans between door openings (an entrance door cuts the facade like an interior doorway)
+    for (const [s, e] of spans(len, doors)) {
+      const c = (s + e) / 2, w = e - s;
+      if (style === "solid") out.push(P("plaster", [w, WALL_H, WALL_T], [c, WALL_H / 2, 0], undefined, 2.5));
+      else {
+        out.push(P("plaster", [w, SILL, WALL_T], [c, SILL / 2, 0], undefined, 2.5));
+        out.push(P("plaster", [w, WALL_H - HEAD, WALL_T], [c, (WALL_H + HEAD) / 2, 0], undefined, 2.5));
+        out.push(P("glass", [w, HEAD - SILL, 0.03], [c, (SILL + HEAD) / 2, 0]));
+        const n = Math.max(1, Math.round(w / 1.5));
+        for (let i = 0; i <= n; i++) out.push(P("frame", [0.06, HEAD - SILL, 0.12], [s + (w / n) * i, (SILL + HEAD) / 2, 0]));
+        out.push(P("frame", [w, 0.05, 0.24], [c, SILL + 0.02, 0]));
+        out.push(P("frame", [w, 0.05, 0.14], [c, HEAD - 0.025, 0]));
+      }
+      out.push(P("baseboard", [w + 0.01, 0.1, WALL_T + 0.025], [c, 0.05, 0]));
+      for (let i = 0; i < Math.floor(w / 3); i++) out.push(P("outlet", [0.08, 0.12, 0.012], [s + 1.5 + i * 3, 0.32, WALL_T / 2 + 0.006]));
     }
-    out.push(P("baseboard", [len + 0.01, 0.1, WALL_T + 0.025], [0, 0.05, 0]));
+    for (const d of doors) out.push(...doorFrameParts(d, WALL_H, WALL_T));
     out.push(P("wallCap", [len + WALL_T, 0.02, WALL_T + 0.02], [0, WALL_H + 0.01, 0]));
-    for (let i = 0; i < Math.floor(len / 3); i++) out.push(P("outlet", [0.08, 0.12, 0.012], [-len / 2 + 1.5 + i * 3, 0.32, WALL_T / 2 + 0.006]));
     return out;
-  }, [len, style]);
+  }, [len, style, doors]);
   return (
     <group position={[mid[0], 0, mid[1]]} rotation={[0, -angle, 0]}>
       <group ref={ref}>
         <Batched parts={parts} plaster={plaster} />
+        {doors.length > 0 && <SlidingDoors doors={doors} angle={angle} mid={mid} offset={0.14} solid={false} />}
       </group>
     </group>
   );
@@ -404,7 +410,7 @@ export function FloorShell({ floor, selectedRoomId, onSelectRoom, showLabels, ni
       ))}
 
       {walls.exterior.map((w, i) => (
-        <ExteriorWall key={`x${i}`} from={w.from} to={w.to} normal={w.normal} plaster={plaster} style={w.railing ? "railing" : w.solid ? "solid" : "window"} />
+        <ExteriorWall key={`x${i}`} from={w.from} to={w.to} normal={w.normal} plaster={plaster} style={w.railing ? "railing" : w.solid ? "solid" : "window"} doors={w.doors} />
       ))}
       {walls.interior.map((w, i) => (w.solid ? <SolidPartition key={`i${i}`} from={w.from} to={w.to} doors={w.doors} plaster={plaster} /> : null))}
       <Batched parts={glassParts} plaster={plaster} />

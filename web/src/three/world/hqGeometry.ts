@@ -52,12 +52,17 @@ export function buildShellGeometry(shells: Shell[], outset: number, gap?: FinGap
 
 // ───────────────────────────── Double-height glass lobby ─────────────────────────────
 
-export type AtriumSpec = { w: number; d: number; split: number; h: number; zFace: number; door: { r: number; h: number } };
+export type AtriumSpec = { w: number; d: number; split: number; h: number; zFace: number; door: { r: number; h: number; x: number } };
 
-/** Lobby box in front of the entrance: `split` = second-floor line, `h` = underside of the third-floor slab. */
-export function atriumSpec(groundDepth: number, storeyRises: number[]): AtriumSpec {
+/**
+ * Lobby box in front of the entrance: `split` = second-floor line, `h` = underside of the third-floor slab.
+ * `doorX` (local to the lobby centre) lines the revolving door up with the building's entrance doorway
+ * (the reception room's door on the facade); it is kept clear of the corner posts.
+ */
+export function atriumSpec(groundDepth: number, storeyRises: number[], doorX = 0): AtriumSpec {
   const r1 = storeyRises[0] ?? 3.6, r2 = storeyRises[1] ?? 3.6;
-  return { w: 10, d: 4, split: r1 - SLAB, h: r1 + r2 - SLAB, zFace: -groundDepth / 2 - 0.02, door: { r: 1.1, h: 2.4 } };
+  const w = 10, r = 1.1, room = w / 2 - r - 0.4;
+  return { w, d: 4, split: r1 - SLAB, h: r1 + r2 - SLAB, zFace: -groundDepth / 2 - 0.02, door: { r, h: 2.4, x: Math.max(-room, Math.min(room, doorX)) } };
 }
 
 /** Atrium frames/glass split into the always-visible ground part and the upper half. Local to the entrance x. */
@@ -68,30 +73,32 @@ export function buildAtrium(a: AtriumSpec) {
   // Posts (front corners + facade returns), front mullions (clear of the revolving door), side mullions.
   both((g, y0, y1) => {
     for (const [x, z] of [[-hw, zf], [hw, zf], [-hw, zb - 0.09], [hw, zb - 0.09]] as const) g.box(x, y0, z, 0.18, y1 - y0, 0.18, GRAPHITE);
-    for (let x = -hw + 1.25; x < hw - 0.1; x += 1.25) if (Math.abs(x) > a.door.r + 0.15 || y0 >= a.split) g.box(x, y0, zf, 0.06, y1 - y0, 0.1, GRAPHITE);
+    for (let x = -hw + 1.25; x < hw - 0.1; x += 1.25) if (Math.abs(x - a.door.x) > a.door.r + 0.15 || y0 >= a.split) g.box(x, y0, zf, 0.06, y1 - y0, 0.1, GRAPHITE);
     for (let z = zf + 1; z < zb - 0.3; z += 1) for (const x of [-hw, hw]) g.box(x, y0, z, 0.1, y1 - y0, 0.06, GRAPHITE);
   });
   // Door head + transom band at the second-floor line (carries the entrance sign).
-  lowF.box(0, a.door.h, zf, (a.door.r + 0.15) * 2, 0.1, 0.12, GRAPHITE);
+  lowF.box(a.door.x, a.door.h, zf, (a.door.r + 0.15) * 2, 0.1, 0.12, GRAPHITE);
   lowF.box(0, a.split - 0.55, zf - 0.02, a.w + 0.18, 0.55, 0.2, NAVY, 0, GOLD);
   lowF.box(0, a.split - 0.6, zf - 0.13, a.w + 0.18, 0.05, 0.04, GOLD);
   for (const x of [-hw, hw]) lowF.box(x, a.split - 0.55, zc, 0.2, 0.55, a.d, NAVY, 0, GOLD);
   // Roof plate cantilevered past the glass, gold edge.
   highF.box(0, a.h, zc - 0.3, a.w + 1, 0.32, a.d + 0.6, "#e9edf1", 0, "#d3d8dd");
   highF.box(0, a.h + 0.1, zf - 0.6 - 0.02, a.w + 1.02, 0.06, 0.04, GOLD);
-  // Stone floor, feature tree in a planter, bench.
+  // Stone floor, feature tree in a planter, bench (on the side away from the walk-through).
   lowF.box(0, 0, zc, a.w - 0.1, 0.03, a.d - 0.1, "#cfc9bf", 0, "#ded8ce");
-  const tx = -hw + 1.6;
+  // centred door: tree west, bench east (as before); off-centre door: both on the half it is not in
+  const off = a.door.x > 0.5 ? 1 : a.door.x < -0.5 ? -1 : 0;
+  const tx = off < 0 ? hw - 1.6 : -hw + 1.6;
   lowF.box(tx, 0, zc, 1.5, 0.6, 1.5, GRAPHITE, 0, "#5b4636");
   lowF.box(tx, 0.6, zc, 0.2, 2.5, 0.2, "#6e5440");
   lowF.blob(tx, 3.3, zc, 1.15, 0.85, "#4f8a4a");
   lowF.blob(tx + 0.5, 3.9, zc - 0.3, 0.8, 0.85, "#6fa851");
-  lowF.box(hw - 1.7, 0, zc + 0.6, 2, 0.45, 0.6, "#b08a63", 0, "#c49c72");
+  lowF.box(off > 0 ? -hw + 3.7 : off < 0 ? hw - 3.7 : hw - 1.7, 0, zc + 0.6, 2, 0.45, 0.6, "#b08a63", 0, "#c49c72");
   // Glass: front (with the door opening), sides; low and high halves.
   const pane = (g: GeoBuilder, x0: number, z0: number, x1: number, z1: number, y0: number, y1: number) =>
     g.quad({ x: x0, y: y0, z: z0 }, { x: x1, y: y0, z: z1 }, { x: x1, y: y1, z: z1 }, { x: x0, y: y1, z: z0 }, "#ffffff");
-  const dw = a.door.r + 0.15;
-  pane(lowG, -hw, zf, -dw, zf, 0, a.split - 0.55); pane(lowG, dw, zf, hw, zf, 0, a.split - 0.55); pane(lowG, -dw, zf, dw, zf, a.door.h + 0.1, a.split - 0.55);
+  const dw = a.door.r + 0.15, dx = a.door.x;
+  pane(lowG, -hw, zf, dx - dw, zf, 0, a.split - 0.55); pane(lowG, dx + dw, zf, hw, zf, 0, a.split - 0.55); pane(lowG, dx - dw, zf, dx + dw, zf, a.door.h + 0.1, a.split - 0.55);
   for (const x of [-hw, hw]) pane(lowG, x, zb, x, zf, 0, a.split - 0.55);
   pane(highG, -hw, zf, hw, zf, a.split, a.h);
   for (const x of [-hw, hw]) pane(highG, x, zb, x, zf, a.split, a.h);

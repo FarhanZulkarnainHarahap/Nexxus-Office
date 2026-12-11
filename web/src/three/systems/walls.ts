@@ -1,6 +1,7 @@
 /**
  * Pure wall derivation from room rectangles (no three.js / React): exterior edges are split into
- * solid and window spans, interior edges are deduplicated with their doors merged.
+ * solid and window spans, interior edges are deduplicated with their doors merged. A room door on an
+ * exterior edge (e.g. Reception → the glass entrance lobby) cuts an opening in the facade wall.
  */
 import type { Floor } from "@/types/api";
 
@@ -38,6 +39,7 @@ export function deriveWalls(floor: Floor) {
   const interior: WallSeg[] = [];
   const lines = new Map<string, { horiz: boolean; coord: number; spans: { a: number; b: number; solid: boolean }[]; doors: { pos: number; width: number }[] }>();
   const exterior: Record<Edge, { a: number; b: number; solid: boolean; railing?: boolean }[]> = { north: [], south: [], east: [], west: [] };
+  const exteriorDoors: Record<Edge, { pos: number; width: number }[]> = { north: [], south: [], east: [], west: [] };
   floor.rooms.forEach((r, idx) => {
     const x0 = r.x - r.width / 2, x1 = r.x + r.width / 2, z0 = r.z - r.depth / 2, z1 = r.z + r.depth / 2;
     const solid = r.wallMaterial === "solid";
@@ -57,6 +59,7 @@ export function deriveWalls(floor: Floor) {
       const horiz = ed.e === "north" || ed.e === "south";
       if (ed.ext) {
         exterior[ed.e].push({ a: horiz ? x0 : z0, b: horiz ? x1 : z1, solid: r.kind !== "terrace" && (solid || SOLID_KINDS.has(r.kind)), railing: r.kind === "terrace" });
+        for (const d of doors) if (d.edge === ed.e && r.doors?.length) exteriorDoors[ed.e].push({ pos: (horiz ? r.x : r.z) + d.at, width: d.width });
         continue;
       }
       // Collinear edges of different rooms share one line; doors are kept in absolute line coordinates
@@ -119,7 +122,9 @@ export function deriveWalls(floor: Floor) {
     for (const p of merged) {
       const from: [number, number] = horiz ? [p.a, fixed] : [fixed, p.a];
       const to: [number, number] = horiz ? [p.b, fixed] : [fixed, p.b];
-      ext.push({ from, to, doors: [], solid: p.solid, railing: p.railing, normal });
+      const mid = (p.a + p.b) / 2;
+      const doors = p.railing ? [] : exteriorDoors[e].filter((d) => d.pos - d.width / 2 > p.a + 0.05 && d.pos + d.width / 2 < p.b - 0.05).map((d) => ({ at: d.pos - mid, width: d.width }));
+      ext.push({ from, to, doors, solid: p.solid, railing: p.railing, normal });
     }
   }
   return { exterior: ext, interior };
