@@ -6,7 +6,7 @@
  */
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { ModelBoundary } from "../ModelBoundary";
-import { paintOnly } from "./vehiclePaint";
+import { CAR_PAINT, paintOnly, TRUCK_PAINT } from "./vehiclePaint";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
@@ -26,8 +26,7 @@ const vehicleUrl = (kind: VehicleKind | "monorail", lod: boolean) => `/models/ve
 for (const k of [0, 1, 2, "monorail"] as const) for (const lod of [false, true]) useGLTF.preload(vehicleUrl(k, lod));
 /** LOD1 in the city overview; on low/medium presets also everywhere except close-ups (camera lod 0). */
 const useVehicleLod = () => useUI((s) => s.overview || ((s.graphics === "low" || s.graphics === "medium") && s.lod === 1));
-const PAINT = ["#f2f2ef", "#2b2f36", "#b8bec6", "#b8392d", "#2f5d8a", "#e0b43c", "#3f6e4e", "#8a8f96", "#e9e4da"];
-const TRUCK_PAINT = ["#f2f2ef", "#e37b2c", "#2f5d8a", "#d8d2c4"];
+const PAINT = CAR_PAINT;
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v3 = new THREE.Vector3(), s3 = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0), c3 = new THREE.Color();
 
 function useNight() {
